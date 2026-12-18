@@ -5,12 +5,14 @@ import { calcularTabla } from '../games/posiciones.js'
 import CabeceraPagina from '../components/layout/CabeceraPagina.jsx'
 import Destacado from '../components/tablas/Destacado.jsx'
 import TablaPosiciones from '../components/tablas/TablaPosiciones.jsx'
+import { useRevelarAlScroll } from '../utils/animaciones.js'
 
 // Promedio por partido, para comparar equipos con distinta cantidad de partidos jugados.
 const promedio = (f, clave) => Math.round((f[clave] / f.pj) * 10) / 10
 
 export default function Posiciones() {
   const { estado } = useTorneo()
+  const raiz = useRevelarAlScroll('.destacado, .tabla--ranking tbody tr')
   const filas = useMemo(() => calcularTabla(estado.equipos, estado.partidos), [estado.equipos, estado.partidos])
   const nombreDe = (id) => estado.equipos.find((e) => e.id === id)?.nombre ?? ''
 
@@ -20,13 +22,8 @@ export default function Posiciones() {
   const defensa = jugaron.length ? jugaron.reduce((m, f) => (promedio(f, 'pc') < promedio(m, 'pc') ? f : m)) : null
 
   return (
-    <>
-      <CabeceraPagina etiqueta="Liga · todos contra todos" titulo="Posiciones">
-        <p>
-          Victoria {TABLA.puntosVictoria} puntos, derrota {TABLA.puntosDerrota}, no presentación {TABLA.puntosNoPresentacion}.
-          Si hay empate, desempatan el resultado entre los equipos empatados, la diferencia de puntos y los puntos a favor.
-        </p>
-      </CabeceraPagina>
+    <div className="pagina" ref={raiz}>
+      <CabeceraPagina etiqueta="Liga · todos contra todos" titulo="Posiciones" />
 
       {puntero && (
         <div className="destacados">
@@ -41,7 +38,11 @@ export default function Posiciones() {
 
       <section className="bloque" aria-label="Tabla">
         <TablaPosiciones />
+        <p className="nota">
+          Victoria {TABLA.puntosVictoria} puntos, derrota {TABLA.puntosDerrota}, no presentación {TABLA.puntosNoPresentacion}.
+          Desempate: resultado entre los equipos empatados, diferencia de puntos y puntos a favor.
+        </p>
       </section>
-    </>
+    </div>
   )
 }

@@ -6,9 +6,11 @@ import Escudo from '../components/equipos/Escudo.jsx'
 import FormularioEquipo from '../components/equipos/FormularioEquipo.jsx'
 import PlanillaPlantel from '../components/equipos/PlanillaPlantel.jsx'
 import CabeceraPagina from '../components/layout/CabeceraPagina.jsx'
+import { useRevelarAlScroll } from '../utils/animaciones.js'
 
 export default function Equipos() {
   const { estado, acciones } = useTorneo()
+  const raiz = useRevelarAlScroll('.lista-equipos li', [], { y: 16, stagger: 0.05 })
   const [seleccionadoId, setSeleccionadoId] = useState(null)
   const [modo, setModo] = useState(null) // null | 'nuevo' | 'editar'
   const [aviso, setAviso] = useState('')
@@ -43,7 +45,7 @@ export default function Equipos() {
   }
 
   return (
-    <>
+    <div className="pagina" ref={raiz}>
       <CabeceraPagina etiqueta="Planteles" titulo="Equipos">
         <p>
           {equipos.length} de {TORNEO.maxEquipos} equipos cargados.
@@ -108,6 +110,6 @@ export default function Equipos() {
           )}
         </div>
       )}
-    </>
+    </div>
   )
 }

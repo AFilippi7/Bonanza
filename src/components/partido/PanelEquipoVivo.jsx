@@ -7,6 +7,7 @@ import Escudo from '../equipos/Escudo.jsx'
 import FormularioQuinteto from './FormularioQuinteto.jsx'
 
 const ETIQUETA_EXPULSION = { tecnica: 'técnicas', antideportiva: 'antideportivas' }
+const LIMITE_TECNICAS_BANCO = 2
 
 /** Texto del motivo por el que un jugador no puede seguir jugando. */
 function textoEliminacion(s, enRevision) {
@@ -15,6 +16,24 @@ function textoEliminacion(s, enRevision) {
   if (s?.motivo === 'expulsado') return `Expulsado: 2 ${ETIQUETA_EXPULSION[s.claseExpulsion]}${cambio}`
   return `Eliminado${cambio}`
 }
+
+/**
+ * Medidor de puntos (●●●○○): se lee de un vistazo cuánto falta para el límite.
+ * El punto recién llenado entra con un golpe. `nivel`: '' | 'aviso' | 'limite'.
+ */
+function Pips({ total, valor, nivel = '' }) {
+  const llenos = Math.min(valor, total)
+  return (
+    <span className={`pips ${nivel ? `pips--${nivel}` : ''}`} aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i === llenos - 1 ? `nuevo-${valor}` : i}
+          className={`pip ${i < llenos ? 'pip--lleno' : ''} ${i === llenos - 1 ? 'pip--nuevo' : ''}`} />
+      ))}
+    </span>
+  )
+}
+
+const nivelFaltas = (n, aviso, limite) => (n >= limite ? 'limite' : n >= aviso ? 'aviso' : '')
 
 /**
  * Un equipo durante el partido: jugadores en cancha (o todo el plantel en revisión),
@@ -41,6 +60,7 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
   const banco = plantel.filter((j) => !enCancha.includes(j.id))
 
   const tiempoMuertoUsado = muertosDe(vivo)[lado].includes(vivo.cuarto)
+  const muertoEnCurso = vivo.tiempoMuertoActivo?.lado === lado
 
   const periodo = enRevision ? periodoRevision : vivo.cuarto
   const faltasEquipo = faltasDeEquipo(vivo.eventos, equipoDe, equipo.id, periodo)
@@ -66,17 +86,11 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
   }
 
   return (
-    <section className="panel panel-vivo" aria-labelledby={`vivo-${equipo.id}`}>
+    <section className="panel panel-vivo" aria-labelledby={`vivo-${equipo.id}`}
+      style={{ '--color-equipo': equipo.color || undefined }}>
       <div className="panel-vivo__cabecera">
         <Escudo equipo={equipo} tamano="chico" />
         <h2 id={`vivo-${equipo.id}`}>{equipo.nombre}</h2>
-      </div>
-
-      <div className="panel-vivo__info">
-        <p className="panel-vivo__faltas">
-          Faltas de equipo ({etiquetaPeriodo(periodo)}): <strong className="cifra">{faltasEquipo}</strong>
-          {enBonus(faltasEquipo) && <span className="insignia insignia--alerta">Bonus: tiros libres al rival</span>}
-        </p>
         <label className="campo panel-vivo__tipo-falta">
           <span className="solo-lectores">Tipo de falta</span>
           <select className="entrada" aria-label={`Tipo de falta de ${equipo.nombre}`} value={claseFalta}
@@ -86,20 +100,36 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
         </label>
       </div>
 
-      <div className="panel-vivo__acciones">
-        {!enRevision && (
-          <button type="button" className="boton boton--chico tiempo-muerto-boton"
-            disabled={Boolean(vivo.tiempoMuertoActivo) || tiempoMuertoUsado}
-            onClick={() => ejecutar(() => acciones.pedirTiempoMuerto(partido.id, lado))}>
-            {tiempoMuertoUsado
-              ? `Tiempo muerto usado (${etiquetaPeriodo(vivo.cuarto)})`
-              : vivo.tiempoMuertoActivo?.lado === lado ? 'Tiempo muerto en curso' : 'Tiempo muerto (30 s)'}
+      {/* Medidores del equipo: faltas del cuarto, tiempo muerto y técnicas al banco */}
+      <div className="panel-vivo__medidores">
+        <p className="panel-vivo__faltas medidor">
+          <span className="medidor__titulo">
+            Faltas de equipo<span className="solo-lectores"> ({etiquetaPeriodo(periodo)})</span>
+          </span>
+          <Pips total={FALTAS.faltasDeEquipoParaBonus} valor={faltasEquipo}
+            nivel={nivelFaltas(faltasEquipo, FALTAS.faltasDeEquipoParaBonus - 1, FALTAS.faltasDeEquipoParaBonus)} />
+          <strong className="cifra medidor__cifra">{faltasEquipo}</strong>
+          {enBonus(faltasEquipo) && <span className="insignia insignia--alerta">Bonus: tiros libres al rival</span>}
+        </p>
+        <div className="panel-vivo__acciones">
+          {!enRevision && (
+            <button type="button" className={`chip-vivo tiempo-muerto-boton ${muertoEnCurso ? 'chip-vivo--activo' : ''}`}
+              disabled={Boolean(vivo.tiempoMuertoActivo) || tiempoMuertoUsado}
+              onClick={() => ejecutar(() => acciones.pedirTiempoMuerto(partido.id, lado))}>
+              <span className={`chip-vivo__luz ${tiempoMuertoUsado ? '' : 'chip-vivo__luz--disponible'}`} aria-hidden="true" />
+              {tiempoMuertoUsado
+                ? `Tiempo muerto usado (${etiquetaPeriodo(vivo.cuarto)})`
+                : muertoEnCurso ? 'Tiempo muerto en curso' : 'Tiempo muerto (30 s)'}
+            </button>
+          )}
+          <button type="button"
+            className={`chip-vivo tecnica-banco ${tecnicasBanco >= LIMITE_TECNICAS_BANCO ? 'tecnica-banco--limite' : ''}`}
+            aria-label={`Técnica al banco de ${equipo.nombre}, llevan ${tecnicasBanco}`} onClick={tecnicaAlBanco}>
+            Técnica al banco
+            <Pips total={LIMITE_TECNICAS_BANCO} valor={tecnicasBanco} nivel={tecnicasBanco >= LIMITE_TECNICAS_BANCO ? 'limite' : ''} />
+            <strong key={`tb${tecnicasBanco}`} className={`cifra ${tecnicasBanco > 0 ? 'cifra-pop' : ''}`}>{tecnicasBanco}</strong>
           </button>
-        )}
-        <button type="button" className={`boton tecnica-banco ${tecnicasBanco >= 2 ? 'tecnica-banco--limite' : ''}`}
-          aria-label={`Técnica al banco de ${equipo.nombre}, llevan ${tecnicasBanco}`} onClick={tecnicaAlBanco}>
-          Técnica al banco <strong key={`tb${tecnicasBanco}`} className={`cifra ${tecnicasBanco > 0 ? 'cifra-pop' : ''}`}>{tecnicasBanco}</strong> <span className="tecnica-banco__de">de 2</span>
-        </button>
+        </div>
       </div>
 
       {enRevision && <p className="pendiente">Revisión: podés cargar a cualquier jugador del plantel.</p>}
@@ -111,20 +141,26 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
           return (
             <li key={j.id} className={`jugador-vivo ${eliminado ? 'jugador-vivo--eliminado' : ''}`}>
               <div className="jugador-vivo__cabeza">
-                <span className="cifra jugador-vivo__numero">{j.camiseta}</span>
+                <span className="cifra jugador-vivo__numero camiseta">{j.camiseta}</span>
                 <div className="jugador-vivo__datos">
-                  <span className="jugador-vivo__nombre" title={j.nombre}>{j.nombre}</span>
+                  <span className="jugador-vivo__nombre" title={j.nombre}>
+                    {j.nombre}
+                    {j.federado && <span className="insignia insignia--fed" title="Federado">Fed</span>}
+                  </span>
                   <span className="jugador-vivo__cifras">
-                    <span><strong key={`p${s.puntos}`} className={`cifra ${s.puntos > 0 ? 'cifra-pop' : ''}`}>{s.puntos}</strong> pts</span>
-                    <span><strong key={`f${s.faltas}`} className={`cifra ${s.faltas > 0 ? 'cifra-pop cifra-pop--falta' : ''}`}>{s.faltas}</strong> faltas</span>
-                    {j.federado && <span className="insignia">Federado</span>}
+                    <Pips total={FALTAS.maxPorJugador} valor={s.faltas} nivel={nivelFaltas(s.faltas, FALTAS.avisoEn, FALTAS.maxPorJugador)} />
+                    <span className="jugador-vivo__faltas-texto"><strong className="cifra">{s.faltas}</strong> faltas</span>
                     {eliminado && <span className="insignia insignia--alerta">{textoEliminacion(stats.get(j.id), enRevision)}</span>}
                   </span>
                 </div>
+                <span className="jugador-vivo__puntos">
+                  <strong key={`p${s.puntos}`} className={`cifra ${s.puntos > 0 ? 'cifra-pop' : ''}`}>{s.puntos}</strong>
+                  <span>pts</span>
+                </span>
                 {!enRevision && (
                   <button type="button" className="boton boton--chico jugador-vivo__cambio" aria-label={`Cambio de ${j.nombre}`}
-                    onClick={() => { setCambio({ saleId: j.id, entraId: '' }); setError('') }}>
-                    Cambio
+                    title="Cambio" onClick={() => { setCambio({ saleId: j.id, entraId: '' }); setError('') }}>
+                    <span aria-hidden="true">⇄</span>
                   </button>
                 )}
               </div>

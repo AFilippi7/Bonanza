@@ -5,6 +5,7 @@ import { rankingGoleadores, rankingTriples, coberturaPlanillas, recortarRanking 
 import CabeceraPagina from '../components/layout/CabeceraPagina.jsx'
 import Destacado from '../components/tablas/Destacado.jsx'
 import RankingJugadores from '../components/tablas/RankingJugadores.jsx'
+import { useRevelarAlScroll } from '../utils/animaciones.js'
 
 const N = ESTADISTICAS.maxEnRanking
 
@@ -23,6 +24,7 @@ function AvisoEmpate({ recorte, unidad }) {
 
 export default function Estadisticas() {
   const { estado } = useTorneo()
+  const raiz = useRevelarAlScroll('.destacado, .tabla--ranking tbody tr')
   const goleadores = useMemo(() => recortarRanking(rankingGoleadores(estado), N, 'puntos'), [estado])
   const triples = useMemo(() => recortarRanking(rankingTriples(estado), N, 'triples'), [estado])
   const { conPlanilla, jugados } = coberturaPlanillas(estado)
@@ -31,7 +33,7 @@ export default function Estadisticas() {
   const triplista = triples.filas[0]
 
   return (
-    <>
+    <div className="pagina" ref={raiz}>
       <CabeceraPagina etiqueta="Rankings del torneo" titulo="Estadísticas">
         <p>
           Se cuentan los partidos que tienen cargados los puntos por jugador:{' '}
@@ -77,6 +79,6 @@ export default function Estadisticas() {
           <AvisoEmpate recorte={triples} unidad="triples" />
         </section>
       </div>
-    </>
+    </div>
   )
 }

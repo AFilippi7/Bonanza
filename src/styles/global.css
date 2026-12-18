@@ -613,11 +613,265 @@ p { text-wrap: pretty; }
 .registro__evento:first-child { animation: aparecer-abajo 0.3s ease-out; }
 
 /* Portada: entrada del título y del flyer, y accesos que responden al tocar */
-.hero-torneo__texto > * { animation: subir 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.hero-torneo__texto > :nth-child(2) { animation-delay: 0.08s; }
-.hero-torneo__texto > :nth-child(3) { animation-delay: 0.16s; }
-.hero-torneo__imagen { animation: aparecer 0.9s ease-out both; }
 @keyframes subir { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
 .acceso__titulo { transition: color 0.2s ease; }
 .acceso:active .acceso__flecha { transform: translateX(12px); }
+
+/* ---------- Soporte de las animaciones GSAP ---------- */
+/* Contenedores de página: mantienen el mismo espacio entre bloques que .contenido */
+.pagina, .inicio { display: grid; gap: var(--e6); min-width: 0; }
+.pagina > *, .inicio > * { min-width: 0; }
+/* La línea de la cabecera es un elemento propio para poder "dibujarla" */
+.cabecera-pagina { border-bottom: none; padding-bottom: 0; }
+.cabecera-pagina__linea { display: block; height: 2px; margin-top: var(--e3); background: var(--blanco); }
+/* El flyer va dentro de un marco que recorta el zoom y el paralaje */
+.hero-torneo__marco { overflow: hidden; min-width: 0; }
+.hero-torneo__marco .hero-torneo__imagen { will-change: transform; }
+/* Máscara de SplitText: que las letras no se corten por abajo (acentos y descendentes) */
+.hero-torneo__titulo, .cabecera-pagina__titulo, .seccion__titulo { padding-bottom: 0.04em; }
+/* Mientras las filas entran animadas no debe aparecer una barra de scroll vertical en la tabla */
+.tabla-wrap { overflow-y: hidden; }
+
+/* =========================================================================
+   Barra de navegación (pasada con emil-design-eng + microinteractions).
+   Se usa decenas de veces por día: transiciones cortas (≤220 ms), ease-out fuerte,
+   solo transform/opacity, hover únicamente con mouse, press con scale(0.97).
+   ========================================================================= */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+
+.encabezado {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(0, 0, 0, 0.78); -webkit-backdrop-filter: saturate(140%) blur(12px); backdrop-filter: saturate(140%) blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.encabezado__interno { flex-wrap: nowrap; gap: var(--e4); padding: var(--e2) var(--e4); min-height: 3.75rem; }
+
+/* Marca: insignia con la mano del flyer + nombre; lleva al inicio */
+.marca { flex: none; gap: var(--e3); text-decoration: none; font-size: 1.5rem; border-radius: var(--radio-pildora); }
+.marca__logo { width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--naranja); transition: transform 200ms var(--ease-out); }
+.marca__nombre { text-transform: uppercase; letter-spacing: 0.02em; line-height: 1; }
+.marca__acento { color: var(--naranja); }
+.marca:active .marca__logo { transform: scale(0.94); }
+@media (hover: hover) and (pointer: fine) { .marca:hover .marca__logo { transform: rotate(-10deg) scale(1.06); } }
+
+/* Pestañas */
+.nav-principal { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; }
+.encabezado__interno .nav-principal { flex: 1 1 auto; }
+.nav { position: relative; overflow: visible; gap: var(--e1); }
+.nav__enlace {
+  display: inline-flex; align-items: center; gap: var(--e2);
+  padding: var(--e2) var(--e3); border-bottom: none; border-radius: var(--radio-pildora);
+  font-size: 0.8125rem; letter-spacing: 0.08em; color: var(--gris);
+  transition: color 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.nav__enlace:active { transform: scale(0.97); }
+.nav__enlace.active { color: var(--blanco); border-bottom-color: transparent; }
+@media (hover: hover) and (pointer: fine) { .nav__enlace:hover { color: var(--blanco); background: rgba(255, 255, 255, 0.06); } }
+/* Línea naranja que se desliza hasta la pestaña activa (apoyada en el borde de la barra) */
+.nav__indicador {
+  position: absolute; left: 0; bottom: calc(-1 * var(--e2) - 1px); width: 100px; height: 2px;
+  background: var(--naranja); transform-origin: left center; pointer-events: none;
+  transition: transform 220ms var(--ease-out);
+}
+/* Punto que late en "Partido en vivo" cuando hay un partido en juego */
+.nav__en-vivo { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--naranja); animation: latido-punto 1.2s ease-in-out infinite; }
+
+/* Acciones de la derecha */
+.encabezado__acciones { display: flex; align-items: center; gap: var(--e2); flex: none; }
+.boton-barra {
+  font: inherit; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--hueso); background: transparent; border: 1px solid var(--linea); border-radius: var(--radio-pildora);
+  padding: var(--e1) var(--e3); cursor: pointer; display: inline-flex; align-items: center; gap: var(--e1);
+  transition: color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out);
+}
+.boton-barra:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .boton-barra:hover { color: var(--blanco); border-color: var(--hueso); } }
+
+/* Botón de menú (celular): dos líneas que se cruzan en una X */
+.boton-menu {
+  display: none; width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid var(--linea); border-radius: 50%;
+  background: transparent; cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  transition: transform 160ms var(--ease-out), border-color 150ms ease;
+}
+.boton-menu:active { transform: scale(0.95); }
+.boton-menu__linea { display: block; width: 1rem; height: 2px; background: var(--blanco); transition: transform 200ms var(--ease-out); }
+.boton-menu[aria-expanded='true'] .boton-menu__linea:first-child { transform: translateY(3.5px) rotate(45deg); }
+.boton-menu[aria-expanded='true'] .boton-menu__linea:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+
+.menu-celular { display: none; }
+@media (max-width: 52rem) {
+  .nav-principal, .boton-barra { display: none; }
+  .boton-menu { display: inline-flex; }
+  .encabezado__interno { justify-content: space-between; }
+  .marca { font-size: 1.25rem; }
+  .menu-celular {
+    display: block; position: absolute; left: 0; right: 0; top: 100%;
+    padding: var(--e2) var(--e4) var(--e6); background: rgba(0, 0, 0, 0.96);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--linea);
+    opacity: 0; transform: translateY(-8px); visibility: hidden;
+    /* salida más rápida que la entrada */
+    transition: opacity 160ms ease, transform 160ms var(--ease-out), visibility 0s linear 160ms;
+  }
+  .menu-celular[data-abierto='true'] {
+    opacity: 1; transform: none; visibility: visible;
+    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), visibility 0s;
+  }
+  .menu-celular ul { list-style: none; margin: 0; padding: 0; }
+  .menu-celular li { border-bottom: 1px solid var(--linea); }
+  .menu-celular__enlace {
+    display: flex; align-items: center; gap: var(--e3); width: 100%; padding: var(--e3) 0;
+    font-family: var(--fuente-titulo); font-size: 2rem; font-weight: 700; line-height: 1.1; text-transform: uppercase; text-align: left;
+    color: var(--hueso); text-decoration: none; background: none; border: none; cursor: pointer;
+  }
+  .menu-celular__enlace.active { color: var(--naranja-fuerte); }
+  .menu-celular__boton { font-size: 1.25rem; color: var(--gris); }
+}
+
+/* Partido en juego: la barra vuelve a ser simple (sin fondo fijo) y el logo es la insignia redonda */
+.encabezado--vivo { position: static; background: var(--negro); border-bottom: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.encabezado--vivo .encabezado__interno { min-height: 0; }
+.volver-fixture__logo { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--naranja); }
+
+/* Diálogo de respaldo */
+.dialogo { width: min(36rem, calc(100% - 2rem)); max-width: none; padding: 0; border: none; background: transparent; color: inherit; }
+.dialogo::backdrop { background: rgba(0, 0, 0, 0.65); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.dialogo[open] { animation: dialogo-entrar 220ms var(--ease-out); }
+@keyframes dialogo-entrar { from { opacity: 0; transform: scale(0.96); } }
+.dialogo__contenido { position: relative; }
+.dialogo__contenido .panel { border-color: var(--naranja); }
+.dialogo__cerrar {
+  position: absolute; top: var(--e3); right: var(--e3); z-index: 1; width: 2rem; height: 2rem; border-radius: 50%;
+  border: 1px solid var(--linea); background: var(--cancha-alta); color: var(--blanco); font-size: 1.25rem; line-height: 1; cursor: pointer;
+  transition: transform 160ms var(--ease-out);
+}
+.dialogo__cerrar:active { transform: scale(0.94); }
+
+/* Nota al pie (reglas, aclaraciones): presente pero sin competir con el contenido */
+.nota { margin: 0; font-size: var(--t-chico); color: var(--gris); max-width: 70ch; }
+/* Menú del celular opaco: un desenfoque dentro de otro (la barra ya lo tiene) se ve transparente en Chrome */
+@media (max-width: 52rem) { .menu-celular { background: var(--negro); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6); } }
+
+/* =========================================================================
+   Partido en vivo: rediseño visual (emil-design-eng + web-typography + microinteractions).
+   Misma ubicación de todo; cambia la jerarquía: color de cada equipo, medidores con
+   puntos en vez de texto, botones de carga oscuros (el naranja queda para lo que importa).
+   ========================================================================= */
+.consola-vivo .panel { background: #121212; border-color: #232323; }
+
+/* --- Marcador tipo estadio --- */
+.consola-vivo .tablero {
+  background: radial-gradient(120% 90% at 50% 0%, rgba(242, 102, 28, 0.16), transparent 60%), #0c0c0c;
+  border: 1px solid #262626;
+}
+.consola-vivo .tablero .tablero__titulo {
+  font-family: var(--fuente-texto); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gris);
+}
+.consola-vivo .tablero .tablero__titulo .pendiente { color: var(--gris); }
+.consola-vivo .tablero__nombre { padding-bottom: 3px; border-bottom: 3px solid var(--color-equipo, #444); justify-self: center; }
+.consola-vivo .tablero__equipo--gana .tablero__puntos { color: var(--naranja-fuerte); }
+.consola-vivo .tablero__centro { gap: var(--e1); }
+.consola-vivo .tablero__reloj {
+  padding: 2px var(--e3); border-radius: 8px; background: #050505; border: 1px solid #222;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8); transition: color 200ms ease, text-shadow 200ms ease;
+}
+.consola-vivo .tablero__reloj--corre { color: var(--naranja-fuerte); text-shadow: 0 0 14px rgba(242, 102, 28, 0.55); }
+.consola-vivo .tablero__periodo { font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.tablero__cuartos { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.tablero__cuartos li {
+  display: grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding: 0 3px; border-radius: 4px;
+  font-size: 0.6875rem; font-weight: 700; color: var(--gris); background: #161616; border: 1px solid #2a2a2a;
+}
+.tablero__cuartos li.hecho { background: #2a2a2a; color: var(--hueso); }
+.tablero__cuartos li.actual { background: var(--naranja); border-color: var(--naranja); color: var(--negro); }
+
+/* --- Panel de cada equipo: franja con el color del equipo --- */
+.consola-vivo .panel-vivo {
+  --c: var(--color-equipo, var(--naranja));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 12%, #121212) 0, #121212 6rem);
+  border: 1px solid #232323; border-top: 3px solid var(--c);
+}
+.consola-vivo .panel-vivo .panel-vivo__cabecera { align-items: center; gap: var(--e2); margin-bottom: 0; }
+.consola-vivo .panel-vivo .panel-vivo__cabecera h2 { font-size: 1.375rem; text-transform: uppercase; letter-spacing: 0.02em; }
+.consola-vivo .panel-vivo__tipo-falta select.entrada { min-width: 7.5rem; font-size: 0.75rem; background: #1a1a1a; border-color: #2e2e2e; }
+
+/* Medidores: faltas de equipo, tiempo muerto, técnicas al banco */
+.panel-vivo__medidores { display: grid; gap: var(--e2); padding: var(--e2) 0; margin-bottom: var(--e1); border-bottom: 1px solid #222; }
+.medidor { display: flex; align-items: center; gap: var(--e2); flex-wrap: wrap; margin: 0; }
+.medidor__titulo { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gris); }
+.medidor__cifra { font-family: var(--fuente-titulo); font-size: 1.125rem; color: var(--blanco); line-height: 1; }
+.consola-vivo .panel-vivo__acciones { margin: 0; gap: var(--e2); }
+
+/* Puntos-medidor (●●●○○) */
+.pips { display: inline-flex; align-items: center; gap: 3px; }
+.pip { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #262626; box-shadow: inset 0 0 0 1px #3a3a3a; transition: background-color 200ms ease; }
+.pip--lleno { background: var(--hueso); box-shadow: none; }
+.pips--aviso .pip--lleno { background: var(--aviso); }
+.pips--limite .pip--lleno { background: var(--deuda); }
+.pip--nuevo.pip--lleno { animation: golpe 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Chips de equipo (tiempo muerto, técnica al banco) */
+.chip-vivo {
+  font: inherit; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--e2); padding: 6px 10px; border-radius: var(--radio-pildora);
+  background: #1a1a1a; border: 1px solid #2e2e2e; color: var(--hueso);
+  transition: color 150ms ease, border-color 150ms ease, background-color 250ms ease, transform 160ms var(--ease-out);
+}
+.chip-vivo:active:not(:disabled) { transform: scale(0.97); }
+.chip-vivo:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) { .chip-vivo:hover:not(:disabled) { border-color: var(--hueso); color: var(--blanco); } }
+.chip-vivo__luz { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #444; }
+.chip-vivo__luz--disponible { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.chip-vivo--activo { border-color: var(--naranja); color: var(--naranja-fuerte); opacity: 1 !important; }
+.consola-vivo .tecnica-banco, .consola-vivo .tiempo-muerto-boton { margin: 0; padding: 6px 10px; font-size: 0.75rem; }
+.consola-vivo .tecnica-banco { background: #1a1a1a; border-color: #2e2e2e; color: var(--hueso); }
+.consola-vivo .tecnica-banco strong { font-size: 1rem; color: var(--blanco); }
+.consola-vivo .tecnica-banco--limite { background: var(--deuda); border-color: var(--deuda); color: var(--blanco); }
+.consola-vivo .tecnica-banco--limite .pip--lleno { background: var(--blanco); }
+
+/* --- Fila de cada jugador --- */
+.consola-vivo .jugador-vivo { background: #171717; border: 1px solid #242424; border-radius: 8px; padding: 6px 8px; gap: 6px; transition: border-color 150ms ease, opacity 200ms ease; }
+@media (hover: hover) and (pointer: fine) { .consola-vivo .jugador-vivo:hover { border-color: #353535; } }
+.consola-vivo .jugador-vivo--eliminado { opacity: 0.6; border-color: var(--deuda); }
+.consola-vivo .jugador-vivo__cabeza { grid-template-columns: 2.25rem minmax(0, 1fr) auto auto; gap: var(--e2); }
+/* Número en "camiseta" con el color del equipo */
+.consola-vivo .jugador-vivo__numero.camiseta {
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 6px;
+  background: color-mix(in srgb, var(--color-equipo, var(--naranja)) 24%, #0d0d0d);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-equipo, var(--naranja)) 60%, transparent);
+  font-family: var(--fuente-titulo); font-size: 1.25rem; font-weight: 700; color: var(--blanco); text-align: center; line-height: 1;
+}
+.consola-vivo .jugador-vivo__nombre { display: flex; align-items: center; gap: 6px; font-size: 0.9375rem; }
+.consola-vivo .jugador-vivo__nombre .insignia--fed { font-size: 0.625rem; padding: 0 5px; line-height: 1.5; flex: none; }
+.consola-vivo .jugador-vivo__cifras { gap: var(--e2); min-height: 1rem; }
+/* El número de faltas lo dicen los puntos; el texto queda para lectores de pantalla */
+.jugador-vivo__faltas-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.jugador-vivo__puntos { display: flex; align-items: baseline; gap: 3px; }
+.jugador-vivo__puntos strong { font-family: var(--fuente-titulo); font-size: 1.75rem; font-weight: 700; color: var(--blanco); line-height: 1; }
+.jugador-vivo__puntos span { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gris); }
+.consola-vivo .jugador-vivo__cambio { width: 2rem; height: 2rem; padding: 0; border-radius: 50%; font-size: 1rem; display: grid; place-items: center; }
+
+/* Botones de carga: oscuros; el color dice qué hacen y el relleno confirma el toque */
+.consola-vivo .jugador-vivo__botones .boton { background: #1f1f1f; border-color: #333; }
+.consola-vivo .boton--punto { color: var(--naranja-fuerte); font-size: 1.125rem; }
+.consola-vivo .boton--falta { color: var(--aviso); }
+.consola-vivo .boton--tecnica { color: var(--hueso); }
+.consola-vivo .boton--antideportiva { color: var(--deuda); }
+.consola-vivo .jugador-vivo__botones .boton:disabled { opacity: 0.3; }
+@media (hover: hover) and (pointer: fine) {
+  .consola-vivo .boton--punto:hover:not(:disabled) { border-color: var(--naranja); background: #2a1a10; }
+  .consola-vivo .boton--falta:hover:not(:disabled) { border-color: var(--aviso); }
+  .consola-vivo .boton--tecnica:hover:not(:disabled) { border-color: var(--hueso); }
+  .consola-vivo .boton--antideportiva:hover:not(:disabled) { border-color: var(--deuda); }
+}
+.consola-vivo .boton--punto:active:not(:disabled) { background: var(--naranja); border-color: var(--naranja); color: var(--negro); }
+.consola-vivo .boton--falta:active:not(:disabled) { background: var(--aviso); border-color: var(--aviso); color: var(--negro); }
+.consola-vivo .boton--antideportiva:active:not(:disabled) { background: var(--deuda); border-color: var(--deuda); color: var(--blanco); }
+
+/* --- Controles y registro --- */
+.consola-vivo .ajuste-reloj { border-top: none; padding-top: 0; }
+.consola-vivo .registro__evento { border-left: 3px solid #333; padding-left: var(--e2); border-bottom-color: #1f1f1f; }
+.consola-vivo .registro__evento--punto { border-left-color: var(--naranja); }
+.consola-vivo .registro__evento--falta { border-left-color: var(--aviso); }
+.consola-vivo .registro__evento--tecnica_banco { border-left-color: var(--deuda); }
+.consola-vivo .registro__evento--cambio { border-left-color: #555; }

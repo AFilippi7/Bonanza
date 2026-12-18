@@ -5,6 +5,7 @@ import { formatearFecha } from '../utils/formato.js'
 import FormularioPartido from '../components/partido/FormularioPartido.jsx'
 import FilaPartido from '../components/partido/FilaPartido.jsx'
 import CabeceraPagina from '../components/layout/CabeceraPagina.jsx'
+import { useRevelarAlScroll } from '../utils/animaciones.js'
 
 /** Resumen de una jornada: cuántos partidos ya tienen resultado y cuándo se juega. */
 function progresoJornada(j) {
@@ -22,9 +23,11 @@ export default function Fixture() {
   const porDefecto = (primeraPendiente ?? jornadas.at(-1))?.numero
   const [elegida, setElegida] = useState(null)
   const activa = jornadas.find((j) => j.numero === elegida) ?? jornadas.find((j) => j.numero === porDefecto)
+  // Al cambiar de jornada, sus partidos entran en cascada
+  const raiz = useRevelarAlScroll('.jornada__cabecera, .jornada .partido', [activa?.numero], { y: 20, stagger: 0.06 })
 
   return (
-    <>
+    <div className="pagina" ref={raiz}>
       <CabeceraPagina etiqueta="Calendario" titulo="Fixture">
         {estado.equipos.length < 2 ? (
           <p className="pendiente">Cargá al menos dos equipos en la sección Equipos para armar los cruces.</p>
@@ -89,6 +92,6 @@ export default function Fixture() {
           </section>
         )
       })()}
-    </>
+    </div>
   )
 }

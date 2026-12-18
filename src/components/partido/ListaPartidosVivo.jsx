@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTorneo } from '../../context/TorneoContext.jsx'
 import { formatearFecha } from '../../utils/formato.js'
 import CabeceraPagina from '../layout/CabeceraPagina.jsx'
+import { useRevelarAlScroll } from '../../utils/animaciones.js'
 
 const ETIQUETA = { programado: 'Programado', en_juego: 'En juego', en_revision: 'En revisión' }
 
@@ -17,9 +18,10 @@ export default function ListaPartidosVivo() {
   const delDia = pendientes
     .filter((p) => p.jornada === jornadaActual)
     .sort((a, b) => (a.estado === 'programado') - (b.estado === 'programado') || (a.hora ?? '').localeCompare(b.hora ?? ''))
+  const raiz = useRevelarAlScroll('.partido--elegir', [jornadaActual])
 
   return (
-    <>
+    <div className="pagina" ref={raiz}>
       <CabeceraPagina etiqueta="En cancha" titulo="Partido en vivo">
         {delDia.length === 0 ? (
         <p className="pendiente">
@@ -53,6 +55,6 @@ export default function ListaPartidosVivo() {
           </ul>
         </section>
       )}
-    </>
+    </div>
   )
 }

@@ -153,11 +153,19 @@ function Tablero({ partido, local, visita }) {
           <h1 className="tablero__titulo">
             {local.nombre} vs {visita.nombre} <span className="pendiente">· Jornada {partido.jornada}</span>
           </h1>
-          <div className="tablero__equipo">
+          <div className={`tablero__equipo ${marcador.local > marcador.visita ? 'tablero__equipo--gana' : ''}`}
+            style={{ '--color-equipo': local.color || undefined }}>
             <span className="tablero__nombre">{local.nombre}</span>
             <span key={`l${marcador.local}`} className={`tablero__puntos cifra ${marcador.local > 0 ? 'marca-pop' : ''}`} aria-label={`Puntos de ${local.nombre}`}>{marcador.local}</span>
           </div>
           <div className="tablero__centro">
+            {/* Cuartos jugados / actual, como en un tablero de estadio */}
+            <ol className="tablero__cuartos" aria-hidden="true">
+              {Array.from({ length: PARTIDO.cuartos }, (_, i) => i + 1).map((n) => (
+                <li key={n} className={n < vivo.cuarto ? 'hecho' : n === vivo.cuarto ? 'actual' : ''}>{n}</li>
+              ))}
+              {vivo.cuarto > PARTIDO.cuartos && <li className="actual">TE</li>}
+            </ol>
             <span className="tablero__periodo">{etiquetaPeriodo(vivo.cuarto)}</span>
             <span className={`tablero__reloj cifra ${vivo.reloj.corriendo ? 'tablero__reloj--corre' : ''}`}
               aria-label="Tiempo restante">
@@ -175,7 +183,8 @@ function Tablero({ partido, local, visita }) {
               </button>
             ))}
           </div>
-          <div className="tablero__equipo tablero__equipo--visita">
+          <div className={`tablero__equipo tablero__equipo--visita ${marcador.visita > marcador.local ? 'tablero__equipo--gana' : ''}`}
+            style={{ '--color-equipo': visita.color || undefined }}>
             <span className="tablero__nombre">{visita.nombre}</span>
             <span key={`v${marcador.visita}`} className={`tablero__puntos cifra ${marcador.visita > 0 ? 'marca-pop' : ''}`} aria-label={`Puntos de ${visita.nombre}`}>{marcador.visita}</span>
           </div>
@@ -201,7 +210,7 @@ function Tablero({ partido, local, visita }) {
                 Pasar a revisión
               </button>
             </div>
-            <form className="fila-nueva" onSubmit={aplicarAjuste}>
+            <form className="fila-nueva ajuste-reloj" onSubmit={aplicarAjuste}>
               <label className="campo campo--numero">
                 <span>Ajustar reloj (mm:ss)</span>
                 <input className="entrada entrada--reloj" value={ajuste} placeholder="07:30" onChange={(e) => setAjuste(e.target.value)} />

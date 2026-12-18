@@ -1,25 +1,76 @@
-import { Link, NavLink, useMatch } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation, useMatch } from 'react-router-dom'
 import { TORNEO } from '../../config/reglas.js'
 import { useTorneo } from '../../context/TorneoContext.jsx'
-import logo from '../../assets/logo.svg'
+import Respaldo from '../Respaldo.jsx'
+import logo from '../../assets/logo-mano.webp'
 
+// "Inicio" no va en la lista: se llega tocando la marca (logo + nombre).
 const SECCIONES = [
-  { ruta: '/', texto: 'Inicio', exacta: true },
   { ruta: '/equipos', texto: 'Equipos' },
   { ruta: '/fixture', texto: 'Fixture' },
-  { ruta: '/partido', texto: 'Partido en vivo' },
+  { ruta: '/partido', texto: 'Partido en vivo', vivo: true },
   { ruta: '/posiciones', texto: 'Posiciones' },
   { ruta: '/estadisticas', texto: 'Estadísticas' },
 ]
 
+const enCurso = (p) => p.estado === 'en_juego' || p.estado === 'en_revision'
+
+function Marca({ compacta = false }) {
+  const [primera, ...resto] = TORNEO.nombre.split(' ')
+  return (
+    <>
+      <img className="marca__logo" src={logo} alt="" width="40" height="40" />
+      {!compacta && (
+        <span className="marca__nombre">
+          {primera} <span className="marca__acento">{resto.join(' ')}</span>
+        </span>
+      )}
+    </>
+  )
+}
+
 export default function Encabezado() {
   const { estado } = useTorneo()
+  const ubicacion = useLocation()
   const coincide = useMatch('/partido/:id')
   const partido = coincide ? estado.partidos.find((p) => p.id === coincide.params.id) : null
-  const enVivo = partido && (partido.estado === 'en_juego' || partido.estado === 'en_revision')
+  const hayPartidoEnJuego = estado.partidos.some(enCurso)
+
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const listaRef = useRef(null)
+  const [indicador, setIndicador] = useState(null) // { x, ancho } de la pestaña activa
+  const dialogoRef = useRef(null)
+
+  // Al cambiar de pantalla se cierra el menú del celular.
+  useEffect(() => setMenuAbierto(false), [ubicacion.pathname])
+
+  // Con el menú abierto, Escape lo cierra.
+  useEffect(() => {
+    if (!menuAbierto) return undefined
+    const alTeclear = (e) => { if (e.key === 'Escape') setMenuAbierto(false) }
+    document.addEventListener('keydown', alTeclear)
+    return () => document.removeEventListener('keydown', alTeclear)
+  }, [menuAbierto])
+
+  // La línea naranja se ubica debajo de la pestaña activa (y se recalcula si cambia el ancho).
+  useLayoutEffect(() => {
+    const medir = () => {
+      const lista = listaRef.current
+      const activa = lista?.querySelector('.nav__enlace.active')
+      if (!lista || !activa) return setIndicador(null)
+      const a = activa.getBoundingClientRect()
+      const l = lista.getBoundingClientRect()
+      setIndicador({ x: a.left - l.left, ancho: a.width })
+    }
+    medir()
+    window.addEventListener('resize', medir)
+    document.fonts?.ready?.then(medir)
+    return () => window.removeEventListener('resize', medir)
+  }, [ubicacion.pathname])
 
   // Partido en juego: la barra se esconde y queda solo el logo, que vuelve al fixture.
-  if (enVivo) {
+  if (partido && enCurso(partido)) {
     return (
       <header className="encabezado encabezado--vivo">
         <div className="encabezado__interno">
@@ -31,25 +82,76 @@ export default function Encabezado() {
     )
   }
 
+  const abrirRespaldo = () => dialogoRef.current?.showModal?.()
+  const cerrarRespaldo = () => dialogoRef.current?.close?.()
+
   return (
     <header className="encabezado">
       <div className="encabezado__interno">
-        <p className="marca">
-          <img className="marca__logo" src={logo} alt="" />
-          <span>{TORNEO.nombre}</span>
-        </p>
-        <nav aria-label="Secciones del torneo">
-          <ul className="nav">
+        <Link to="/" className="marca" aria-label={`${TORNEO.nombre}: inicio`}>
+          <Marca />
+        </Link>
+
+        <nav aria-label="Secciones del torneo" className="nav-principal">
+          <ul className="nav" ref={listaRef}>
             {SECCIONES.map((s) => (
               <li key={s.ruta}>
-                <NavLink to={s.ruta} end={s.exacta} className="nav__enlace">
+                <NavLink to={s.ruta} className="nav__enlace">
                   {s.texto}
+                  {s.vivo && hayPartidoEnJuego && (
+                    <span className="nav__en-vivo"><span className="solo-lectores"> (hay un partido en juego)</span></span>
+                  )}
                 </NavLink>
               </li>
             ))}
+            {indicador && (
+              <li aria-hidden="true" className="nav__indicador"
+                style={{ transform: `translateX(${indicador.x}px) scaleX(${indicador.ancho / 100})` }} />
+            )}
           </ul>
         </nav>
+
+        <div className="encabezado__acciones">
+          <button type="button" className="boton-barra" onClick={abrirRespaldo}>
+            <span aria-hidden="true">⤓</span> Respaldo
+          </button>
+          <button type="button" className="boton-menu" aria-expanded={menuAbierto} aria-controls="menu-celular"
+            aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setMenuAbierto((v) => !v)}>
+            <span className="boton-menu__linea" />
+            <span className="boton-menu__linea" />
+          </button>
+        </div>
       </div>
+
+      {/* Menú del celular: enlaces grandes, uno por línea */}
+      <nav id="menu-celular" className="menu-celular" data-abierto={menuAbierto} aria-label="Secciones del torneo (menú)">
+        <ul>
+          <li><NavLink to="/" end className="menu-celular__enlace">Inicio</NavLink></li>
+          {SECCIONES.map((s) => (
+            <li key={s.ruta}>
+              <NavLink to={s.ruta} className="menu-celular__enlace">
+                {s.texto}
+                {s.vivo && hayPartidoEnJuego && <span className="nav__en-vivo" aria-hidden="true" />}
+              </NavLink>
+            </li>
+          ))}
+          <li>
+            <button type="button" className="menu-celular__enlace menu-celular__boton"
+              onClick={() => { setMenuAbierto(false); abrirRespaldo() }}>
+              Respaldo de datos
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      {/* Respaldo de datos: fuera de la portada, en un diálogo */}
+      <dialog ref={dialogoRef} className="dialogo" aria-label="Respaldo de datos"
+        onClick={(e) => { if (e.target === dialogoRef.current) cerrarRespaldo() }}>
+        <div className="dialogo__contenido">
+          <button type="button" className="dialogo__cerrar" aria-label="Cerrar" onClick={cerrarRespaldo}>×</button>
+          <Respaldo />
+        </div>
+      </dialog>
     </header>
   )
 }

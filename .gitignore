@@ -2,3 +2,8 @@ node_modules
 dist
 .DS_Store
 *.log
+
+# Skills de agentes instaladas localmente (no forman parte de la app)
+.agents/
+.claude/
+skills-lock.json
