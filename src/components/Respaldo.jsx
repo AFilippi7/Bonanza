@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { exportarTodo, importarTodo, almacenamientoPersistente } from '../storage/almacenamiento.js'
+import { useTorneo } from '../context/TorneoContext.jsx'
 
 const MENSAJES = {
   archivo_invalido: 'El archivo no es un respaldo del torneo.',
@@ -9,6 +10,7 @@ const MENSAJES = {
 }
 
 export default function Respaldo() {
+  const { acciones } = useTorneo()
   const entrada = useRef(null)
   const [mensaje, setMensaje] = useState('')
 
@@ -32,7 +34,13 @@ export default function Respaldo() {
     if (!window.confirm('Esto reemplaza todos los datos actuales por los del respaldo. ¿Continuar?')) return
     try {
       const resultado = importarTodo(JSON.parse(await archivo.text()))
-      setMensaje(resultado.ok ? 'Respaldo restaurado.' : MENSAJES[resultado.error] ?? MENSAJES.error_desconocido)
+      if (resultado.ok) {
+        // Las pantallas muestran el estado del contexto: hay que actualizarlo con los datos nuevos.
+        acciones.recargar()
+        setMensaje('Respaldo restaurado.')
+      } else {
+        setMensaje(MENSAJES[resultado.error] ?? MENSAJES.error_desconocido)
+      }
     } catch {
       setMensaje(MENSAJES.archivo_invalido)
     }

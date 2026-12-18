@@ -62,6 +62,14 @@ export function TorneoProvider({ children }) {
       eliminarEvento: (id, eventoId) => aplicar((e) => envivo.eliminarEvento(e, id, eventoId)),
       finalizarPartido: (id) => aplicar((e) => envivo.finalizarPartido(e, id)),
       reabrirEnRevision: (id) => aplicar((e) => envivo.reabrirEnRevision(e, id)),
+
+      // Tras restaurar un respaldo: vuelve a leer todo desde el almacenamiento.
+      recargar: () => {
+        const datos = cargarEstado()
+        ref.current = datos
+        setEstado(datos)
+        return { ok: true }
+      },
     }),
     [aplicar],
   )

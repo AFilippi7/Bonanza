@@ -293,3 +293,39 @@ a.boton { display: inline-block; text-decoration: none; text-align: center; }
   .consola-vivo .tablero--fijo .tablero__reloj { font-size: clamp(1.75rem, 3vw, 2.75rem); }
   .consola-vivo .tablero--fijo .tablero__nombre { font-size: 1.125rem; }
 }
+
+/* ---------- Fixture: navegación por jornada ---------- */
+.jornadas-nav__lista { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--e2); flex-wrap: wrap; }
+.jornada-chip {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: var(--e2);
+  padding: var(--e2) var(--e3); min-height: 2.5rem;
+  background: var(--cancha); color: var(--hueso); border: 1px solid var(--linea); border-radius: var(--radio-campo);
+}
+.jornada-chip:hover { border-color: var(--hueso); }
+.jornada-chip[aria-pressed='true'] { background: var(--naranja); border-color: var(--naranja); color: var(--negro); }
+.jornada-chip__numero { font-family: var(--fuente-titulo); font-size: 1.25rem; font-weight: 700; line-height: 1; }
+.jornada-chip__estado { font-size: var(--t-chico); color: var(--gris); }
+.jornada-chip[aria-pressed='true'] .jornada-chip__estado { color: var(--negro); }
+.jornada-chip__estado--ok { color: var(--ok); font-weight: 600; }
+.jornada-chip[aria-pressed='true'] .jornada-chip__estado--ok { color: var(--negro); }
+
+.jornada__cabecera { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e2) var(--e4); flex-wrap: wrap; margin-bottom: var(--e4); }
+.jornada__cabecera h2 { margin: 0; }
+.jornada__cabecera p { margin: 0; font-size: var(--t-chico); }
+.jornada__partidos { margin: 0; }
+.jornada .partido { padding: var(--e3) var(--e4); }
+.jornada .partido__cabecera { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.jornada .partido__equipo { font-size: 1.25rem; overflow-wrap: anywhere; }
+.jornada .partido__marcador { font-size: 1.75rem; }
+
+/* ---------- Puntos por jugador: tabla de planilla ---------- */
+.planilla-equipo .tabla { table-layout: fixed; }
+.planilla-equipo .tabla th,
+.planilla-equipo .tabla td { padding: var(--e2) var(--e1); vertical-align: middle; }
+.planilla-equipo .tabla th:first-child,
+.planilla-equipo .tabla td:first-child { width: 2.75rem; text-align: center; }
+.planilla-equipo .tabla td:first-child { font-size: 1.125rem; }
+.planilla-equipo .tabla td:nth-child(2) { overflow-wrap: anywhere; line-height: 1.25; }
+.planilla-equipo .tabla th.num,
+.planilla-equipo .tabla td.num { width: 4.5rem; text-align: center; }
+.planilla-equipo .tabla td input.entrada--numero { display: block; width: 100%; max-width: 3.5rem; margin: 0 auto; padding: var(--e1); text-align: center; }
