@@ -875,3 +875,132 @@ p { text-wrap: pretty; }
 .consola-vivo .registro__evento--falta { border-left-color: var(--aviso); }
 .consola-vivo .registro__evento--tecnica_banco { border-left-color: var(--deuda); }
 .consola-vivo .registro__evento--cambio { border-left-color: #555; }
+
+/* ===== Quinteto inicial: fichas tipo camiseta ===== */
+.armado { display: grid; gap: var(--e6); }
+.armado__cabeza { display: grid; gap: var(--e2); }
+.armado__etiqueta {
+  margin: 0; font-family: var(--fuente-titulo); font-size: 0.875rem; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--naranja);
+}
+.armado__titulo { margin: 0; font-size: var(--t-h1); line-height: 1; text-transform: uppercase; letter-spacing: 0.01em; color: var(--blanco); }
+.armado__bajada { margin: 0; max-width: 60ch; color: var(--gris); text-wrap: pretty; }
+
+.quinteto { display: grid; gap: var(--e4); }
+.quinteto__equipos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e6); }
+.quinteto:not(.quinteto--doble) .quinteto__equipos { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 52rem) { .quinteto__equipos { grid-template-columns: minmax(0, 1fr); } }
+
+/* Banco de cada equipo: franja del color del equipo arriba */
+.banco {
+  --c: var(--color-equipo, var(--naranja));
+  position: relative; margin: 0; min-width: 0; display: grid; gap: var(--e4); align-content: start;
+  padding: var(--e4); border: 1px solid var(--linea); border-top: 3px solid var(--c); border-radius: var(--radio-panel);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 9%, #141414) 0%, #121212 9rem);
+  transition: border-color 200ms ease;
+}
+.banco[data-completo] { border-color: color-mix(in srgb, var(--ok) 45%, var(--linea)); border-top-color: var(--c); }
+.banco__vs {
+  position: absolute; left: calc(var(--e6) / -2); top: 2.25rem; translate: -50% 0; z-index: 1;
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  background: var(--negro); border: 2px solid var(--naranja);
+  font-family: var(--fuente-titulo); font-weight: 700; font-size: 0.9375rem; letter-spacing: 0.04em; color: var(--naranja);
+}
+@media (max-width: 52rem) { .banco__vs { display: none; } }
+
+.banco__cabeza { display: flex; align-items: center; gap: var(--e3); }
+.banco__cabeza .escudo { width: 2.5rem; height: 2.5rem; font-size: 1rem; }
+.banco__titulo { display: grid; min-width: 0; }
+.banco__lado { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gris); }
+.banco__nombre {
+  font-family: var(--fuente-titulo); font-size: 1.75rem; font-weight: 700; line-height: 1.05;
+  text-transform: uppercase; color: var(--blanco); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Los 5 lugares del quinteto + contadores */
+.banco__medidores {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e4);
+  padding: var(--e3); border-radius: 8px; background: #0b0b0b; box-shadow: inset 0 0 0 1px #222;
+}
+.lugares { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lugar {
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 6px;
+  border: 1px dashed #3a3a3a; font-family: var(--fuente-titulo); font-size: 1.125rem; font-weight: 700; color: var(--blanco);
+}
+.lugar--lleno {
+  border: 0; background: color-mix(in srgb, var(--c) 30%, #0d0d0d);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 70%, transparent);
+  animation: lugar-entra 220ms var(--ease-out);
+}
+@keyframes lugar-entra { from { transform: scale(0.8); opacity: 0; } }
+.banco__cuenta { font-family: var(--fuente-titulo); font-size: 1.75rem; font-weight: 700; line-height: 1; color: var(--blanco); font-variant-numeric: tabular-nums; transition: color 200ms ease; }
+.banco__cuenta small { font-size: 1rem; color: var(--gris); }
+.banco__cuenta--ok { color: var(--ok); }
+.banco__fed { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gris); }
+.banco__fed .pip--lleno { background: var(--naranja); }
+.banco__fed--pasado { color: var(--deuda); }
+.banco__fed--pasado .pip--lleno { background: var(--deuda); }
+
+/* Fichas de jugador: toda la ficha es el botón */
+.fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--e2); margin: 0; padding: 0; list-style: none; }
+.ficha {
+  position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; grid-template-areas: 'num nombre check' 'num marcas check';
+  align-items: center; column-gap: var(--e3); min-height: 3.5rem; padding: var(--e2) var(--e3) var(--e2) var(--e2);
+  border: 1px solid #2a2a2a; border-radius: 8px; background: #181818; cursor: pointer; user-select: none;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.ficha__control { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.ficha__numero {
+  grid-area: num; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 6px;
+  background: #232323; font-family: var(--fuente-titulo); font-size: 1.375rem; font-weight: 700; color: var(--hueso); line-height: 1;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.ficha__nombre { grid-area: nombre; font-weight: 600; font-size: 0.9375rem; line-height: 1.2; color: var(--hueso); overflow-wrap: anywhere; }
+.ficha__marcas { grid-area: marcas; display: flex; gap: 4px; }
+.ficha__marcas:empty { display: none; }
+.ficha .insignia { font-size: 0.625rem; padding: 0 6px; letter-spacing: 0.04em; text-transform: uppercase; }
+.ficha:not(:has(.ficha__marcas:not(:empty))) { grid-template-areas: 'num nombre check'; }
+.ficha__check {
+  grid-area: check; width: 1.25rem; height: 1.25rem; border-radius: 50%; border: 2px solid #3a3a3a;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ficha:hover { border-color: #444; background: #1d1d1d; }
+}
+.ficha:active { transform: scale(0.97); }
+.ficha:has(.ficha__control:focus-visible) { outline: 3px solid var(--naranja-fuerte); outline-offset: 2px; }
+
+/* Elegido: la ficha se prende con el color del equipo */
+.ficha:has(.ficha__control:checked) {
+  border-color: color-mix(in srgb, var(--c) 75%, transparent);
+  background: color-mix(in srgb, var(--c) 14%, #161616);
+}
+.ficha:has(.ficha__control:checked) .ficha__numero { background: var(--c); color: var(--negro); }
+.ficha:has(.ficha__control:checked) .ficha__nombre { color: var(--blanco); }
+.ficha:has(.ficha__control:checked) .ficha__check {
+  border-color: var(--c); background: var(--c)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat;
+  animation: golpe 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Sin lugar (quinteto lleno) o eliminado: se apaga */
+.ficha:has(.ficha__control:disabled) { cursor: not-allowed; opacity: 0.38; }
+.ficha:has(.ficha__control:disabled):active { transform: none; }
+.ficha--eliminado { opacity: 0.55; border-color: color-mix(in srgb, var(--deuda) 40%, #2a2a2a); }
+
+/* Pie: qué falta + botón */
+.quinteto__pie {
+  position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e3);
+  padding: var(--e3) var(--e4); border: 1px solid var(--linea); border-radius: var(--radio-panel);
+  background: color-mix(in srgb, #0a0a0a 92%, transparent); backdrop-filter: blur(8px);
+}
+.quinteto__pie .acciones { margin: 0; }
+.quinteto__pie .error { flex-basis: 100%; order: 3; margin: 0; }
+.quinteto__aviso { display: flex; align-items: center; gap: var(--e2); margin: 0; font-weight: 600; color: var(--hueso); }
+.quinteto__luz { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--aviso); box-shadow: 0 0 0 3px color-mix(in srgb, var(--aviso) 25%, transparent); transition: background-color 200ms ease, box-shadow 200ms ease; }
+.quinteto__aviso--listo { color: var(--ok); }
+.quinteto__aviso--listo .quinteto__luz { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+
+/* Dentro del partido (Corregir quinteto) el pie no flota */
+.consola-vivo .quinteto__pie { position: static; backdrop-filter: none; }
+.consola-vivo .banco { padding: var(--e3); }
+.consola-vivo .banco__cabeza { display: none; }

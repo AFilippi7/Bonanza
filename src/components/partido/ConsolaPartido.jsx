@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { PARTIDO } from '../../config/reglas.js'
+import { PARTIDO, PLANTEL } from '../../config/reglas.js'
 import { useTorneo } from '../../context/TorneoContext.jsx'
 import {
   textoErrorVivo, marcadorEnVivo, segundosTiempoMuerto, siguientePartidoDeLaJornada,
@@ -30,13 +30,15 @@ export default function ConsolaPartido({ partido }) {
   if (partido.estado === 'programado') {
     return (
       <>
-        {encabezado}
-        <section className="panel" aria-labelledby="titulo-quinteto">
-          <h2 id="titulo-quinteto">Quinteto inicial</h2>
-          <p>
-            Elegí los {PARTIDO.jugadoresEnCancha} jugadores con los que arranca cada equipo. Los federados se marcan
-            con una insignia: puede haber hasta 2 en cancha por equipo.
-          </p>
+        <section className="armado" aria-labelledby="titulo-quinteto">
+          <header className="armado__cabeza">
+            <p className="armado__etiqueta">Jornada {partido.jornada} · Antes del salto</p>
+            <h1 id="titulo-quinteto" className="armado__titulo">Quinteto inicial</h1>
+            <p className="armado__bajada">
+              {local.nombre} vs {visita.nombre}. Tocá los {PARTIDO.jugadoresEnCancha} que arrancan en cada
+              equipo; hasta {PLANTEL.maxFederadosEnCancha} federados en cancha.
+            </p>
+          </header>
           <FormularioQuinteto equipos={[{ equipo: local, lado: 'local' }, { equipo: visita, lado: 'visita' }]}
             etiquetaGuardar="Empezar partido"
             onGuardar={(sel) => acciones.iniciarPartido(partido.id, sel)} />
