@@ -58,6 +58,7 @@ export const TABLA = {
 
 export const ESTADISTICAS = {
   rankings: ['goleadores', 'triples'],
+  maxEnRanking: 8, // cada tabla muestra solo a los mejores 8
   // Rebotes y asistencias quedan fuera a propósito.
 }
 

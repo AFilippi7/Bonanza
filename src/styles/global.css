@@ -11,7 +11,7 @@ body { margin: 0; min-height: 100vh; }
 .salto:focus { top: var(--e2); }
 
 /* Encabezado */
-.encabezado { border-bottom: var(--linea-cancha); background: var(--negro); position: sticky; top: 0; z-index: 5; }
+.encabezado { border-bottom: var(--linea-cancha); background: var(--negro); }
 .encabezado__interno {
   max-width: var(--ancho-contenido); margin: 0 auto;
   padding: var(--e3) var(--e4); display: flex; align-items: center; gap: var(--e6); flex-wrap: wrap;
@@ -172,7 +172,7 @@ abbr[title] { text-decoration: none; cursor: help; }
 .tablero__periodo { color: var(--gris); font-size: var(--t-chico); }
 .tablero__reloj { font-family: var(--fuente-titulo); font-size: var(--t-reloj); font-weight: 700; color: var(--hueso); line-height: 1; }
 .tablero__reloj--corre { color: var(--naranja-fuerte); }
-@media (max-width: 40rem) { .tablero { grid-template-columns: 1fr 1fr; } .tablero__centro { grid-column: 1 / -1; grid-row: 1; } }
+
 
 .paneles-vivo { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--e6); align-items: start; }
 @media (max-width: 64rem) { .paneles-vivo { grid-template-columns: 1fr; } }
@@ -214,3 +214,11 @@ a.boton { display: inline-block; text-decoration: none; text-align: center; }
 .portada { display: flex; align-items: center; gap: var(--e8); flex-wrap: wrap; border-color: var(--naranja); }
 .portada__logo { width: clamp(8rem, 24vw, 13rem); height: auto; flex: none; }
 .portada h1 { font-size: clamp(2.5rem, 7vw, 4.5rem); }
+
+/* Marcador y reloj siempre a la vista mientras se cargan puntos, faltas y cambios */
+.tablero--fijo { position: sticky; top: 0; z-index: 5; padding: var(--e3) var(--e4); gap: var(--e3); box-shadow: 0 10px 18px rgba(0, 0, 0, 0.7); }
+.tablero--fijo .tablero__nombre { font-size: clamp(1rem, 2.6vw, 1.5rem); overflow-wrap: anywhere; }
+.tablero--fijo .tablero__puntos { font-size: clamp(2.75rem, 9vw, 4.5rem); }
+.tablero--fijo .tablero__reloj { font-size: clamp(1.75rem, 5.5vw, 3rem); }
+.tablero--fijo .tablero__centro { gap: var(--e1); }
+@media (max-width: 40rem) { .tablero--fijo { padding: var(--e2) var(--e2); gap: var(--e2); } }

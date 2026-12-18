@@ -164,3 +164,36 @@ describe('rankings de jugadores', () => {
     expect(rankingTriples(escenario().estado)).toEqual([])
   })
 })
+
+import { recortarRanking } from '../games/estadisticas.js'
+import { ESTADISTICAS } from '../config/reglas.js'
+
+describe('top 8 de los rankings', () => {
+  const fila = (nombre, puntos, posicion) => ({ jugadorId: nombre, nombre, puntos, triples: 0, posicion })
+
+  it('el ranking muestra solo a los 8 mejores', () => {
+    expect(ESTADISTICAS.maxEnRanking).toBe(8)
+    const ranking = Array.from({ length: 12 }, (_, i) => fila(`J${i + 1}`, 100 - i * 5, i + 1))
+    const { filas, empatadosFuera } = recortarRanking(ranking, 8, 'puntos')
+    expect(filas).toHaveLength(8)
+    expect(filas[7].nombre).toBe('J8')
+    expect(empatadosFuera).toBe(0)
+  })
+
+  it('con menos de 8 jugadores muestra a todos', () => {
+    const ranking = [fila('A', 10, 1), fila('B', 5, 2)]
+    expect(recortarRanking(ranking, 8, 'puntos')).toMatchObject({ filas: ranking, empatadosFuera: 0 })
+    expect(recortarRanking([], 8, 'puntos')).toEqual({ filas: [], empatadosFuera: 0 })
+  })
+
+  it('avisa cuántos quedan afuera empatados con el 8°', () => {
+    const ranking = [
+      ...Array.from({ length: 7 }, (_, i) => fila(`J${i + 1}`, 50 - i, i + 1)),
+      fila('J8', 20, 8), fila('J9', 20, 8), fila('J10', 20, 8), fila('J11', 10, 11),
+    ]
+    const { filas, empatadosFuera } = recortarRanking(ranking, 8, 'puntos')
+    expect(filas.map((f) => f.nombre)).toContain('J8')
+    expect(filas).toHaveLength(8)
+    expect(empatadosFuera).toBe(2) // J9 y J10 igualan el valor del 8°
+  })
+})

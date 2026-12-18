@@ -1,12 +1,28 @@
 import { useMemo } from 'react'
+import { ESTADISTICAS } from '../config/reglas.js'
 import { useTorneo } from '../context/TorneoContext.jsx'
-import { rankingGoleadores, rankingTriples, coberturaPlanillas } from '../games/estadisticas.js'
+import { rankingGoleadores, rankingTriples, coberturaPlanillas, recortarRanking } from '../games/estadisticas.js'
 import RankingJugadores from '../components/tablas/RankingJugadores.jsx'
+
+const N = ESTADISTICAS.maxEnRanking
+
+/** Aviso cuando hay jugadores con el mismo valor que el último de la tabla y quedan afuera. */
+function AvisoEmpate({ recorte, unidad }) {
+  if (recorte.empatadosFuera === 0) return null
+  const ultimo = recorte.filas[recorte.filas.length - 1]
+  const n = recorte.empatadosFuera
+  return (
+    <p className="aviso">
+      {n === 1 ? 'Queda afuera 1 jugador' : `Quedan afuera ${n} jugadores`} con los mismos {unidad} que el
+      puesto {ultimo.posicion}° ({ultimo[unidad]}).
+    </p>
+  )
+}
 
 export default function Estadisticas() {
   const { estado } = useTorneo()
-  const goleadores = useMemo(() => rankingGoleadores(estado), [estado])
-  const triples = useMemo(() => rankingTriples(estado), [estado])
+  const goleadores = useMemo(() => recortarRanking(rankingGoleadores(estado), N, 'puntos'), [estado])
+  const triples = useMemo(() => recortarRanking(rankingTriples(estado), N, 'triples'), [estado])
   const { conPlanilla, jugados } = coberturaPlanillas(estado)
   const incompleto = conPlanilla < jugados
 
@@ -28,16 +44,20 @@ export default function Estadisticas() {
 
       <section className="panel" aria-labelledby="titulo-goleadores">
         <h2 id="titulo-goleadores">Goleadores</h2>
-        <RankingJugadores titulo="Goleadores del torneo" filas={goleadores}
+        <p className="pendiente">Los {N} jugadores con más puntos del torneo.</p>
+        <RankingJugadores titulo="Goleadores del torneo" filas={goleadores.filas}
           columnas={[['puntos', 'Puntos'], ['triples', 'Triples'], ['partidos', 'Partidos']]}
           vacio="Todavía no hay puntos por jugador cargados." />
+        <AvisoEmpate recorte={goleadores} unidad="puntos" />
       </section>
 
       <section className="panel" aria-labelledby="titulo-triples">
         <h2 id="titulo-triples">Triples</h2>
-        <RankingJugadores titulo="Máximos triplistas del torneo" filas={triples}
+        <p className="pendiente">Los {N} jugadores con más triples convertidos.</p>
+        <RankingJugadores titulo="Máximos triplistas del torneo" filas={triples.filas}
           columnas={[['triples', 'Triples'], ['puntos', 'Puntos'], ['partidos', 'Partidos']]}
           vacio="Todavía no hay triples cargados." />
+        <AvisoEmpate recorte={triples} unidad="triples" />
       </section>
     </>
   )

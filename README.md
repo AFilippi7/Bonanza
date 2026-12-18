@@ -89,14 +89,14 @@ src/
 - **El resultado final sale de la suma** de los puntos de cada equipo. Si antes se había cargado solo el resultado, la planilla lo reemplaza.
 - Validaciones: cada triple vale 3 (no puede haber más triples que los que permiten los puntos), máximo 5 faltas por jugador, sin empates, solo jugadores de los dos equipos.
 - Un jugador con puntos cargados no se puede quitar del plantel.
-- **Estadísticas**: *Goleadores* (puntos totales, desempata por triples) y *Triples* (desempata por puntos). Los jugadores con el mismo valor comparten posición. La pantalla avisa cuántos partidos jugados todavía no tienen planilla, porque el ranking solo cuenta los que sí.
+- **Estadísticas**: *Goleadores* (puntos totales, desempata por triples) y *Triples* (desempata por puntos). Cada tabla muestra **solo los 8 mejores** (`ESTADISTICAS.maxEnRanking` en `reglas.js`). Los jugadores con el mismo valor comparten posición; si hay empatados con el 8° que quedan afuera, la pantalla lo avisa. La pantalla avisa cuántos partidos jugados todavía no tienen planilla, porque el ranking solo cuenta los que sí.
 
 ## Partido en vivo (etapa 4)
 
 Desde el Fixture (botón *Partido en vivo*) o desde la sección *Partido en vivo*:
 
 1. **Quinteto inicial:** se eligen 5 jugadores por equipo (máx. 2 federados en cancha).
-2. **En juego:** reloj corrido con *Pausar* / *Iniciar* y ajuste manual (mm:ss). Por jugador en cancha: +1, +2, +3 y Falta (personal, técnica, antideportiva o descalificante). Cambios de jugadores con control de federados. Faltas de equipo por cuarto con aviso de bonus (desde la 5ª). Con 5 faltas el jugador queda eliminado.
+2. **En juego:** el marcador y el reloj quedan **fijos arriba** mientras se baja por los jugadores (con el botón de pausar/iniciar al lado), para no cargar puntos sin ver el tiempo y el resultado. Reloj corrido con *Pausar* / *Iniciar* y ajuste manual (mm:ss). Por jugador en cancha: +1, +2, +3 y Falta (personal, técnica, antideportiva o descalificante). Cambios de jugadores con control de federados. Faltas de equipo por cuarto con aviso de bonus (desde la 5ª). Con 5 faltas el jugador queda eliminado.
 3. **Terminar cuarto:** pasa al siguiente. Si el 4° termina empatado se juega tiempo extra de 5 minutos; si no, el partido pasa a revisión. En tiempo extra siguen sumando las faltas de equipo del 4° cuarto (criterio FIBA).
 4. **Revisión:** aunque el reloj haya terminado o se haya desincronizado, se pueden cargar puntos y faltas a cualquier jugador del plantel (eligiendo el cuarto) y borrar los cargados por error.
 5. **Finalizar:** el resultado, los puntos por jugador, los triples y las faltas se cargan solos en el fixture, la tabla de posiciones y las estadísticas.
@@ -123,4 +123,3 @@ Desde el Fixture (botón *Partido en vivo*) o desde la sección *Partido en vivo
 ## Publicar en GitHub Pages
 
 Después de `npm run build`, publicar el contenido de `dist/` (por ejemplo con la rama `gh-pages`). Como los datos viven en el navegador de cada persona, cada visitante ve su propia copia vacía: la web la usa quien carga los partidos.
-# Bonanza

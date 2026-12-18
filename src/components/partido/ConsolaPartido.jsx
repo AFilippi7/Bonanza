@@ -127,7 +127,7 @@ function Tablero({ partido, local, visita, encabezado }) {
     <>
       {encabezado}
 
-      <section className="panel tablero" aria-label="Marcador">
+      <section className="panel tablero tablero--fijo" aria-label="Marcador y reloj">
         <div className="tablero__equipo">
           <span className="tablero__nombre">{local.nombre}</span>
           <span className="tablero__puntos cifra" aria-label={`Puntos de ${local.nombre}`}>{marcador.local}</span>
@@ -139,6 +139,16 @@ function Tablero({ partido, local, visita, encabezado }) {
             {formatearReloj(segundos)}
           </span>
           <span className="etiqueta">{enRevision ? 'En revisión' : vivo.reloj.corriendo ? 'En juego' : 'Reloj en pausa'}</span>
+          {!enRevision && (vivo.reloj.corriendo ? (
+            <button type="button" className="boton boton--chico" onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'pausar'))}>
+              Pausar reloj
+            </button>
+          ) : (
+            <button type="button" className="boton boton--chico boton--primario"
+              onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'iniciar'), () => setMensaje(''))}>
+              Iniciar reloj
+            </button>
+          ))}
         </div>
         <div className="tablero__equipo tablero__equipo--visita">
           <span className="tablero__nombre">{visita.nombre}</span>
@@ -149,16 +159,6 @@ function Tablero({ partido, local, visita, encabezado }) {
       {!enRevision ? (
         <section className="panel" aria-label="Controles del partido">
           <div className="acciones">
-            {vivo.reloj.corriendo ? (
-              <button type="button" className="boton boton--grande" onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'pausar'))}>
-                Pausar reloj
-              </button>
-            ) : (
-              <button type="button" className="boton boton--primario boton--grande"
-                onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'iniciar'), () => setMensaje(''))}>
-                Iniciar reloj
-              </button>
-            )}
             <button type="button" className="boton" onClick={terminar}>
               {ultimo ? 'Terminar partido' : 'Terminar cuarto'}
             </button>

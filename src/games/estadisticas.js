@@ -63,3 +63,16 @@ export function coberturaPlanillas(estado) {
   const jugados = (estado.partidos ?? []).filter((p) => p.estado === 'finalizado' && !p.noPresentado)
   return { conPlanilla: jugados.filter((p) => p.planilla).length, jugados: jugados.length }
 }
+
+/**
+ * Se queda con los primeros `cantidad` del ranking.
+ * `empatadosFuera`: cuántos jugadores quedan afuera con el mismo valor que el último de la tabla.
+ */
+export function recortarRanking(ranking, cantidad, principal) {
+  const filas = ranking.slice(0, cantidad)
+  const ultimo = filas[filas.length - 1]
+  const empatadosFuera = ultimo
+    ? ranking.slice(cantidad).filter((f) => f[principal] === ultimo[principal]).length
+    : 0
+  return { filas, empatadosFuera }
+}

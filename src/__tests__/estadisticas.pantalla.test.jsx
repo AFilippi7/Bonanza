@@ -83,3 +83,27 @@ describe('puntos por jugador y estadísticas', () => {
     expect(screen.getByText(/rankings están incompletos/)).toBeTruthy()
   })
 })
+
+describe('top 8 en la pantalla de estadísticas', () => {
+  it('con 10 goleadores muestra solo 8 y avisa del empate en el último puesto', () => {
+    const jugadores = Array.from({ length: 10 }, (_, i) => ({
+      id: `x${i}`, equipoId: i % 2 ? 'eq_b' : 'eq_a', nombre: `Goleador ${i + 1}`, camiseta: i, federado: false, capitan: false,
+    }))
+    // Puntos: 30, 28, ..., 14 para los 8 primeros; el 9° y el 10° igualan al 8° (14)
+    const puntos = [30, 28, 26, 24, 22, 20, 18, 14, 14, 14]
+    const planilla = jugadores.map((j, i) => ({ jugadorId: j.id, puntos: puntos[i], triples: 0, faltas: 0 }))
+    guardar('jugadores', jugadores)
+    guardar('partidos', [{ ...PARTIDO, estado: 'finalizado', marcador: { local: 100, visita: 90 }, planilla }])
+
+    abrir()
+    const tabla = screen.getByRole('table', { name: 'Goleadores del torneo' })
+    expect(within(tabla).getAllByRole('row')).toHaveLength(1 + 8) // encabezado + 8 filas
+    for (let n = 1; n <= 7; n++) expect(within(tabla).getByText(`Goleador ${n}`)).toBeTruthy()
+    const empatadosVisibles = [8, 9, 10].filter((n) => within(tabla).queryByText(`Goleador ${n}`))
+    expect(empatadosVisibles).toHaveLength(1) // de los 3 empatados en 14 puntos entra solo uno
+    expect(screen.getByText(/Los 8 jugadores con más puntos/)).toBeTruthy()
+    expect(screen.getByText(/Quedan afuera 2 jugadores con los mismos puntos/)).toBeTruthy()
+    // sin triples cargados, la tabla de triples sigue vacía
+    expect(screen.getByText('Todavía no hay triples cargados.')).toBeTruthy()
+  })
+})
