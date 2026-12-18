@@ -47,10 +47,18 @@ export default function Equipos() {
   return (
     <div className="pagina" ref={raiz}>
       <CabeceraPagina etiqueta="Planteles" titulo="Equipos">
-        <p>
-          {equipos.length} de {TORNEO.maxEquipos} equipos cargados.
-          {cupoCompleto && ' El cupo del torneo está completo.'}
-        </p>
+        <div className="cupo">
+          <ol className="cupo__lugares" aria-hidden="true">
+            {Array.from({ length: TORNEO.maxEquipos }, (_, i) => (
+              <li key={i} className={i < equipos.length ? 'cupo__lugar cupo__lugar--lleno' : 'cupo__lugar'}
+                style={i < equipos.length ? { '--color-equipo': equipos[i].color || undefined } : undefined} />
+            ))}
+          </ol>
+          <p className="cupo__texto">
+            {equipos.length} de {TORNEO.maxEquipos} equipos cargados.
+            {cupoCompleto && ' El cupo del torneo está completo.'}
+          </p>
+        </div>
         {modo === 'nuevo' ? (
           <FormularioEquipo etiquetaGuardar="Crear equipo" onGuardar={crear} onCancelar={() => setModo(null)} />
         ) : (
@@ -75,13 +83,17 @@ export default function Equipos() {
                 return (
                   <li key={e.id}>
                     <button type="button" className="equipo-item" aria-current={seleccionado?.id === e.id ? 'true' : undefined}
+                      style={{ '--color-equipo': e.color || undefined }}
                       onClick={() => { setSeleccionadoId(e.id); setModo(null); setAviso('') }}>
                       <Escudo equipo={e} />
                       <span className="equipo-item__texto">
                         <span className="equipo-item__nombre">{e.nombre}</span>
-                        <span>{r.total} jugadores</span>
-                        <span>{r.federados} federados</span>
+                        <span className="equipo-item__meta">
+                          {r.total} jugadores · {r.federados} federados
+                        </span>
                       </span>
+                      <span className={`equipo-item__estado ${r.puedeJugar ? 'equipo-item__estado--ok' : ''}`}
+                        title={r.puedeJugar ? 'Listo para jugar' : `Faltan ${r.faltanParaJugar} jugadores`} aria-hidden="true" />
                     </button>
                   </li>
                 )
@@ -90,13 +102,16 @@ export default function Equipos() {
           </nav>
 
           {seleccionado && (
-            <section className="panel" aria-labelledby="titulo-equipo">
+            <section className="vestuario" aria-labelledby="titulo-equipo" style={{ '--color-equipo': seleccionado.color || undefined }}>
               <div className="equipo-cabecera">
                 <Escudo equipo={seleccionado} tamano="grande" />
-                <h2 id="titulo-equipo">{seleccionado.nombre}</h2>
+                <div className="equipo-cabecera__titulo">
+                  <span className="equipo-cabecera__etiqueta" aria-hidden="true">Plantel</span>
+                  <h2 id="titulo-equipo">{seleccionado.nombre}</h2>
+                </div>
                 <div className="acciones">
-                  <button type="button" className="boton boton--chico" onClick={() => { setModo('editar'); setAviso('') }}>Editar equipo</button>
-                  <button type="button" className="boton boton--chico" onClick={eliminar}>Eliminar equipo</button>
+                  <button type="button" className="boton boton--chico boton--fantasma" onClick={() => { setModo('editar'); setAviso('') }}>Editar equipo</button>
+                  <button type="button" className="boton boton--chico boton--fantasma boton--peligro" onClick={eliminar}>Eliminar equipo</button>
                 </div>
               </div>
               {aviso && <p className="error" role="alert">{aviso}</p>}
