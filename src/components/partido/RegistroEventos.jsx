@@ -17,10 +17,11 @@ export default function RegistroEventos({ partido }) {
   const equipo = (id) => estado.equipos.find((e) => e.id === id)
   const eventos = [...partido.vivo.eventos].reverse()
   const visibles = verTodos ? eventos : eventos.slice(0, CANTIDAD_INICIAL)
-  const ultimoBorrable = eventos.find((e) => e.tipo !== 'cambio')
+  const ultimoBorrable = eventos.find((e) => e.tipo === 'punto' || e.tipo === 'falta')
 
   const describir = (e) => {
     if (e.tipo === 'punto') return `${jugador(e.jugadorId)?.nombre} +${e.valor}`
+    if (e.tipo === 'tecnica_banco') return `Técnica al banco de ${equipo(e.equipoId)?.nombre}`
     if (e.tipo === 'falta') return `Falta ${FALTAS.tipos[e.clase]?.etiqueta.toLowerCase()} de ${jugador(e.jugadorId)?.nombre}`
     return `Cambio en ${equipo(e.equipoId)?.nombre}: entra ${jugador(e.entraId)?.nombre}, sale ${jugador(e.saleId)?.nombre}`
   }

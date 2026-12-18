@@ -1,14 +1,25 @@
 import { useMemo, useState } from 'react'
 import { FALTAS, PARTIDO } from '../../config/reglas.js'
 import { useTorneo } from '../../context/TorneoContext.jsx'
-import { textoErrorVivo } from '../../services/envivo.js'
-import { estadisticasDeEventos, faltasDeEquipo, enBonus, etiquetaPeriodo } from '../../games/partidoVivo.js'
+import { textoErrorVivo, muertosDe } from '../../services/envivo.js'
+import { estadisticasDeEventos, faltasDeEquipo, enBonus, etiquetaPeriodo, tecnicasBancoDe } from '../../games/partidoVivo.js'
 import Escudo from '../equipos/Escudo.jsx'
 import FormularioQuinteto from './FormularioQuinteto.jsx'
+
+const ETIQUETA_EXPULSION = { tecnica: 'técnicas', antideportiva: 'antideportivas' }
+
+/** Texto del motivo por el que un jugador no puede seguir jugando. */
+function textoEliminacion(s, enRevision) {
+  const cambio = enRevision ? '' : ': hacé el cambio'
+  if (s?.motivo === 'descalificado') return `Descalificado${cambio}`
+  if (s?.motivo === 'expulsado') return `Expulsado: 2 ${ETIQUETA_EXPULSION[s.claseExpulsion]}${cambio}`
+  return `Eliminado${cambio}`
+}
 
 /**
  * Un equipo durante el partido: jugadores en cancha (o todo el plantel en revisión),
  * botones de puntos y faltas, cambios y faltas de equipo.
+ * Cada jugador ocupa dos filas compactas para que el equipo entre entero en pantalla.
  */
 export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision }) {
   const { estado, acciones } = useTorneo()
@@ -29,6 +40,8 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
   const visibles = enRevision ? plantel : enCancha.map((id) => plantel.find((j) => j.id === id)).filter(Boolean)
   const banco = plantel.filter((j) => !enCancha.includes(j.id))
 
+  const tiempoMuertoUsado = muertosDe(vivo)[lado].includes(vivo.cuarto)
+
   const periodo = enRevision ? periodoRevision : vivo.cuarto
   const faltasEquipo = faltasDeEquipo(vivo.eventos, equipoDe, equipo.id, periodo)
   const eliminados = new Set([...stats].filter(([, s]) => s.eliminado).map(([id]) => id))
@@ -41,8 +54,11 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
 
   const punto = (j, valor) =>
     ejecutar(() => acciones.registrarPunto(partido.id, { jugadorId: j.id, valor, periodo: enRevision ? periodoRevision : undefined }))
-  const falta = (j) =>
-    ejecutar(() => acciones.registrarFalta(partido.id, { jugadorId: j.id, clase: claseFalta, periodo: enRevision ? periodoRevision : undefined }))
+  const falta = (j, clase = claseFalta) =>
+    ejecutar(() => acciones.registrarFalta(partido.id, { jugadorId: j.id, clase, periodo: enRevision ? periodoRevision : undefined }))
+  const tecnicaAlBanco = () =>
+    ejecutar(() => acciones.registrarTecnicaBanco(partido.id, { equipoId: equipo.id, periodo: enRevision ? periodoRevision : undefined }))
+  const tecnicasBanco = tecnicasBancoDe(vivo.eventos, equipo.id)
 
   function confirmarCambio() {
     const r = ejecutar(() => acciones.registrarCambio(partido.id, cambio))
@@ -52,7 +68,7 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
   return (
     <section className="panel panel-vivo" aria-labelledby={`vivo-${equipo.id}`}>
       <div className="panel-vivo__cabecera">
-        <Escudo equipo={equipo} />
+        <Escudo equipo={equipo} tamano="chico" />
         <h2 id={`vivo-${equipo.id}`}>{equipo.nombre}</h2>
       </div>
 
@@ -62,12 +78,28 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
           {enBonus(faltasEquipo) && <span className="insignia insignia--alerta">Bonus: tiros libres al rival</span>}
         </p>
         <label className="campo panel-vivo__tipo-falta">
-          <span>Tipo de falta</span>
+          <span className="solo-lectores">Tipo de falta</span>
           <select className="entrada" aria-label={`Tipo de falta de ${equipo.nombre}`} value={claseFalta}
             onChange={(e) => setClaseFalta(e.target.value)}>
             {Object.entries(FALTAS.tipos).map(([clave, tipo]) => <option key={clave} value={clave}>{tipo.etiqueta}</option>)}
           </select>
         </label>
+      </div>
+
+      <div className="panel-vivo__acciones">
+        {!enRevision && (
+          <button type="button" className="boton boton--chico tiempo-muerto-boton"
+            disabled={Boolean(vivo.tiempoMuertoActivo) || tiempoMuertoUsado}
+            onClick={() => ejecutar(() => acciones.pedirTiempoMuerto(partido.id, lado))}>
+            {tiempoMuertoUsado
+              ? `Tiempo muerto usado (${etiquetaPeriodo(vivo.cuarto)})`
+              : vivo.tiempoMuertoActivo?.lado === lado ? 'Tiempo muerto en curso' : 'Tiempo muerto (30 s)'}
+          </button>
+        )}
+        <button type="button" className={`boton tecnica-banco ${tecnicasBanco >= 2 ? 'tecnica-banco--limite' : ''}`}
+          aria-label={`Técnica al banco de ${equipo.nombre}, llevan ${tecnicasBanco}`} onClick={tecnicaAlBanco}>
+          Técnica al banco <strong className="cifra">{tecnicasBanco}</strong> <span className="tecnica-banco__de">de 2</span>
+        </button>
       </div>
 
       {enRevision && <p className="pendiente">Revisión: podés cargar a cualquier jugador del plantel.</p>}
@@ -78,16 +110,25 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
           const eliminado = eliminados.has(j.id)
           return (
             <li key={j.id} className={`jugador-vivo ${eliminado ? 'jugador-vivo--eliminado' : ''}`}>
-              <span className="cifra jugador-vivo__numero">{j.camiseta}</span>
-              <div className="jugador-vivo__datos">
-                <span className="jugador-vivo__nombre" title={j.nombre}>{j.nombre}</span>
-                <span className="jugador-vivo__cifras">
-                  <span><strong className="cifra">{s.puntos}</strong> pts</span>
-                  <span><strong className="cifra">{s.faltas}</strong> faltas</span>
-                  {j.federado && <span className="insignia">Federado</span>}
-                  {eliminado && <span className="insignia insignia--alerta">Eliminado{enRevision ? '' : ': hacé el cambio'}</span>}
-                </span>
+              <div className="jugador-vivo__cabeza">
+                <span className="cifra jugador-vivo__numero">{j.camiseta}</span>
+                <div className="jugador-vivo__datos">
+                  <span className="jugador-vivo__nombre" title={j.nombre}>{j.nombre}</span>
+                  <span className="jugador-vivo__cifras">
+                    <span><strong className="cifra">{s.puntos}</strong> pts</span>
+                    <span><strong className="cifra">{s.faltas}</strong> faltas</span>
+                    {j.federado && <span className="insignia">Federado</span>}
+                    {eliminado && <span className="insignia insignia--alerta">{textoEliminacion(stats.get(j.id), enRevision)}</span>}
+                  </span>
+                </div>
+                {!enRevision && (
+                  <button type="button" className="boton boton--chico jugador-vivo__cambio" aria-label={`Cambio de ${j.nombre}`}
+                    onClick={() => { setCambio({ saleId: j.id, entraId: '' }); setError('') }}>
+                    Cambio
+                  </button>
+                )}
               </div>
+
               <div className="jugador-vivo__botones">
                 {PARTIDO.puntosValidos.map((v) => (
                   <button key={v} type="button" className="boton boton--punto" aria-label={`+${v} ${j.nombre}`}
@@ -99,12 +140,14 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
                   disabled={eliminado} onClick={() => falta(j)}>
                   Falta
                 </button>
-                {!enRevision && (
-                  <button type="button" className="boton boton--chico" aria-label={`Cambio de ${j.nombre}`}
-                    onClick={() => { setCambio({ saleId: j.id, entraId: '' }); setError('') }}>
-                    Cambio
-                  </button>
-                )}
+                <button type="button" className="boton boton--tecnica" aria-label={`Técnica ${j.nombre}`} title="Técnica"
+                  disabled={eliminado} onClick={() => falta(j, 'tecnica')}>
+                  Téc.
+                </button>
+                <button type="button" className="boton boton--antideportiva" aria-label={`Antideportiva ${j.nombre}`}
+                  title="Antideportiva" disabled={eliminado} onClick={() => falta(j, 'antideportiva')}>
+                  Antid.
+                </button>
               </div>
 
               {cambio?.saleId === j.id && (

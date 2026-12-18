@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { render, screen, cleanup, within } from '@testing-library/react'
+import { render, screen, cleanup, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { TorneoProvider } from '../context/TorneoContext.jsx'
@@ -93,7 +93,8 @@ describe('partido en vivo (pantalla)', () => {
     expect(screen.getByLabelText('Puntos de Titanes').textContent).toBe('5')
     await u.click(screen.getByRole('button', { name: 'Finalizar partido y cargar resultado' }))
 
-    expect(await screen.findByText('Partido finalizado')).toBeTruthy()
+    // Al cerrar el partido se navega fuera de la pantalla en vivo (no quedan partidos en la jornada: vuelve al fixture)
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Finalizar partido y cargar resultado' })).toBeNull())
     const guardado = leer('partidos')[0]
     expect(guardado).toMatchObject({ estado: 'finalizado', marcador: { local: 6, visita: 5 } })
     expect(guardado.planilla.find((l) => l.jugadorId === 'a1')).toEqual({ jugadorId: 'a1', puntos: 5, triples: 1, faltas: 0 })

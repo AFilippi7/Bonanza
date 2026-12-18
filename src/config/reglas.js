@@ -31,11 +31,15 @@ export const PARTIDO = {
   // puntos y faltas aunque el reloj haya terminado o se haya desincronizado.
   edicionLibreHastaFinalizar: true,
   ajusteManualDeReloj: true,
+  // Tiempo muerto: uno por equipo en cada cuarto; lo que no se usa en un cuarto no pasa al siguiente.
+  tiempoMuerto: { porCuarto: 1, duracionSegundos: 30 },
 }
 
 export const FALTAS = {
   maxPorJugador: 5, // FIBA: eliminado con la 5ª
   avisoEn: 4, // la app avisa con la 4ª
+  // Expulsión por acumular faltas de una misma clase: el jugador sale del partido.
+  expulsaAlAcumular: { tecnica: 2, antideportiva: 2 },
   faltasDeEquipoParaBonus: 5, // desde la 5ª falta de equipo del cuarto, tiros libres al rival
   reinicioDeEquipoPorCuarto: true, // las faltas de equipo vuelven a 0 en cada cuarto
   tiempoExtraContinuaCuarto4: true, // FIBA: en tiempo extra siguen sumando las faltas de equipo del 4° cuarto

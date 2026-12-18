@@ -344,3 +344,85 @@ a.boton { display: inline-block; text-decoration: none; text-align: center; }
 .partido--elegir { display: grid; justify-items: center; gap: var(--e2); text-align: center; }
 .partido--elegir .partido__detalle { justify-content: center; margin: 0; }
 @media (max-width: 36rem) { .versus__equipo { font-size: 1.125rem; padding: var(--e2); } }
+
+/* ---------- Partido en juego: barra reducida a un logo que vuelve al fixture ---------- */
+.encabezado--vivo .encabezado__interno { padding: var(--e2) var(--e4); justify-content: flex-start; }
+.volver-fixture {
+  display: inline-flex; align-items: center; justify-content: center; padding: var(--e1); border-radius: var(--radio-pildora);
+  animation: volver-latido 2.4s ease-in-out infinite;
+}
+.volver-fixture__logo { width: 2.75rem; height: 2.75rem; display: block; transition: transform 0.4s ease; }
+.volver-fixture:hover .volver-fixture__logo,
+.volver-fixture:focus-visible .volver-fixture__logo { animation: volver-giro 0.9s ease-in-out; }
+@keyframes volver-latido {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(242, 102, 28, 0)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 10px rgba(242, 102, 28, 0.85)); transform: scale(1.12); }
+}
+@keyframes volver-giro {
+  0% { transform: rotate(0deg) scale(1); }
+  60% { transform: rotate(360deg) scale(1.2); }
+  100% { transform: rotate(360deg) scale(1.08); }
+}
+
+/* ---------- Tiempo muerto en curso ---------- */
+.tiempo-muerto {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--e2) var(--e3);
+  padding: var(--e2) var(--e3); border: 2px solid var(--naranja); border-radius: var(--radio-campo);
+  color: var(--blanco); font-weight: 600; font-size: var(--t-chico);
+}
+.tiempo-muerto__reloj { font-family: var(--fuente-titulo); font-size: 2rem; line-height: 1; color: var(--naranja-fuerte); }
+.tiempo-muerto-boton { margin-top: var(--e2); }
+
+/* Versión compacta del aviso de tiempo muerto: una sola línea dentro del tablero */
+.tiempo-muerto { flex-wrap: nowrap; gap: var(--e2); padding: var(--e1) var(--e2); font-size: var(--t-chico); }
+.tiempo-muerto__reloj { font-size: 1.5rem; }
+.tiempo-muerto > * { white-space: nowrap; }
+.consola-vivo__centro > .tiempo-muerto { width: 100%; }
+.tiempo-muerto__reloj { font-size: 1.25rem; }
+
+/* ---------- Faltas técnica y antideportiva, y técnicas al banco ---------- */
+.boton--tecnica { border-color: var(--aviso); color: var(--aviso); }
+.boton--antideportiva { border-color: var(--deuda); color: var(--deuda); }
+.tecnica-banco { margin-top: var(--e2); border-color: var(--aviso); color: var(--aviso); display: flex; align-items: center; justify-content: center; gap: var(--e2); }
+.tecnica-banco strong { font-size: 1.25rem; color: var(--blanco); }
+.tecnica-banco__de { font-size: var(--t-chico); color: var(--gris); }
+/* Al llegar a la 2ª técnica el botón cambia de color, pero sigue contando */
+.tecnica-banco--limite { background: var(--deuda); border-color: var(--deuda); color: var(--blanco); }
+.tecnica-banco--limite strong, .tecnica-banco--limite .tecnica-banco__de { color: var(--blanco); }
+
+/* ---------- Partido en juego: más espacio para el partido ---------- */
+/* Barra fina: solo el icono de volver al fixture, a la izquierda */
+.encabezado--vivo { border-bottom: none; }
+.encabezado--vivo .encabezado__interno { padding: 2px var(--e2); }
+.volver-fixture__logo { width: 2.25rem; height: 2.25rem; }
+
+/* Panel de cada equipo: todo entra sin bajar */
+.consola-vivo .panel-vivo { padding: var(--e3); }
+.consola-vivo .panel-vivo .panel-vivo__cabecera { margin-bottom: var(--e1); gap: var(--e2); }
+.consola-vivo .panel-vivo .panel-vivo__cabecera h2 { font-size: 1.25rem; }
+.consola-vivo .panel-vivo__info { gap: var(--e1) var(--e2); }
+.consola-vivo .panel-vivo .panel-vivo__faltas { font-size: 0.8125rem; }
+.consola-vivo .panel-vivo__tipo-falta { font-size: 0.75rem; }
+.consola-vivo .panel-vivo__tipo-falta select.entrada { min-width: 8rem; padding: 2px var(--e2); }
+.panel-vivo__acciones { display: flex; flex-wrap: wrap; gap: var(--e2); margin: var(--e2) 0 0; }
+.panel-vivo__acciones .boton { margin-top: 0; }
+.consola-vivo .tiempo-muerto-boton, .consola-vivo .tecnica-banco { font-size: 0.8125rem; padding: var(--e1) var(--e2); }
+.consola-vivo .tecnica-banco { margin-top: 0; }
+
+.consola-vivo .jugadores-vivo { margin-top: var(--e2); gap: var(--e1); }
+.consola-vivo .jugador-vivo { grid-template-columns: minmax(0, 1fr); padding: var(--e1) var(--e2); gap: var(--e1); }
+.jugador-vivo__cabeza { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; align-items: center; gap: var(--e2); }
+.jugador-vivo__cabeza .jugador-vivo__numero { font-size: 1.5rem; min-width: 0; }
+.jugador-vivo__cabeza .jugador-vivo__datos { gap: 0; }
+.jugador-vivo__cambio { padding: 2px var(--e2); font-size: 0.8125rem; }
+.jugador-vivo__cifras { font-size: 0.75rem; gap: 0 var(--e2); }
+.jugador-vivo__cifras strong { font-size: 1rem; }
+.jugador-vivo__botones { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--e1); }
+.jugador-vivo__botones .boton { min-height: 2.25rem; min-width: 0; padding: 0; font-size: 0.8125rem; }
+.jugador-vivo__botones .boton--punto { font-size: 1.125rem; min-width: 0; }
+.consola-vivo .panel-vivo { padding: var(--e2) var(--e3); }
+.consola-vivo .jugadores-vivo { gap: 3px; margin-top: var(--e1); }
+.consola-vivo .jugador-vivo { padding: 3px var(--e2); gap: 3px; }
+.jugador-vivo__botones { gap: 3px; }
+.jugador-vivo__botones .boton { min-height: 2rem; }
+.consola-vivo .panel-vivo__acciones { margin-top: var(--e1); }

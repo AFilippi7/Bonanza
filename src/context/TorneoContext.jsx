@@ -62,6 +62,9 @@ export function TorneoProvider({ children }) {
       eliminarEvento: (id, eventoId) => aplicar((e) => envivo.eliminarEvento(e, id, eventoId)),
       finalizarPartido: (id) => aplicar((e) => envivo.finalizarPartido(e, id)),
       reabrirEnRevision: (id) => aplicar((e) => envivo.reabrirEnRevision(e, id)),
+      pedirTiempoMuerto: (id, lado) => aplicar((e) => envivo.pedirTiempoMuerto(e, id, lado)),
+      cerrarTiempoMuerto: (id) => aplicar((e) => envivo.cerrarTiempoMuerto(e, id)),
+      registrarTecnicaBanco: (id, datos) => aplicar((e) => envivo.registrarTecnicaBanco(e, id, datos)),
 
       // Tras restaurar un respaldo: vuelve a leer todo desde el almacenamiento.
       recargar: () => {

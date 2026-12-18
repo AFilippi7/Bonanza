@@ -17,7 +17,10 @@ export function estadisticasDeEventos(eventos) {
   const stats = new Map()
   const de = (id) => {
     if (!stats.has(id)) {
-      stats.set(id, { puntos: 0, triples: 0, libres: 0, faltas: 0, faltasContadas: 0, descalificado: false, eliminado: false })
+      stats.set(id, {
+        puntos: 0, triples: 0, libres: 0, faltas: 0, faltasContadas: 0, porClase: {},
+        descalificado: false, eliminado: false, motivo: null, claseExpulsion: null,
+      })
     }
     return stats.get(id)
   }
@@ -31,11 +34,17 @@ export function estadisticasDeEventos(eventos) {
       const s = de(e.jugadorId)
       s.faltas += 1
       if (cuentaParaEliminacion(e.clase)) s.faltasContadas += 1
+      s.porClase[e.clase] = (s.porClase[e.clase] ?? 0) + 1
       if (expulsaDirecto(e.clase)) s.descalificado = true
     }
   })
   stats.forEach((s) => {
-    s.eliminado = s.descalificado || s.faltasContadas >= FALTAS.maxPorJugador
+    // Motivo de salida: descalificante, expulsión por acumular (técnicas/antideportivas) o la 5ª falta.
+    const claseExpulsion = Object.keys(FALTAS.expulsaAlAcumular).find((c) => (s.porClase[c] ?? 0) >= FALTAS.expulsaAlAcumular[c])
+    if (s.descalificado) s.motivo = 'descalificado'
+    else if (claseExpulsion) { s.motivo = 'expulsado'; s.claseExpulsion = claseExpulsion }
+    else if (s.faltasContadas >= FALTAS.maxPorJugador) s.motivo = 'faltas'
+    s.eliminado = s.motivo !== null
   })
   return stats
 }
@@ -78,3 +87,7 @@ export function lineasDePlanilla(eventos) {
   })
   return lineas
 }
+
+/** Técnicas al banco que lleva un equipo en el partido. */
+export const tecnicasBancoDe = (eventos, equipoId) =>
+  eventos.filter((e) => e.tipo === 'tecnica_banco' && e.equipoId === equipoId).length

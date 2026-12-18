@@ -1,5 +1,6 @@
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink, useMatch } from 'react-router-dom'
 import { TORNEO } from '../../config/reglas.js'
+import { useTorneo } from '../../context/TorneoContext.jsx'
 import logo from '../../assets/logo.svg'
 
 const SECCIONES = [
@@ -12,6 +13,24 @@ const SECCIONES = [
 ]
 
 export default function Encabezado() {
+  const { estado } = useTorneo()
+  const coincide = useMatch('/partido/:id')
+  const partido = coincide ? estado.partidos.find((p) => p.id === coincide.params.id) : null
+  const enVivo = partido && (partido.estado === 'en_juego' || partido.estado === 'en_revision')
+
+  // Partido en juego: la barra se esconde y queda solo el logo, que vuelve al fixture.
+  if (enVivo) {
+    return (
+      <header className="encabezado encabezado--vivo">
+        <div className="encabezado__interno">
+          <Link to="/fixture" className="volver-fixture" aria-label="Volver al fixture" title="Volver al fixture">
+            <img className="volver-fixture__logo" src={logo} alt="" />
+          </Link>
+        </div>
+      </header>
+    )
+  }
+
   return (
     <header className="encabezado">
       <div className="encabezado__interno">

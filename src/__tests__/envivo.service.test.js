@@ -5,8 +5,10 @@ import {
   iniciarPartido, controlarReloj, terminarPeriodo, irARevision, reanudarEnJuego,
   registrarPunto, registrarFalta, registrarCambio, definirQuinteto, eliminarEvento,
   finalizarPartido, reabrirEnRevision, marcadorEnVivo, textoErrorVivo,
+  pedirTiempoMuerto, cerrarTiempoMuerto, segundosTiempoMuerto, siguientePartidoDeLaJornada, registrarTecnicaBanco,
 } from '../services/envivo.js'
 import { segundosRestantes } from '../games/reloj.js'
+import { tecnicasBancoDe, faltasDeEquipo, estadisticasDeEventos } from '../games/partidoVivo.js'
 import { calcularTabla } from '../games/posiciones.js'
 import { rankingGoleadores, rankingTriples } from '../games/estadisticas.js'
 
@@ -349,5 +351,135 @@ describe('convivencia con el resto del fixture', () => {
     const { estado, h } = enJuego()
     expect(eliminarJugador(estado, h[0].id).error).toBe('jugador_con_estadisticas') // está en el quinteto
     expect(eliminarJugador(estado, h[6].id).ok).toBe(true) // nunca jugó
+  })
+})
+
+describe('tiempos muertos', () => {
+  const RANGO = 30 // segundos
+
+  it('cada equipo tiene uno por cuarto, y no se puede pedir dos veces en el mismo', () => {
+    const { estado, id } = enJuego()
+    const a = pedirTiempoMuerto(estado, id, 'local', 2000)
+    expect(a.ok).toBe(true)
+    const cerrado = cerrarTiempoMuerto(a.estado, id)
+    expect(pedirTiempoMuerto(cerrado.estado, id, 'local', 5000)).toMatchObject({ ok: false, error: 'tiempo_muerto_usado' })
+    // el otro equipo tiene el suyo
+    expect(pedirTiempoMuerto(cerrado.estado, id, 'visita', 5000).ok).toBe(true)
+  })
+
+  it('no acumulable: lo que no se usa en un cuarto no pasa al siguiente', () => {
+    const { estado, id } = enJuego()
+    const c1 = cerrarTiempoMuerto(pedirTiempoMuerto(estado, id, 'local', 1000).estado, id).estado
+    // cuarto 1 usado; en el cuarto 2 vuelve a tener uno, pero sólo uno
+    const t = terminarPeriodo(c1, id, 2000).estado
+    expect(partidoDe(t, id).vivo.cuarto).toBe(2)
+    const pedido = pedirTiempoMuerto(t, id, 'local', 3000)
+    expect(pedido.ok).toBe(true)
+    expect(partidoDe(pedido.estado, id).vivo.tiemposMuertos.local).toEqual([1, 2])
+  })
+
+  it('pausa el reloj y dura 30 segundos', () => {
+    const { estado, id } = enJuego()
+    const corriendo = controlarReloj(estado, id, 'iniciar', null, 1000).estado
+    const r = pedirTiempoMuerto(corriendo, id, 'local', 11000)
+    const vivo = partidoDe(r.estado, id).vivo
+    expect(vivo.reloj.corriendo).toBe(false)
+    expect(segundosTiempoMuerto(vivo, 11000)).toBe(RANGO)
+    expect(segundosTiempoMuerto(vivo, 21000)).toBe(20)
+    expect(segundosTiempoMuerto(vivo, 41000)).toBe(0)
+  })
+
+  it('mientras dura no se puede reanudar el reloj ni pedir otro', () => {
+    const { estado, id } = enJuego()
+    const { estado: con } = pedirTiempoMuerto(estado, id, 'local', 1000)
+    expect(controlarReloj(con, id, 'iniciar', null, 2000)).toMatchObject({ ok: false, error: 'tiempo_muerto_en_curso' })
+    expect(pedirTiempoMuerto(con, id, 'visita', 2000)).toMatchObject({ ok: false, error: 'tiempo_muerto_en_curso' })
+    const cerrado = cerrarTiempoMuerto(con, id).estado
+    expect(controlarReloj(cerrado, id, 'iniciar', null, 3000).ok).toBe(true)
+  })
+
+  it('terminar el cuarto o pasar a revisión corta el tiempo muerto', () => {
+    const { estado, id } = enJuego()
+    const con = pedirTiempoMuerto(estado, id, 'local', 1000).estado
+    expect(partidoDe(terminarPeriodo(con, id, 2000).estado, id).vivo.tiempoMuertoActivo).toBeNull()
+    expect(partidoDe(irARevision(con, id, 2000).estado, id).vivo.tiempoMuertoActivo).toBeNull()
+  })
+
+  it('cerrar sin uno en curso da error', () => {
+    const { estado, id } = enJuego()
+    expect(cerrarTiempoMuerto(estado, id)).toMatchObject({ ok: false, error: 'sin_tiempo_muerto' })
+  })
+})
+
+describe('siguiente partido de la jornada', () => {
+  const p = (id, jornada, estado) => ({ id, jornada, estado })
+
+  it('devuelve el siguiente sin jugar de la misma jornada, primero los programados', () => {
+    const estado = { partidos: [p('a', 1, 'en_revision'), p('b', 1, 'en_juego'), p('c', 1, 'programado'), p('d', 2, 'programado')] }
+    expect(siguientePartidoDeLaJornada(estado, estado.partidos[0]).id).toBe('c')
+  })
+
+  it('si no quedan pendientes en la jornada devuelve null (y no mira otras jornadas)', () => {
+    const estado = { partidos: [p('a', 1, 'en_revision'), p('b', 1, 'finalizado'), p('d', 2, 'programado')] }
+    expect(siguientePartidoDeLaJornada(estado, estado.partidos[0])).toBeNull()
+  })
+})
+
+describe('técnicas al banco', () => {
+  const contar = (estado, id, equipoId) => tecnicasBancoDe(partidoDe(estado, id).vivo.eventos, equipoId)
+
+  it('se cuentan por equipo, sin límite, y no suman faltas de equipo', () => {
+    const { estado, id, equipos, h } = enJuego()
+    let e = estado
+    for (let i = 0; i < 3; i++) e = registrarTecnicaBanco(e, id, { equipoId: equipos[0].id, periodo: undefined }, 2000).estado
+    expect(contar(e, id, equipos[0].id)).toBe(3)
+    expect(contar(e, id, equipos[1].id)).toBe(0)
+    // no es falta de equipo del cuarto
+    expect(faltasDeEquipo(partidoDe(e, id).vivo.eventos, new Map(h.map((j) => [j.id, equipos[0].id])), equipos[0].id, 1)).toBe(0)
+  })
+
+  it('se puede borrar como cualquier evento que no sea un cambio', () => {
+    const { estado, id, equipos } = enJuego()
+    const r = registrarTecnicaBanco(estado, id, { equipoId: equipos[1].id }, 2000)
+    const borrado = eliminarEvento(r.estado, id, r.evento.id)
+    expect(contar(borrado.estado, id, equipos[1].id)).toBe(0)
+  })
+
+  it('no acepta un equipo que no juega el partido', () => {
+    const { estado, id } = enJuego()
+    expect(registrarTecnicaBanco(estado, id, { equipoId: 'otro' })).toMatchObject({ ok: false, error: 'equipo_inexistente' })
+  })
+})
+
+describe('expulsión por técnicas y antideportivas', () => {
+  const falta = (estado, id, jugadorId, clase) => registrarFalta(estado, id, { jugadorId, clase }, 2000).estado
+  const stat = (estado, id, jugadorId) => estadisticasDeEventos(partidoDe(estado, id).vivo.eventos).get(jugadorId)
+
+  it('dos técnicas expulsan al jugador', () => {
+    const { estado, id, h } = enJuego()
+    let e = falta(estado, id, h[0].id, 'tecnica')
+    expect(stat(e, id, h[0].id).eliminado).toBe(false)
+    e = falta(e, id, h[0].id, 'tecnica')
+    expect(stat(e, id, h[0].id)).toMatchObject({ eliminado: true, motivo: 'expulsado', claseExpulsion: 'tecnica' })
+    expect(registrarFalta(e, id, { jugadorId: h[0].id, clase: 'personal' }).error).toBe('jugador_eliminado')
+  })
+
+  it('dos antideportivas expulsan al jugador', () => {
+    const { estado, id, h } = enJuego()
+    const e = falta(falta(estado, id, h[1].id, 'antideportiva'), id, h[1].id, 'antideportiva')
+    expect(stat(e, id, h[1].id)).toMatchObject({ eliminado: true, motivo: 'expulsado', claseExpulsion: 'antideportiva' })
+  })
+
+  it('una técnica y una antideportiva no expulsan', () => {
+    const { estado, id, h } = enJuego()
+    const e = falta(falta(estado, id, h[2].id, 'tecnica'), id, h[2].id, 'antideportiva')
+    expect(stat(e, id, h[2].id).eliminado).toBe(false)
+  })
+
+  it('la 5ª falta personal sigue eliminando como antes', () => {
+    const { estado, id, h } = enJuego()
+    let e = estado
+    for (let i = 0; i < 5; i++) e = falta(e, id, h[3].id, 'personal')
+    expect(stat(e, id, h[3].id)).toMatchObject({ eliminado: true, motivo: 'faltas' })
   })
 })

@@ -28,6 +28,10 @@ export const ERRORES_VIVO = {
   empate_en_revision: 'El partido está empatado: volvé al partido y jugá el tiempo extra.',
   sin_puntos: 'No hay puntos cargados.',
   no_se_puede_reabrir: 'Este partido no se cargó desde el partido en vivo.',
+  tiempo_muerto_usado: 'Ese equipo ya usó su tiempo muerto de este cuarto.',
+  tiempo_muerto_en_curso: 'Hay un tiempo muerto en curso: terminalo para seguir con el reloj.',
+  sin_tiempo_muerto: 'No hay un tiempo muerto en curso.',
+  lado_invalido: 'Equipo desconocido.',
 }
 
 export const textoErrorVivo = (codigo) => ERRORES_VIVO[codigo] ?? textoErrorPartido(codigo)
@@ -70,6 +74,17 @@ function validarQuinteto(estado, equipoId, ids, eliminados = new Set()) {
   return { ids }
 }
 
+/** Tiempos muertos usados por cada equipo, por número de cuarto: { local: [1, 3], visita: [] }. */
+export const muertosDe = (vivo) => vivo.tiemposMuertos ?? { local: [], visita: [] }
+
+/** Segundos que faltan del tiempo muerto en curso (0 si no hay ninguno). */
+export function segundosTiempoMuerto(vivo, ahora = Date.now()) {
+  const activo = vivo.tiempoMuertoActivo
+  if (!activo) return 0
+  const restan = PARTIDO.tiempoMuerto.duracionSegundos - Math.max(0, ahora - activo.inicio) / 1000
+  return Math.max(0, Math.ceil(restan))
+}
+
 const eliminadosDe = (vivo) => {
   const s = new Set()
   estadisticasDeEventos(vivo.eventos).forEach((st, id) => st.eliminado && s.add(id))
@@ -101,6 +116,8 @@ export function iniciarPartido(estado, partidoId, quintetos, ahora = Date.now())
       enCancha: { local: local.ids, visita: visita.ids },
       eventos: [],
       iniciadoEn: ahora,
+      tiemposMuertos: { local: [], visita: [] },
+      tiempoMuertoActivo: null, // { lado, inicio } mientras dura
     },
   })
 }
@@ -116,6 +133,7 @@ export function controlarReloj(estado, partidoId, accion, segundos = null, ahora
 
   let reloj = vivo.reloj
   if (accion === 'iniciar') {
+    if (vivo.tiempoMuertoActivo) return falla('tiempo_muerto_en_curso')
     if (segundosRestantes(reloj, ahora) <= 0) return falla('periodo_terminado')
     reloj = iniciarReloj(reloj, ahora)
   } else if (accion === 'pausar') {
@@ -141,21 +159,69 @@ export function terminarPeriodo(estado, partidoId, ahora = Date.now()) {
 
   const { local, visita } = marcadorEnVivo(estado, partido)
   const pausado = pausarReloj(vivo.reloj, ahora)
+  const sinMuerto = { ...vivo, tiempoMuertoActivo: null }
 
   if (vivo.cuarto < PARTIDO.cuartos || local === visita) {
     const cuarto = vivo.cuarto + 1
     const siguiente = cuarto <= PARTIDO.cuartos ? 'cuarto' : 'tiempo_extra'
-    return salida(estado, { ...partido, vivo: { ...vivo, cuarto, reloj: crearReloj(duracionPeriodo(cuarto)) } }, { siguiente })
+    return salida(estado, { ...partido, vivo: { ...sinMuerto, cuarto, reloj: crearReloj(duracionPeriodo(cuarto)) } }, { siguiente })
   }
-  return salida(estado, { ...partido, estado: 'en_revision', vivo: { ...vivo, reloj: pausado } }, { siguiente: 'revision' })
+  return salida(estado, { ...partido, estado: 'en_revision', vivo: { ...sinMuerto, reloj: pausado } }, { siguiente: 'revision' })
 }
 
-/** Pasa a revisión en cualquier momento (pausa el reloj). */
+/** Pasa a revisión en cualquier momento (pausa el reloj y corta el tiempo muerto si estaba en curso). */
 export function irARevision(estado, partidoId, ahora = Date.now()) {
   const partido = buscar(estado, partidoId)
   if (!partido) return falla('partido_inexistente')
   if (partido.estado !== 'en_juego') return falla('partido_no_en_juego')
-  return salida(estado, { ...partido, estado: 'en_revision', vivo: { ...partido.vivo, reloj: pausarReloj(partido.vivo.reloj, ahora) } })
+  const vivo = { ...partido.vivo, reloj: pausarReloj(partido.vivo.reloj, ahora), tiempoMuertoActivo: null }
+  return salida(estado, { ...partido, estado: 'en_revision', vivo })
+}
+
+// ---------- Tiempos muertos ----------
+
+/**
+ * Pide un tiempo muerto para `lado` ('local' | 'visita'): pausa el reloj y dura 30 segundos.
+ * Es uno por equipo y por cuarto: lo que no se usa en un cuarto no pasa al siguiente.
+ */
+export function pedirTiempoMuerto(estado, partidoId, lado, ahora = Date.now()) {
+  const partido = buscar(estado, partidoId)
+  if (!partido) return falla('partido_inexistente')
+  if (partido.estado !== 'en_juego') return falla('partido_no_en_juego')
+  if (lado !== 'local' && lado !== 'visita') return falla('lado_invalido')
+  const { vivo } = partido
+  if (vivo.tiempoMuertoActivo) return falla('tiempo_muerto_en_curso')
+
+  const muertos = muertosDe(vivo)
+  if (muertos[lado].includes(vivo.cuarto)) return falla('tiempo_muerto_usado')
+
+  const nuevo = {
+    ...vivo,
+    reloj: pausarReloj(vivo.reloj, ahora),
+    tiemposMuertos: { ...muertos, [lado]: [...muertos[lado], vivo.cuarto] },
+    tiempoMuertoActivo: { lado, inicio: ahora },
+  }
+  return salida(estado, { ...partido, vivo: nuevo })
+}
+
+/** Termina el tiempo muerto en curso (cuando se acaban los 30 segundos o antes, a mano). */
+export function cerrarTiempoMuerto(estado, partidoId) {
+  const partido = buscar(estado, partidoId)
+  if (!partido) return falla('partido_inexistente')
+  if (partido.estado !== 'en_juego') return falla('partido_no_en_juego')
+  if (!partido.vivo.tiempoMuertoActivo) return falla('sin_tiempo_muerto')
+  return salida(estado, { ...partido, vivo: { ...partido.vivo, tiempoMuertoActivo: null } })
+}
+
+/**
+ * Partido al que se pasa después de terminar uno: el primero sin jugar de la misma jornada.
+ * Devuelve null si ya no quedan partidos pendientes en esa jornada.
+ */
+export function siguientePartidoDeLaJornada(estado, partido) {
+  const pendientes = partidosDe(estado).filter(
+    (p) => p.jornada === partido.jornada && p.id !== partido.id && p.estado !== 'finalizado',
+  )
+  return pendientes.find((p) => p.estado === 'programado') ?? pendientes[0] ?? null
 }
 
 /** Vuelve de la revisión al partido (el reloj queda en pausa). */
@@ -225,6 +291,24 @@ export function registrarFalta(estado, partidoId, { jugadorId, clase = 'personal
 
   const evento = {
     id: crearId('ev'), tipo: 'falta', jugadorId, clase, periodo: prep.periodo, reloj: relojDelEvento(partido, ahora),
+  }
+  return salida(estado, conEvento(partido, evento), { evento })
+}
+
+/**
+ * Técnica al banco (técnico o banco del equipo). No cuenta como falta de equipo ni de jugador.
+ * Se permiten más de dos: la pantalla avisa cuando se llega al límite, pero sigue contando.
+ */
+export function registrarTecnicaBanco(estado, partidoId, { equipoId, periodo }, ahora = Date.now()) {
+  const partido = buscar(estado, partidoId)
+  if (!partido) return falla('partido_inexistente')
+  if (partido.estado !== 'en_juego' && partido.estado !== 'en_revision') return falla('partido_no_en_juego')
+  if (equipoId !== partido.localId && equipoId !== partido.visitaId) return falla('equipo_inexistente')
+  const periodoFinal = periodoDelEvento(partido, periodo)
+  if (periodoFinal === null) return falla('periodo_invalido')
+
+  const evento = {
+    id: crearId('ev'), tipo: 'tecnica_banco', equipoId, periodo: periodoFinal, reloj: relojDelEvento(partido, ahora),
   }
   return salida(estado, conEvento(partido, evento), { evento })
 }

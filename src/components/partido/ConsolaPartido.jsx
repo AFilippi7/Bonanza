@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { PARTIDO } from '../../config/reglas.js'
 import { useTorneo } from '../../context/TorneoContext.jsx'
-import { textoErrorVivo, marcadorEnVivo } from '../../services/envivo.js'
+import {
+  textoErrorVivo, marcadorEnVivo, segundosTiempoMuerto, siguientePartidoDeLaJornada,
+} from '../../services/envivo.js'
 import { etiquetaPeriodo } from '../../games/partidoVivo.js'
 import { segundosRestantes } from '../../games/reloj.js'
 import { formatearReloj, leerReloj } from '../../utils/formato.js'
@@ -72,7 +74,8 @@ export default function ConsolaPartido({ partido }) {
     )
   }
 
-  return <Tablero partido={partido} local={local} visita={visita} />
+  // key: al pasar a otro partido se reinicia el estado de la pantalla (errores, ajustes, etc.)
+  return <Tablero key={partido.id} partido={partido} local={local} visita={visita} />
 }
 
 /**
@@ -81,6 +84,7 @@ export default function ConsolaPartido({ partido }) {
  */
 function Tablero({ partido, local, visita }) {
   const { estado, acciones } = useTorneo()
+  const navigate = useNavigate()
   const { vivo } = partido
   const enRevision = partido.estado === 'en_revision'
   const [error, setError] = useState('')
@@ -88,9 +92,12 @@ function Tablero({ partido, local, visita }) {
   const [periodoRevision, setPeriodoRevision] = useState(vivo.cuarto)
   const [ajuste, setAjuste] = useState('')
 
-  const ahora = useAhora(vivo.reloj.corriendo)
+  const muertoActivo = vivo.tiempoMuertoActivo
+  const ahora = useAhora(vivo.reloj.corriendo || Boolean(muertoActivo))
   const segundos = segundosRestantes(vivo.reloj, ahora)
+  const segundosMuerto = segundosTiempoMuerto(vivo, ahora)
   const marcador = marcadorEnVivo(estado, partido)
+  const nombreDe = (lado) => (lado === 'local' ? local.nombre : visita.nombre)
 
   // Al llegar a cero el reloj se pausa solo.
   useEffect(() => {
@@ -99,6 +106,14 @@ function Tablero({ partido, local, visita }) {
       setMensaje(`Terminó el tiempo del ${etiquetaPeriodo(vivo.cuarto).toLowerCase()}.`)
     }
   }, [segundos, vivo.reloj.corriendo, enRevision, vivo.cuarto, partido.id, acciones])
+
+  // Al terminar los 30 segundos el tiempo muerto se cierra solo; el reloj queda en pausa hasta iniciarlo.
+  useEffect(() => {
+    if (!enRevision && muertoActivo && segundosMuerto === 0) {
+      acciones.cerrarTiempoMuerto(partido.id)
+      setMensaje('Terminó el tiempo muerto. Para seguir, iniciá el reloj.')
+    }
+  }, [segundosMuerto, muertoActivo, enRevision, partido.id, acciones])
 
   function ejecutar(accion, alOk) {
     const r = accion()
@@ -149,7 +164,7 @@ function Tablero({ partido, local, visita }) {
               {formatearReloj(segundos)}
             </span>
             <span className="etiqueta">{enRevision ? 'En revisión' : vivo.reloj.corriendo ? 'En juego' : 'Reloj en pausa'}</span>
-            {!enRevision && (vivo.reloj.corriendo ? (
+            {!enRevision && !muertoActivo && (vivo.reloj.corriendo ? (
               <button type="button" className="boton boton--chico" onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'pausar'))}>
                 Pausar reloj
               </button>
@@ -166,6 +181,16 @@ function Tablero({ partido, local, visita }) {
           </div>
         </section>
 
+        {muertoActivo && (
+          <div className="tiempo-muerto" role="status" aria-label={`Tiempo muerto de ${nombreDe(muertoActivo.lado)}`}>
+            <span>Tiempo muerto</span>
+            <strong className="tiempo-muerto__reloj cifra">{segundosMuerto} s</strong>
+            <button type="button" className="boton boton--chico"
+              onClick={() => ejecutar(() => acciones.cerrarTiempoMuerto(partido.id))}>
+              Terminar
+            </button>
+          </div>
+        )}
         {!enRevision ? (
           <section className="panel controles-vivo" aria-label="Controles del partido">
             <div className="acciones">
@@ -201,7 +226,11 @@ function Tablero({ partido, local, visita }) {
             </label>
             <div className="acciones">
               <button type="button" className="boton boton--primario boton--grande"
-                onClick={() => ejecutar(() => acciones.finalizarPartido(partido.id))}>
+                onClick={() => ejecutar(() => acciones.finalizarPartido(partido.id), () => {
+                // Al cerrar un partido se pasa al siguiente de la misma fecha; si no queda ninguno, al fixture.
+                const siguiente = siguientePartidoDeLaJornada(estado, partido)
+                navigate(siguiente ? `/partido/${siguiente.id}` : '/fixture')
+              })}>
                 Finalizar partido y cargar resultado
               </button>
               <button type="button" className="boton" onClick={() => ejecutar(() => acciones.reanudarEnJuego(partido.id), () => setMensaje(''))}>
