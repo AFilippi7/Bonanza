@@ -1,0 +1,80 @@
+// Cálculos del partido en vivo a partir de la lista de eventos: funciones puras.
+// El marcador, los puntos y las faltas NUNCA se guardan aparte: se calculan de los eventos.
+//
+// Evento de punto:  { id, tipo: 'punto',  jugadorId, valor: 1|2|3, periodo, reloj }
+// Evento de falta:  { id, tipo: 'falta',  jugadorId, clase, periodo, reloj }
+// Evento de cambio: { id, tipo: 'cambio', equipoId, saleId, entraId, periodo, reloj }
+import { FALTAS, PARTIDO } from '../config/reglas.js'
+
+export const etiquetaPeriodo = (periodo) =>
+  periodo <= PARTIDO.cuartos ? `Cuarto ${periodo}` : `Tiempo extra ${periodo - PARTIDO.cuartos}`
+
+const cuentaParaEliminacion = (clase) => FALTAS.tipos[clase]?.cuentaParaEliminacion === true
+const expulsaDirecto = (clase) => FALTAS.tipos[clase]?.expulsaDirecto === true
+
+/** Por jugador: puntos, triples, tiros libres, faltas y si está eliminado. */
+export function estadisticasDeEventos(eventos) {
+  const stats = new Map()
+  const de = (id) => {
+    if (!stats.has(id)) {
+      stats.set(id, { puntos: 0, triples: 0, libres: 0, faltas: 0, faltasContadas: 0, descalificado: false, eliminado: false })
+    }
+    return stats.get(id)
+  }
+  eventos.forEach((e) => {
+    if (e.tipo === 'punto') {
+      const s = de(e.jugadorId)
+      s.puntos += e.valor
+      if (e.valor === 3) s.triples += 1
+      if (e.valor === 1) s.libres += 1
+    } else if (e.tipo === 'falta') {
+      const s = de(e.jugadorId)
+      s.faltas += 1
+      if (cuentaParaEliminacion(e.clase)) s.faltasContadas += 1
+      if (expulsaDirecto(e.clase)) s.descalificado = true
+    }
+  })
+  stats.forEach((s) => {
+    s.eliminado = s.descalificado || s.faltasContadas >= FALTAS.maxPorJugador
+  })
+  return stats
+}
+
+/** Marcador: suma de puntos de cada equipo. `equipoDe`: Map jugadorId -> equipoId. */
+export function marcadorDeEventos(eventos, equipoDe, localId) {
+  const marcador = { local: 0, visita: 0 }
+  eventos.forEach((e) => {
+    if (e.tipo !== 'punto') return
+    if (equipoDe.get(e.jugadorId) === localId) marcador.local += e.valor
+    else marcador.visita += e.valor
+  })
+  return marcador
+}
+
+/** En FIBA el tiempo extra continúa el 4° cuarto para las faltas de equipo. */
+const periodoParaFaltasDeEquipo = (periodo) =>
+  FALTAS.tiempoExtraContinuaCuarto4 && periodo > PARTIDO.cuartos ? PARTIDO.cuartos : periodo
+
+/** Faltas del equipo en el período indicado (todas las clases suman). */
+export function faltasDeEquipo(eventos, equipoDe, equipoId, periodo) {
+  const objetivo = periodoParaFaltasDeEquipo(periodo)
+  return eventos.filter(
+    (e) =>
+      e.tipo === 'falta' &&
+      equipoDe.get(e.jugadorId) === equipoId &&
+      periodoParaFaltasDeEquipo(e.periodo) === objetivo,
+  ).length
+}
+
+export const enBonus = (faltasDelEquipo) => faltasDelEquipo >= FALTAS.faltasDeEquipoParaBonus
+
+/** Líneas de planilla (puntos por jugador) para guardar al finalizar el partido. */
+export function lineasDePlanilla(eventos) {
+  const lineas = []
+  estadisticasDeEventos(eventos).forEach((s, jugadorId) => {
+    if (s.puntos || s.triples || s.faltas) {
+      lineas.push({ jugadorId, puntos: s.puntos, triples: s.triples, faltas: s.faltas })
+    }
+  })
+  return lineas
+}

@@ -1,0 +1,226 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { PARTIDO } from '../../config/reglas.js'
+import { useTorneo } from '../../context/TorneoContext.jsx'
+import { textoErrorVivo, marcadorEnVivo } from '../../services/envivo.js'
+import { etiquetaPeriodo } from '../../games/partidoVivo.js'
+import { segundosRestantes } from '../../games/reloj.js'
+import { formatearReloj, leerReloj } from '../../utils/formato.js'
+import { useAhora } from '../../utils/useAhora.js'
+import FormularioQuinteto from './FormularioQuinteto.jsx'
+import PanelEquipoVivo from './PanelEquipoVivo.jsx'
+import RegistroEventos from './RegistroEventos.jsx'
+
+/** Pantalla de un partido: armado del quinteto, partido en juego, revisión y resultado. */
+export default function ConsolaPartido({ partido }) {
+  const { estado, acciones } = useTorneo()
+  const local = estado.equipos.find((e) => e.id === partido.localId)
+  const visita = estado.equipos.find((e) => e.id === partido.visitaId)
+  if (!local || !visita) return null
+
+  const encabezado = (
+    <section className="panel">
+      <h1>{local.nombre} vs {visita.nombre}</h1>
+      <p className="pendiente">Jornada {partido.jornada}</p>
+    </section>
+  )
+
+  if (partido.estado === 'programado') {
+    return (
+      <>
+        {encabezado}
+        <section className="panel" aria-labelledby="titulo-quinteto">
+          <h2 id="titulo-quinteto">Quinteto inicial</h2>
+          <p>
+            Elegí los {PARTIDO.jugadoresEnCancha} jugadores con los que arranca cada equipo. Los federados se marcan
+            con una insignia: puede haber hasta 2 en cancha por equipo.
+          </p>
+          <FormularioQuinteto equipos={[{ equipo: local, lado: 'local' }, { equipo: visita, lado: 'visita' }]}
+            etiquetaGuardar="Empezar partido"
+            onGuardar={(sel) => acciones.iniciarPartido(partido.id, sel)} />
+        </section>
+      </>
+    )
+  }
+
+  if (partido.estado === 'finalizado') {
+    return (
+      <>
+        {encabezado}
+        <section className="panel">
+          <h2>Partido finalizado</h2>
+          <p className="partido__marcador cifra">
+            {local.nombre} {partido.marcador.local} – {partido.marcador.visita} {visita.nombre}
+          </p>
+          <p>
+            El resultado, los puntos por jugador y las faltas ya quedaron cargados: se reflejan en la tabla de
+            posiciones y en las estadísticas.
+          </p>
+          <div className="acciones">
+            <Link className="boton boton--primario" to="/posiciones">Ver posiciones</Link>
+            <Link className="boton" to="/estadisticas">Ver estadísticas</Link>
+            <Link className="boton" to="/fixture">Volver al fixture</Link>
+            {partido.vivo && (
+              <button type="button" className="boton" onClick={() => acciones.reabrirEnRevision(partido.id)}>
+                Reabrir para corregir
+              </button>
+            )}
+          </div>
+          {!partido.vivo && <p className="pendiente">Este partido se cargó a mano: se corrige desde el Fixture.</p>}
+        </section>
+      </>
+    )
+  }
+
+  return <Tablero partido={partido} local={local} visita={visita} encabezado={encabezado} />
+}
+
+function Tablero({ partido, local, visita, encabezado }) {
+  const { estado, acciones } = useTorneo()
+  const { vivo } = partido
+  const enRevision = partido.estado === 'en_revision'
+  const [error, setError] = useState('')
+  const [mensaje, setMensaje] = useState('')
+  const [periodoRevision, setPeriodoRevision] = useState(vivo.cuarto)
+  const [ajuste, setAjuste] = useState('')
+
+  const ahora = useAhora(vivo.reloj.corriendo)
+  const segundos = segundosRestantes(vivo.reloj, ahora)
+  const marcador = marcadorEnVivo(estado, partido)
+
+  // Al llegar a cero el reloj se pausa solo.
+  useEffect(() => {
+    if (!enRevision && vivo.reloj.corriendo && segundos === 0) {
+      acciones.controlarReloj(partido.id, 'pausar')
+      setMensaje(`Terminó el tiempo del ${etiquetaPeriodo(vivo.cuarto).toLowerCase()}.`)
+    }
+  }, [segundos, vivo.reloj.corriendo, enRevision, vivo.cuarto, partido.id, acciones])
+
+  function ejecutar(accion, alOk) {
+    const r = accion()
+    setError(r.ok ? '' : textoErrorVivo(r.error))
+    if (r.ok && alOk) alOk(r)
+    return r
+  }
+
+  function terminar() {
+    ejecutar(() => acciones.terminarPeriodo(partido.id), (r) => {
+      if (r.siguiente === 'cuarto') setMensaje(`Empieza el ${etiquetaPeriodo(r.partido.vivo.cuarto).toLowerCase()}. El reloj está en pausa.`)
+      else if (r.siguiente === 'tiempo_extra') setMensaje('Empate: se juega tiempo extra. El reloj está en pausa.')
+      else setMensaje('Terminó el partido. Revisá los puntos y finalizá para cargar el resultado.')
+    })
+  }
+
+  function aplicarAjuste(evento) {
+    evento.preventDefault()
+    const s = leerReloj(ajuste)
+    if (s === null) {
+      setError('Escribí el tiempo como mm:ss, por ejemplo 07:30.')
+      return
+    }
+    ejecutar(() => acciones.controlarReloj(partido.id, 'ajustar', s), () => setAjuste(''))
+  }
+
+  const ultimo = vivo.cuarto >= PARTIDO.cuartos
+
+  return (
+    <>
+      {encabezado}
+
+      <section className="panel tablero" aria-label="Marcador">
+        <div className="tablero__equipo">
+          <span className="tablero__nombre">{local.nombre}</span>
+          <span className="tablero__puntos cifra" aria-label={`Puntos de ${local.nombre}`}>{marcador.local}</span>
+        </div>
+        <div className="tablero__centro">
+          <span className="tablero__periodo">{etiquetaPeriodo(vivo.cuarto)}</span>
+          <span className={`tablero__reloj cifra ${vivo.reloj.corriendo ? 'tablero__reloj--corre' : ''}`}
+            aria-label="Tiempo restante">
+            {formatearReloj(segundos)}
+          </span>
+          <span className="etiqueta">{enRevision ? 'En revisión' : vivo.reloj.corriendo ? 'En juego' : 'Reloj en pausa'}</span>
+        </div>
+        <div className="tablero__equipo tablero__equipo--visita">
+          <span className="tablero__nombre">{visita.nombre}</span>
+          <span className="tablero__puntos cifra" aria-label={`Puntos de ${visita.nombre}`}>{marcador.visita}</span>
+        </div>
+      </section>
+
+      {!enRevision ? (
+        <section className="panel" aria-label="Controles del partido">
+          <div className="acciones">
+            {vivo.reloj.corriendo ? (
+              <button type="button" className="boton boton--grande" onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'pausar'))}>
+                Pausar reloj
+              </button>
+            ) : (
+              <button type="button" className="boton boton--primario boton--grande"
+                onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'iniciar'), () => setMensaje(''))}>
+                Iniciar reloj
+              </button>
+            )}
+            <button type="button" className="boton" onClick={terminar}>
+              {ultimo ? 'Terminar partido' : 'Terminar cuarto'}
+            </button>
+            <button type="button" className="boton" onClick={() => ejecutar(() => acciones.irARevision(partido.id))}>
+              Pasar a revisión
+            </button>
+          </div>
+          <form className="fila-nueva" onSubmit={aplicarAjuste}>
+            <label className="campo campo--numero">
+              <span>Ajustar reloj (mm:ss)</span>
+              <input className="entrada" value={ajuste} placeholder="07:30" onChange={(e) => setAjuste(e.target.value)} />
+            </label>
+            <button type="submit" className="boton boton--chico">Aplicar</button>
+          </form>
+        </section>
+      ) : (
+        <section className="panel" aria-label="Revisión del partido">
+          <h2>Revisión</h2>
+          <p>
+            Revisá el marcador. Podés cargar puntos o faltas que se hayan escapado (a cualquier jugador del plantel)
+            y borrar los que se cargaron por error. Cuando esté todo bien, finalizá el partido.
+          </p>
+          <label className="campo campo--corto-texto">
+            <span>Cuarto al que corresponden los puntos y faltas que cargues</span>
+            <select className="entrada" value={periodoRevision} onChange={(e) => setPeriodoRevision(Number(e.target.value))}>
+              {Array.from({ length: vivo.cuarto }, (_, i) => i + 1).map((p) => (
+                <option key={p} value={p}>{etiquetaPeriodo(p)}</option>
+              ))}
+            </select>
+          </label>
+          <div className="acciones">
+            <button type="button" className="boton boton--primario boton--grande"
+              onClick={() => ejecutar(() => acciones.finalizarPartido(partido.id))}>
+              Finalizar partido y cargar resultado
+            </button>
+            <button type="button" className="boton" onClick={() => ejecutar(() => acciones.reanudarEnJuego(partido.id), () => setMensaje(''))}>
+              Volver al partido
+            </button>
+          </div>
+        </section>
+      )}
+
+      {mensaje && <p className="estado" role="status">{mensaje}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+
+      <div className="paneles-vivo">
+        <PanelEquipoVivo partido={partido} equipo={local} lado="local" periodoRevision={periodoRevision} />
+        <PanelEquipoVivo partido={partido} equipo={visita} lado="visita" periodoRevision={periodoRevision} />
+      </div>
+
+      <RegistroEventos partido={partido} />
+
+      <section className="panel">
+        <button type="button" className="boton boton--chico"
+          onClick={() => {
+            if (window.confirm('¿Descartar el partido? Se pierde todo lo cargado y vuelve a quedar programado.')) {
+              acciones.anularResultado(partido.id)
+            }
+          }}>
+          Descartar partido
+        </button>
+      </section>
+    </>
+  )
+}

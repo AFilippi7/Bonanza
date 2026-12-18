@@ -1,0 +1,68 @@
+// src/config/reglas.js
+// Única fuente de verdad de las reglas de la Bonanza Cup.
+// Ningún otro archivo debe tener números "escritos a mano".
+
+export const TORNEO = {
+  nombre: 'Bonanza Cup',
+  equiposIniciales: 7,
+  maxEquipos: 8, // permite sumar un equipo más
+  fases: ['liga'], // playoffs y play-in se agregan más adelante
+  idaYVuelta: false, // confirmado: cada equipo juega una sola vez contra cada rival
+}
+
+export const PLANTEL = {
+  minJugadores: 5, // mínimo para poder jugar
+  maxJugadores: 15, // margen por las dudas (FIBA usa 12)
+  maxFederadosPorEquipo: 3,
+  maxFederadosEnCancha: 2,
+  capitanesPorEquipo: 1,
+  camiseta: { min: 0, max: 99, unicaPorEquipo: true },
+}
+
+export const PARTIDO = {
+  jugadoresEnCancha: 5,
+  cuartos: 4,
+  minutosPorCuarto: 10, // confirmado
+  minutosTiempoExtra: 5,
+  reloj: 'corrido', // el reloj solo se detiene con la pausa manual
+  puntosValidos: [1, 2, 3], // 1 = tiro libre, 2 = doble, 3 = triple
+  estados: ['programado', 'en_juego', 'en_revision', 'finalizado'],
+  // Hasta que el partido esté "finalizado" se pueden cargar o corregir
+  // puntos y faltas aunque el reloj haya terminado o se haya desincronizado.
+  edicionLibreHastaFinalizar: true,
+  ajusteManualDeReloj: true,
+}
+
+export const FALTAS = {
+  maxPorJugador: 5, // FIBA: eliminado con la 5ª
+  avisoEn: 4, // la app avisa con la 4ª
+  faltasDeEquipoParaBonus: 5, // desde la 5ª falta de equipo del cuarto, tiros libres al rival
+  reinicioDeEquipoPorCuarto: true, // las faltas de equipo vuelven a 0 en cada cuarto
+  tiempoExtraContinuaCuarto4: true, // FIBA: en tiempo extra siguen sumando las faltas de equipo del 4° cuarto
+  tipos: {
+    personal: { etiqueta: 'Personal', cuentaParaEliminacion: true },
+    tecnica: { etiqueta: 'Técnica', cuentaParaEliminacion: true },
+    antideportiva: { etiqueta: 'Antideportiva', cuentaParaEliminacion: true },
+    descalificante: { etiqueta: 'Descalificante', expulsaDirecto: true },
+  },
+}
+
+export const TABLA = {
+  puntosVictoria: 2,
+  puntosDerrota: 1,
+  puntosNoPresentacion: 0,
+  resultadoNoPresentacion: { ganador: 20, perdedor: 0 }, // criterio FIBA
+  // Orden de desempate
+  desempate: ['puntos', 'resultadoDirecto', 'diferenciaDePuntos', 'puntosAFavor'],
+}
+
+export const ESTADISTICAS = {
+  rankings: ['goleadores', 'triples'],
+  // Rebotes y asistencias quedan fuera a propósito.
+}
+
+export const ALMACENAMIENTO = {
+  prefijo: 'bonanza:',
+  versionEsquema: 1,
+  logo: { ladoMaxPx: 128, calidad: 0.8 }, // se reduce antes de guardar para cuidar el límite de localStorage
+}

@@ -1,0 +1,143 @@
+import { useMemo, useState } from 'react'
+import { FALTAS, PARTIDO } from '../../config/reglas.js'
+import { useTorneo } from '../../context/TorneoContext.jsx'
+import { textoErrorVivo } from '../../services/envivo.js'
+import { estadisticasDeEventos, faltasDeEquipo, enBonus, etiquetaPeriodo } from '../../games/partidoVivo.js'
+import Escudo from '../equipos/Escudo.jsx'
+import FormularioQuinteto from './FormularioQuinteto.jsx'
+
+/**
+ * Un equipo durante el partido: jugadores en cancha (o todo el plantel en revisión),
+ * botones de puntos y faltas, cambios y faltas de equipo.
+ */
+export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision }) {
+  const { estado, acciones } = useTorneo()
+  const [error, setError] = useState('')
+  const [claseFalta, setClaseFalta] = useState('personal')
+  const [cambio, setCambio] = useState(null) // { saleId, entraId }
+  const enRevision = partido.estado === 'en_revision'
+  const { vivo } = partido
+
+  const plantel = useMemo(
+    () => estado.jugadores.filter((j) => j.equipoId === equipo.id).sort((a, b) => a.camiseta - b.camiseta),
+    [estado.jugadores, equipo.id],
+  )
+  const stats = useMemo(() => estadisticasDeEventos(vivo.eventos), [vivo.eventos])
+  const equipoDe = useMemo(() => new Map(estado.jugadores.map((j) => [j.id, j.equipoId])), [estado.jugadores])
+
+  const enCancha = vivo.enCancha[lado]
+  const visibles = enRevision ? plantel : enCancha.map((id) => plantel.find((j) => j.id === id)).filter(Boolean)
+  const banco = plantel.filter((j) => !enCancha.includes(j.id))
+
+  const periodo = enRevision ? periodoRevision : vivo.cuarto
+  const faltasEquipo = faltasDeEquipo(vivo.eventos, equipoDe, equipo.id, periodo)
+  const eliminados = new Set([...stats].filter(([, s]) => s.eliminado).map(([id]) => id))
+
+  function ejecutar(accion) {
+    const r = accion()
+    setError(r.ok ? '' : textoErrorVivo(r.error) + (r.equipo ? ` (${r.equipo})` : ''))
+    return r
+  }
+
+  const punto = (j, valor) =>
+    ejecutar(() => acciones.registrarPunto(partido.id, { jugadorId: j.id, valor, periodo: enRevision ? periodoRevision : undefined }))
+  const falta = (j) =>
+    ejecutar(() => acciones.registrarFalta(partido.id, { jugadorId: j.id, clase: claseFalta, periodo: enRevision ? periodoRevision : undefined }))
+
+  function confirmarCambio() {
+    const r = ejecutar(() => acciones.registrarCambio(partido.id, cambio))
+    if (r.ok) setCambio(null)
+  }
+
+  return (
+    <section className="panel panel-vivo" aria-labelledby={`vivo-${equipo.id}`}>
+      <div className="panel-vivo__cabecera">
+        <Escudo equipo={equipo} />
+        <h2 id={`vivo-${equipo.id}`}>{equipo.nombre}</h2>
+        <p className="panel-vivo__faltas">
+          Faltas de equipo ({etiquetaPeriodo(periodo)}): <strong className="cifra">{faltasEquipo}</strong>
+          {enBonus(faltasEquipo) && <span className="insignia insignia--alerta">Bonus: tiros libres al rival</span>}
+        </p>
+      </div>
+
+      <label className="campo campo--corto-texto">
+        <span>Tipo de falta</span>
+        <select className="entrada" aria-label={`Tipo de falta de ${equipo.nombre}`} value={claseFalta}
+          onChange={(e) => setClaseFalta(e.target.value)}>
+          {Object.entries(FALTAS.tipos).map(([clave, tipo]) => <option key={clave} value={clave}>{tipo.etiqueta}</option>)}
+        </select>
+      </label>
+
+      {enRevision && <p className="pendiente">Revisión: podés cargar a cualquier jugador del plantel.</p>}
+
+      <ul className="jugadores-vivo">
+        {visibles.map((j) => {
+          const s = stats.get(j.id) ?? { puntos: 0, faltas: 0, triples: 0 }
+          const eliminado = eliminados.has(j.id)
+          return (
+            <li key={j.id} className={`jugador-vivo ${eliminado ? 'jugador-vivo--eliminado' : ''}`}>
+              <div className="jugador-vivo__datos">
+                <span className="cifra jugador-vivo__numero">{j.camiseta}</span>
+                <span className="jugador-vivo__nombre">{j.nombre}</span>
+                {j.federado && <span className="insignia">Federado</span>}
+                {eliminado && <span className="insignia insignia--alerta">Eliminado{enRevision ? '' : ': hacé el cambio'}</span>}
+                <span className="jugador-vivo__cifras">
+                  <span><strong className="cifra">{s.puntos}</strong> pts</span>
+                  <span><strong className="cifra">{s.faltas}</strong> faltas</span>
+                </span>
+              </div>
+              <div className="jugador-vivo__botones">
+                {PARTIDO.puntosValidos.map((v) => (
+                  <button key={v} type="button" className="boton boton--punto" aria-label={`+${v} ${j.nombre}`}
+                    disabled={eliminado && !enRevision} onClick={() => punto(j, v)}>
+                    +{v}
+                  </button>
+                ))}
+                <button type="button" className="boton boton--falta" aria-label={`Falta ${j.nombre}`}
+                  disabled={eliminado} onClick={() => falta(j)}>
+                  Falta
+                </button>
+                {!enRevision && (
+                  <button type="button" className="boton boton--chico" aria-label={`Cambio de ${j.nombre}`}
+                    onClick={() => { setCambio({ saleId: j.id, entraId: '' }); setError('') }}>
+                    Cambio
+                  </button>
+                )}
+              </div>
+
+              {cambio?.saleId === j.id && (
+                <div className="cambio">
+                  <label className="campo">
+                    <span>Entra por {j.nombre}</span>
+                    <select className="entrada" aria-label={`Entra por ${j.nombre}`} value={cambio.entraId}
+                      onChange={(e) => setCambio({ ...cambio, entraId: e.target.value })}>
+                      <option value="">Elegí al que entra</option>
+                      {banco.map((b) => (
+                        <option key={b.id} value={b.id} disabled={eliminados.has(b.id)}>
+                          {b.camiseta} {b.nombre}{b.federado ? ' (federado)' : ''}{eliminados.has(b.id) ? ' (eliminado)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button type="button" className="boton boton--primario boton--chico" onClick={confirmarCambio}>Confirmar cambio</button>
+                  <button type="button" className="boton boton--chico" onClick={() => setCambio(null)}>Cancelar</button>
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+
+      {error && <p className="error" role="alert">{error}</p>}
+
+      {!enRevision && (
+        <details className="partido__planilla">
+          <summary>Corregir quinteto en cancha de {equipo.nombre}</summary>
+          <FormularioQuinteto equipos={[{ equipo, lado }]} inicial={{ [lado]: enCancha }} eliminados={eliminados}
+            etiquetaGuardar="Guardar quinteto"
+            onGuardar={(sel) => acciones.definirQuinteto(partido.id, equipo.id, sel[lado])} />
+        </details>
+      )}
+    </section>
+  )
+}

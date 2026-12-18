@@ -1,0 +1,87 @@
+/* src/styles/tokens.css
+   Paleta, tipografía y medidas de la Bonanza Cup.
+   Negro de fondo, naranja pelota como acción y estado "en vivo", blanco para el texto. */
+
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap');
+
+:root {
+  color-scheme: dark;
+
+  /* Color base */
+  --negro: #000000;          /* fondo de página */
+  --cancha: #141414;         /* tarjetas y paneles */
+  --cancha-alta: #1f1f1f;    /* fila resaltada, campos de formulario */
+  --linea: #2e2e2e;          /* bordes y divisores */
+  --naranja: #f2661c;        /* acción principal, partido en vivo */
+  --naranja-fuerte: #ff7a33; /* hover y foco */
+  --blanco: #ffffff;         /* títulos, marcador */
+  --hueso: #d6d6d6;          /* texto de lectura */
+  --gris: #9a9a9a;           /* texto secundario (contraste AA sobre negro) */
+
+  /* Estado (solo para avisos y alertas) */
+  --ok: #4cc27a;             /* equipo al día */
+  --deuda: #ff5a4d;          /* errores, jugador eliminado */
+  --aviso: #ffc247;          /* falta 4, reloj en pausa */
+
+  /* Tipografía */
+  --fuente-titulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --fuente-texto: 'Figtree', system-ui, sans-serif;
+
+  --t-marcador: clamp(4rem, 12vw, 8rem);  /* puntos del partido */
+  --t-reloj: clamp(2.5rem, 7vw, 4.5rem);
+  --t-h1: clamp(2.25rem, 5vw, 3.5rem);
+  --t-h2: 1.75rem;
+  --t-h3: 1.25rem;
+  --t-texto: 1rem;
+  --t-chico: 0.875rem;
+
+  /* Espaciado (escala de 4 px) */
+  --e1: 0.25rem;
+  --e2: 0.5rem;
+  --e3: 0.75rem;
+  --e4: 1rem;
+  --e6: 1.5rem;
+  --e8: 2rem;
+  --e12: 3rem;
+
+  /* Radios: distintos según el rol */
+  --radio-campo: 4px;   /* inputs y botones */
+  --radio-panel: 10px;  /* paneles */
+  --radio-pildora: 999px; /* etiquetas de estado */
+
+  --ancho-contenido: 72rem;
+  --linea-cancha: 2px solid var(--naranja); /* divisor de zona, como una línea de la cancha */
+}
+
+body {
+  background: var(--negro);
+  color: var(--hueso);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-texto);
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  color: var(--blanco);
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+h1 { font-size: var(--t-h1); }
+h2 { font-size: var(--t-h2); }
+h3 { font-size: var(--t-h3); font-weight: 600; }
+
+/* Cifras alineadas en tablas, marcador y reloj */
+.cifra, table {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--naranja-fuerte);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
