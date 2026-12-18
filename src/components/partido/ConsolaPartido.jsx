@@ -155,7 +155,7 @@ function Tablero({ partido, local, visita }) {
           </h1>
           <div className="tablero__equipo">
             <span className="tablero__nombre">{local.nombre}</span>
-            <span className="tablero__puntos cifra" aria-label={`Puntos de ${local.nombre}`}>{marcador.local}</span>
+            <span key={`l${marcador.local}`} className={`tablero__puntos cifra ${marcador.local > 0 ? 'marca-pop' : ''}`} aria-label={`Puntos de ${local.nombre}`}>{marcador.local}</span>
           </div>
           <div className="tablero__centro">
             <span className="tablero__periodo">{etiquetaPeriodo(vivo.cuarto)}</span>
@@ -163,7 +163,7 @@ function Tablero({ partido, local, visita }) {
               aria-label="Tiempo restante">
               {formatearReloj(segundos)}
             </span>
-            <span className="etiqueta">{enRevision ? 'En revisión' : vivo.reloj.corriendo ? 'En juego' : 'Reloj en pausa'}</span>
+            <span className={`etiqueta ${!enRevision && vivo.reloj.corriendo ? 'etiqueta--en-juego' : ''}`}>{enRevision ? 'En revisión' : vivo.reloj.corriendo ? 'En juego' : 'Reloj en pausa'}</span>
             {!enRevision && !muertoActivo && (vivo.reloj.corriendo ? (
               <button type="button" className="boton boton--chico" onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'pausar'))}>
                 Pausar reloj
@@ -177,12 +177,12 @@ function Tablero({ partido, local, visita }) {
           </div>
           <div className="tablero__equipo tablero__equipo--visita">
             <span className="tablero__nombre">{visita.nombre}</span>
-            <span className="tablero__puntos cifra" aria-label={`Puntos de ${visita.nombre}`}>{marcador.visita}</span>
+            <span key={`v${marcador.visita}`} className={`tablero__puntos cifra ${marcador.visita > 0 ? 'marca-pop' : ''}`} aria-label={`Puntos de ${visita.nombre}`}>{marcador.visita}</span>
           </div>
         </section>
 
         {muertoActivo && (
-          <div className="tiempo-muerto" role="status" aria-label={`Tiempo muerto de ${nombreDe(muertoActivo.lado)}`}>
+          <div className={`tiempo-muerto ${segundosMuerto <= 10 ? 'tiempo-muerto--final' : ''}`} role="status" aria-label={`Tiempo muerto de ${nombreDe(muertoActivo.lado)}`}>
             <span>Tiempo muerto</span>
             <strong className="tiempo-muerto__reloj cifra">{segundosMuerto} s</strong>
             <button type="button" className="boton boton--chico"

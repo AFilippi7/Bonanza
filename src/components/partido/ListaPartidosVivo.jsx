@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTorneo } from '../../context/TorneoContext.jsx'
 import { formatearFecha } from '../../utils/formato.js'
+import CabeceraPagina from '../layout/CabeceraPagina.jsx'
 
 const ETIQUETA = { programado: 'Programado', en_juego: 'En juego', en_revision: 'En revisión' }
 
@@ -18,15 +19,18 @@ export default function ListaPartidosVivo() {
     .sort((a, b) => (a.estado === 'programado') - (b.estado === 'programado') || (a.hora ?? '').localeCompare(b.hora ?? ''))
 
   return (
-    <section className="panel">
-      <h1>Partido en vivo</h1>
-      {delDia.length === 0 ? (
+    <>
+      <CabeceraPagina etiqueta="En cancha" titulo="Partido en vivo">
+        {delDia.length === 0 ? (
         <p className="pendiente">
           No hay partidos para jugar. Cargá los cruces en el Fixture (los partidos que ya tienen resultado no aparecen acá).
         </p>
-      ) : (
-        <>
+        ) : (
           <p>Jornada {jornadaActual}: elegí el partido que vas a cargar.</p>
+        )}
+      </CabeceraPagina>
+      {delDia.length > 0 && (
+        <section className="bloque" aria-label={`Partidos de la jornada ${jornadaActual}`}>
           <ul className="lista-partidos">
             {delDia.map((p) => (
               <li key={p.id} className="partido partido--elegir">
@@ -47,8 +51,8 @@ export default function ListaPartidosVivo() {
               </li>
             ))}
           </ul>
-        </>
+        </section>
       )}
-    </section>
+    </>
   )
 }

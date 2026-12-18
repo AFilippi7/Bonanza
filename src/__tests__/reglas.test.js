@@ -3,8 +3,8 @@ import { TORNEO, PLANTEL, PARTIDO, FALTAS, TABLA } from '../config/reglas.js'
 
 // Protege las reglas acordadas con los organizadores contra cambios por error.
 describe('reglas del torneo', () => {
-  it('liga de 7 equipos con lugar para un 8°, solo ida', () => {
-    expect(TORNEO.equiposIniciales).toBe(7)
+  it('liga de 8 equipos, solo ida', () => {
+    expect(TORNEO.equiposIniciales).toBe(8)
     expect(TORNEO.maxEquipos).toBe(8)
     expect(TORNEO.idaYVuelta).toBe(false)
   })

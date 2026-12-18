@@ -464,3 +464,160 @@ a.boton { display: inline-block; text-decoration: none; text-align: center; }
 .acceso:hover .acceso__flecha, .acceso:focus-visible .acceso__flecha { transform: translateX(6px); }
 .acceso:hover .acceso__titulo { color: var(--naranja-fuerte); }
 .contenido { grid-template-columns: minmax(0, 1fr); }
+
+/* =========================================================================
+   Lenguaje editorial en todas las pantallas (mismo que la portada):
+   cabecera con etiqueta + título grande + línea, datos sin cajas, destacados en naranja.
+   ========================================================================= */
+.cabecera-pagina { display: grid; gap: var(--e2); padding-bottom: var(--e4); border-bottom: 2px solid var(--blanco); }
+.cabecera-pagina .etiqueta-seccion { margin: 0; color: var(--naranja-fuerte); }
+.cabecera-pagina__titulo {
+  margin: 0; font-family: var(--fuente-titulo); font-weight: 700; text-transform: uppercase; color: var(--blanco);
+  font-size: clamp(3rem, 9vw, 6rem); line-height: 0.88; letter-spacing: -0.01em;
+}
+.cabecera-pagina__bajada { display: grid; gap: var(--e2); color: var(--hueso); }
+.cabecera-pagina__bajada p { margin: 0; max-width: 70ch; }
+.cabecera-pagina__bajada .acciones { margin: var(--e2) 0 0; }
+.cabecera-pagina__bajada .formulario { margin-top: var(--e2); }
+
+.bloque { display: grid; gap: var(--e3); min-width: 0; }
+.bloque > p { margin: 0; }
+.bloque__titulo { margin: 0; font-size: clamp(1.75rem, 4vw, 2.5rem); text-transform: uppercase; }
+
+/* Tarjetas destacadas */
+.destacados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--e4); }
+.destacado {
+  margin: 0; display: grid; gap: var(--e1); align-content: end; min-height: 11rem;
+  padding: var(--e6); border-radius: var(--radio-panel); background: var(--cancha); border: 1px solid var(--linea);
+}
+.destacado p { margin: 0; }
+.destacado__etiqueta { font-size: var(--t-chico); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gris); }
+.destacado__cifra { font-family: var(--fuente-titulo); font-weight: 700; line-height: 0.9; color: var(--blanco); }
+.destacado__cifra .cifra { font-size: clamp(3.5rem, 8vw, 5.5rem); }
+.destacado__unidad { font-size: 1.25rem; text-transform: uppercase; color: var(--gris); }
+.destacado__nombre { font-family: var(--fuente-titulo); font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; text-transform: uppercase; color: var(--blanco); line-height: 1; }
+.destacado__detalle { font-size: var(--t-chico); color: var(--gris); }
+.destacado--principal { background: var(--naranja); border-color: var(--naranja); }
+.destacado--principal .destacado__etiqueta,
+.destacado--principal .destacado__unidad,
+.destacado--principal .destacado__detalle { color: var(--negro); }
+.destacado--principal .destacado__nombre { color: var(--negro); }
+
+/* Rankings: dos columnas en pantallas anchas */
+.rankings { display: grid; gap: var(--e8); }
+@media (min-width: 72rem) { .rankings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e6); } }
+
+/* Tablas de posiciones y rankings: sin caja, filas aireadas, puntero resaltado */
+.tabla--ranking { border-top: 2px solid var(--blanco); }
+.tabla--ranking th[scope='col'] {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gris);
+  padding: var(--e3) var(--e3) var(--e2); border-bottom: 1px solid var(--linea);
+}
+.tabla--ranking tbody tr { transition: background 0.15s ease; }
+.tabla--ranking tbody tr:hover { background: var(--cancha); }
+.tabla--ranking td, .tabla--ranking tbody th { padding: var(--e3); border-bottom: 1px solid var(--linea); }
+.tabla--ranking td:first-child { font-family: var(--fuente-titulo); font-size: 1.5rem; color: var(--gris); width: 3.5rem; }
+.tabla--ranking tbody tr:first-child td:first-child { color: var(--naranja-fuerte); box-shadow: inset 3px 0 0 var(--naranja); }
+.tabla--ranking tbody tr:first-child { background: linear-gradient(90deg, rgba(242, 102, 28, 0.16), transparent 70%); }
+.tabla--ranking .tabla__equipo, .tabla--ranking .tabla__jugador { font-size: 1.0625rem; }
+.tabla--ranking .tabla__puntos { font-size: 1.75rem; font-weight: 700; color: var(--naranja-fuerte); }
+.tabla--ranking abbr { text-decoration: none; }
+@media (max-width: 40rem) {
+  .col-secundaria { display: none; }
+  .tabla--ranking td, .tabla--ranking tbody th { padding: var(--e2); }
+  .tabla--ranking td:first-child { width: 2.25rem; font-size: 1.25rem; }
+}
+
+/* Ajustes del rediseño editorial */
+.cabecera-pagina__bajada { margin-top: var(--e1); }
+@media (min-width: 72rem) { .rankings { grid-template-columns: minmax(0, 1fr); gap: var(--e8); } }
+
+/* Encabezados de todas las tablas, en el mismo estilo */
+.tabla th[scope='col'] { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* Desplegable (formularios de carga que no hace falta ver siempre) */
+.desplegable > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: var(--e3); }
+.desplegable > summary::-webkit-details-marker { display: none; }
+.desplegable > summary h2 { margin: 0; font-size: var(--t-h3); text-transform: uppercase; letter-spacing: 0.04em; }
+.desplegable > summary::after { content: '+'; font-family: var(--fuente-titulo); font-size: 1.75rem; line-height: 1; color: var(--naranja-fuerte); }
+.desplegable[open] > summary::after { content: '–'; }
+.desplegable[open] > summary { margin-bottom: var(--e4); }
+.panel.desplegable { padding: var(--e4) var(--e6); }
+
+/* Fixture: cruce centrado (local a la derecha, visita a la izquierda, marcador al medio) */
+.jornada .partido__cabecera { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--e6); }
+.jornada .partido__equipo:first-child { text-align: right; }
+.jornada .partido__equipo:last-child { text-align: left; }
+.jornada .partido__detalle, .jornada .acciones--fila { justify-content: center; }
+.jornada .partido__marcador--vs { font-family: var(--fuente-titulo); font-size: 1.25rem; font-weight: 700; color: var(--negro); background: var(--naranja); border-radius: var(--radio-pildora); padding: 0 var(--e3); line-height: 1.8; }
+
+/* Elegir partido en vivo: filas abiertas en vez de cajas */
+.partido--elegir { background: none; border: none; border-bottom: 1px solid var(--linea); border-radius: 0; padding: var(--e6) 0; }
+.bloque .lista-partidos { gap: 0; border-top: 2px solid var(--blanco); }
+.bloque .lista-partidos { border-top: none; }
+.cabecera-pagina + .bloque .partido--elegir:first-child { padding-top: var(--e2); }
+@media (max-width: 40rem) { .destacado { min-height: 0; padding: var(--e4); } .destacado__cifra .cifra { font-size: 3rem; } }
+
+/* ---------- Tipografía (pasada con la skill web-typography) ---------- */
+/* Títulos sin palabras sueltas; párrafos sin viudas */
+h1, h2, h3, .acceso__titulo, .destacado__nombre, .hero-torneo__titulo, .cabecera-pagina__titulo { text-wrap: balance; }
+p { text-wrap: pretty; }
+/* Bajada del héroe: texto de portada, un poco más grande y aireado */
+.hero-torneo__bajada { font-size: 1.125rem; line-height: 1.5; }
+/* Las cifras que cambian (reloj, marcador, contadores) no saltan de ancho */
+.cifra, .tablero__reloj, .tablero__puntos, .tiempo-muerto__reloj { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+/* Partido en vivo: nada por debajo de 13px; se lee a distancia de la mesa de control */
+.jugador-vivo__cifras { font-size: 0.8125rem; }
+.jugador-vivo__cifras strong { font-size: 1.0625rem; }
+.consola-vivo .registro__cuando { font-size: 0.8125rem; }
+.consola-vivo .insignia { font-size: 0.75rem; letter-spacing: 0.02em; }
+
+/* =========================================================================
+   Microinteracciones (pasada con la skill microinteractions).
+   Feedback inmediato (<100 ms) y a la escala del evento. Todo se anula con
+   prefers-reduced-motion por la regla global de tokens.css.
+   ========================================================================= */
+/* Estado presionado en todos los botones */
+.boton { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease; }
+.boton:active:not(:disabled) { transform: scale(0.96); }
+/* Sumar puntos es la acción principal: al presionar, destello blanco */
+.boton--punto:active:not(:disabled) { background: var(--blanco); border-color: var(--blanco); }
+
+/* El número que cambia "salta" para que se vea qué se modificó */
+.marca-pop, .cifra-pop { display: inline-block; }
+.marca-pop { animation: marca-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cifra-pop { animation: cifra-pop 0.4s ease-out; }
+.cifra-pop--falta { animation-name: cifra-pop-falta; }
+@keyframes marca-pop { 0% { transform: scale(1.22); color: var(--naranja-fuerte); } 100% { transform: scale(1); } }
+@keyframes cifra-pop { 0% { transform: scale(1.6); color: var(--naranja-fuerte); } 100% { transform: scale(1); } }
+@keyframes cifra-pop-falta { 0% { transform: scale(1.6); color: var(--aviso); } 100% { transform: scale(1); } }
+
+/* Modo "en juego" visible: punto que late junto a la etiqueta mientras corre el reloj */
+.etiqueta--en-juego { border-color: var(--naranja); color: var(--naranja-fuerte); display: inline-flex; align-items: center; gap: var(--e2); }
+.etiqueta--en-juego::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--naranja); animation: latido-punto 1.2s ease-in-out infinite; }
+@keyframes latido-punto { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.7); } }
+
+/* Tiempo muerto: aparece con un deslizamiento; los últimos 10 s en rojo y latiendo */
+.tiempo-muerto { animation: aparecer-abajo 0.25s ease-out; transition: border-color 0.3s ease; }
+.tiempo-muerto--final { border-color: var(--deuda); }
+.tiempo-muerto--final .tiempo-muerto__reloj { color: var(--deuda); animation: latido-final 1s ease-in-out infinite; }
+@keyframes latido-final { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+@keyframes aparecer-abajo { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* Eventos importantes: la insignia de eliminado/expulsado entra con un golpe */
+.insignia--alerta { animation: golpe 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes golpe { 0% { transform: scale(1.4); } 60% { transform: scale(0.95); } 100% { transform: scale(1); } }
+/* La técnica al banco cambia de color con transición al llegar al límite */
+.tecnica-banco { transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.08s ease; }
+/* Lo último que pasó entra deslizando en el registro */
+.registro__evento:first-child { animation: aparecer-abajo 0.3s ease-out; }
+
+/* Portada: entrada del título y del flyer, y accesos que responden al tocar */
+.hero-torneo__texto > * { animation: subir 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hero-torneo__texto > :nth-child(2) { animation-delay: 0.08s; }
+.hero-torneo__texto > :nth-child(3) { animation-delay: 0.16s; }
+.hero-torneo__imagen { animation: aparecer 0.9s ease-out both; }
+@keyframes subir { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+.acceso__titulo { transition: color 0.2s ease; }
+.acceso:active .acceso__flecha { transform: translateX(12px); }

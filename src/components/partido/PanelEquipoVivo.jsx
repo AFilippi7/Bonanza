@@ -98,7 +98,7 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
         )}
         <button type="button" className={`boton tecnica-banco ${tecnicasBanco >= 2 ? 'tecnica-banco--limite' : ''}`}
           aria-label={`Técnica al banco de ${equipo.nombre}, llevan ${tecnicasBanco}`} onClick={tecnicaAlBanco}>
-          Técnica al banco <strong className="cifra">{tecnicasBanco}</strong> <span className="tecnica-banco__de">de 2</span>
+          Técnica al banco <strong key={`tb${tecnicasBanco}`} className={`cifra ${tecnicasBanco > 0 ? 'cifra-pop' : ''}`}>{tecnicasBanco}</strong> <span className="tecnica-banco__de">de 2</span>
         </button>
       </div>
 
@@ -115,8 +115,8 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
                 <div className="jugador-vivo__datos">
                   <span className="jugador-vivo__nombre" title={j.nombre}>{j.nombre}</span>
                   <span className="jugador-vivo__cifras">
-                    <span><strong className="cifra">{s.puntos}</strong> pts</span>
-                    <span><strong className="cifra">{s.faltas}</strong> faltas</span>
+                    <span><strong key={`p${s.puntos}`} className={`cifra ${s.puntos > 0 ? 'cifra-pop' : ''}`}>{s.puntos}</strong> pts</span>
+                    <span><strong key={`f${s.faltas}`} className={`cifra ${s.faltas > 0 ? 'cifra-pop cifra-pop--falta' : ''}`}>{s.faltas}</strong> faltas</span>
                     {j.federado && <span className="insignia">Federado</span>}
                     {eliminado && <span className="insignia insignia--alerta">{textoEliminacion(stats.get(j.id), enRevision)}</span>}
                   </span>

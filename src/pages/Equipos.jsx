@@ -5,6 +5,7 @@ import { resumenPlantel, textoError } from '../services/equipos.js'
 import Escudo from '../components/equipos/Escudo.jsx'
 import FormularioEquipo from '../components/equipos/FormularioEquipo.jsx'
 import PlanillaPlantel from '../components/equipos/PlanillaPlantel.jsx'
+import CabeceraPagina from '../components/layout/CabeceraPagina.jsx'
 
 export default function Equipos() {
   const { estado, acciones } = useTorneo()
@@ -43,8 +44,7 @@ export default function Equipos() {
 
   return (
     <>
-      <section className="panel">
-        <h1>Equipos</h1>
+      <CabeceraPagina etiqueta="Planteles" titulo="Equipos">
         <p>
           {equipos.length} de {TORNEO.maxEquipos} equipos cargados.
           {cupoCompleto && ' El cupo del torneo está completo.'}
@@ -58,7 +58,7 @@ export default function Equipos() {
             </button>
           </div>
         )}
-      </section>
+      </CabeceraPagina>
 
       {equipos.length === 0 ? (
         <section className="panel">

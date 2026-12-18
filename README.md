@@ -76,7 +76,7 @@ src/
 
 ## Fixture y posiciones (etapa 3)
 
-- **Los cruces se cargan a mano**: los define la organización del torneo. Cada partido tiene jornada, local, visita, fecha y hora (las dos últimas opcionales). La pantalla muestra cuántos cruces faltan (con 7 equipos son 21) y, en cada jornada, qué equipo descansa.
+- **Los cruces se cargan a mano**: los define la organización del torneo. Cada partido tiene jornada, local, visita, fecha y hora (las dos últimas opcionales). La pantalla muestra cuántos cruces faltan (con 8 equipos son 28, en 7 jornadas de 4 partidos) y, si la cantidad de equipos es impar, qué equipo descansa en cada jornada.
 - Validaciones: local y visita distintos, un cruce no se repite (ida sola) y un equipo no juega dos veces en la misma jornada.
 - **Resultados finales a mano**: sirve para los partidos ya jugados antes de empezar a usar la web. Se puede corregir o anular. No se aceptan empates; la no presentación se carga como 20-0 y suma 0 puntos.
 - Un equipo con partidos en el fixture no se puede eliminar.

@@ -7,8 +7,8 @@ const COLUMNAS = [
   ['pj', 'PJ', 'Partidos jugados'],
   ['pg', 'PG', 'Partidos ganados'],
   ['pp', 'PP', 'Partidos perdidos'],
-  ['pf', 'PF', 'Puntos a favor'],
-  ['pc', 'PC', 'Puntos en contra'],
+  ['pf', 'PF', 'Puntos a favor', true],
+  ['pc', 'PC', 'Puntos en contra', true],
   ['dif', 'Dif', 'Diferencia de puntos'],
 ]
 
@@ -25,14 +25,14 @@ export default function TablaPosiciones() {
 
   return (
     <div className="tabla-wrap">
-      <table className="tabla tabla--posiciones">
+      <table className="tabla tabla--posiciones tabla--ranking">
         <caption className="solo-lectores">Tabla de posiciones</caption>
         <thead>
           <tr>
             <th scope="col"><abbr title="Posición">Pos</abbr></th>
             <th scope="col">Equipo</th>
-            {COLUMNAS.map(([clave, texto, titulo]) => (
-              <th key={clave} scope="col" className="num"><abbr title={titulo}>{texto}</abbr></th>
+            {COLUMNAS.map(([clave, texto, titulo, secundaria]) => (
+              <th key={clave} scope="col" className={`num ${secundaria ? 'col-secundaria' : ''}`}><abbr title={titulo}>{texto}</abbr></th>
             ))}
             <th scope="col" className="num"><abbr title="Puntos de tabla">Pts</abbr></th>
           </tr>
@@ -49,8 +49,8 @@ export default function TablaPosiciones() {
                     <span>{equipo.nombre}</span>
                   </span>
                 </th>
-                {COLUMNAS.map(([clave]) => (
-                  <td key={clave} className="num cifra">{clave === 'dif' ? conSigno(f[clave]) : f[clave]}</td>
+                {COLUMNAS.map(([clave, , , secundaria]) => (
+                  <td key={clave} className={`num cifra ${secundaria ? 'col-secundaria' : ''}`}>{clave === 'dif' ? conSigno(f[clave]) : f[clave]}</td>
                 ))}
                 <td className="num cifra tabla__puntos">{f.pts}</td>
               </tr>

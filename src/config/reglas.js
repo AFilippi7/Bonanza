@@ -4,8 +4,8 @@
 
 export const TORNEO = {
   nombre: 'Bonanza Cup',
-  equiposIniciales: 7,
-  maxEquipos: 8, // permite sumar un equipo más
+  equiposIniciales: 8, // confirmado: el torneo se juega con 8 equipos
+  maxEquipos: 8,
   fases: ['liga'], // playoffs y play-in se agregan más adelante
   idaYVuelta: false, // confirmado: cada equipo juega una sola vez contra cada rival
 }

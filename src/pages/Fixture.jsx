@@ -4,6 +4,7 @@ import { jornadasAgrupadas, resumenFixture } from '../services/partidos.js'
 import { formatearFecha } from '../utils/formato.js'
 import FormularioPartido from '../components/partido/FormularioPartido.jsx'
 import FilaPartido from '../components/partido/FilaPartido.jsx'
+import CabeceraPagina from '../components/layout/CabeceraPagina.jsx'
 
 /** Resumen de una jornada: cuántos partidos ya tienen resultado y cuándo se juega. */
 function progresoJornada(j) {
@@ -24,23 +25,26 @@ export default function Fixture() {
 
   return (
     <>
-      <section className="panel">
-        <h1>Fixture</h1>
+      <CabeceraPagina etiqueta="Calendario" titulo="Fixture">
         {estado.equipos.length < 2 ? (
           <p className="pendiente">Cargá al menos dos equipos en la sección Equipos para armar los cruces.</p>
         ) : (
-          <>
-            <p>
-              Cruces cargados: {resumen.cargados} de {resumen.esperados}
-              {resumen.faltan > 0 ? ` (faltan ${resumen.faltan}).` : '. Fixture completo.'}{' '}
-              Partidos con resultado: {resumen.conResultado}.
-            </p>
-            <h2>Agregar partido</h2>
-            <FormularioPartido equipos={estado.equipos} etiquetaGuardar="Agregar partido"
-              onGuardar={(datos) => acciones.crearPartido(datos)} />
-          </>
+          <p>
+            Cruces cargados: {resumen.cargados} de {resumen.esperados}
+            {resumen.faltan > 0 ? ` (faltan ${resumen.faltan}).` : '. Fixture completo.'}{' '}
+            Partidos con resultado: {resumen.conResultado}.
+          </p>
         )}
-      </section>
+      </CabeceraPagina>
+
+      {estado.equipos.length >= 2 && (
+        // Abierto mientras falten cruces; con el fixture completo queda plegado para dar lugar a las jornadas.
+        <details className="panel desplegable" open={resumen.faltan > 0}>
+          <summary className="desplegable__titulo"><h2>Agregar partido</h2></summary>
+          <FormularioPartido equipos={estado.equipos} etiquetaGuardar="Agregar partido"
+            onGuardar={(datos) => acciones.crearPartido(datos)} />
+        </details>
+      )}
 
       {jornadas.length > 0 && (
         <nav className="jornadas-nav" aria-label="Elegir jornada">

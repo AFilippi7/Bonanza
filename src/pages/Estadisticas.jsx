@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { ESTADISTICAS } from '../config/reglas.js'
 import { useTorneo } from '../context/TorneoContext.jsx'
 import { rankingGoleadores, rankingTriples, coberturaPlanillas, recortarRanking } from '../games/estadisticas.js'
+import CabeceraPagina from '../components/layout/CabeceraPagina.jsx'
+import Destacado from '../components/tablas/Destacado.jsx'
 import RankingJugadores from '../components/tablas/RankingJugadores.jsx'
 
 const N = ESTADISTICAS.maxEnRanking
@@ -25,11 +27,12 @@ export default function Estadisticas() {
   const triples = useMemo(() => recortarRanking(rankingTriples(estado), N, 'triples'), [estado])
   const { conPlanilla, jugados } = coberturaPlanillas(estado)
   const incompleto = conPlanilla < jugados
+  const lider = goleadores.filas[0]
+  const triplista = triples.filas[0]
 
   return (
     <>
-      <section className="panel">
-        <h1>Estadísticas</h1>
+      <CabeceraPagina etiqueta="Rankings del torneo" titulo="Estadísticas">
         <p>
           Se cuentan los partidos que tienen cargados los puntos por jugador:{' '}
           {conPlanilla} de {jugados} partidos jugados.
@@ -40,25 +43,40 @@ export default function Estadisticas() {
             Se cargan desde el Fixture, con el botón Puntos por jugador.
           </p>
         )}
-      </section>
+      </CabeceraPagina>
 
-      <section className="panel" aria-labelledby="titulo-goleadores">
-        <h2 id="titulo-goleadores">Goleadores</h2>
-        <p className="pendiente">Los {N} jugadores con más puntos del torneo.</p>
-        <RankingJugadores titulo="Goleadores del torneo" filas={goleadores.filas}
-          columnas={[['puntos', 'Puntos'], ['triples', 'Triples'], ['partidos', 'Partidos']]}
-          vacio="Todavía no hay puntos por jugador cargados." />
-        <AvisoEmpate recorte={goleadores} unidad="puntos" />
-      </section>
+      {(lider || triplista) && (
+        <div className="destacados">
+          {lider && (
+            <Destacado principal etiqueta="Máximo goleador" cifra={lider.puntos} unidad="pts"
+              nombre={lider.nombre} detalle={`${lider.equipoNombre} · ${lider.partidos} partidos`} />
+          )}
+          {triplista && (
+            <Destacado etiqueta="Máximo triplista" cifra={triplista.triples} unidad="triples"
+              nombre={triplista.nombre} detalle={`${triplista.equipoNombre} · ${triplista.partidos} partidos`} />
+          )}
+        </div>
+      )}
 
-      <section className="panel" aria-labelledby="titulo-triples">
-        <h2 id="titulo-triples">Triples</h2>
-        <p className="pendiente">Los {N} jugadores con más triples convertidos.</p>
-        <RankingJugadores titulo="Máximos triplistas del torneo" filas={triples.filas}
-          columnas={[['triples', 'Triples'], ['puntos', 'Puntos'], ['partidos', 'Partidos']]}
-          vacio="Todavía no hay triples cargados." />
-        <AvisoEmpate recorte={triples} unidad="triples" />
-      </section>
+      <div className="rankings">
+        <section className="bloque" aria-labelledby="titulo-goleadores">
+          <h2 id="titulo-goleadores" className="bloque__titulo">Goleadores</h2>
+          <p className="pendiente">Los {N} jugadores con más puntos del torneo.</p>
+          <RankingJugadores titulo="Goleadores del torneo" filas={goleadores.filas}
+            columnas={[['puntos', 'Puntos'], ['triples', 'Triples'], ['partidos', 'Partidos']]}
+            vacio="Todavía no hay puntos por jugador cargados." />
+          <AvisoEmpate recorte={goleadores} unidad="puntos" />
+        </section>
+
+        <section className="bloque" aria-labelledby="titulo-triples">
+          <h2 id="titulo-triples" className="bloque__titulo">Triples</h2>
+          <p className="pendiente">Los {N} jugadores con más triples convertidos.</p>
+          <RankingJugadores titulo="Máximos triplistas del torneo" filas={triples.filas}
+            columnas={[['triples', 'Triples'], ['puntos', 'Puntos'], ['partidos', 'Partidos']]}
+            vacio="Todavía no hay triples cargados." />
+          <AvisoEmpate recorte={triples} unidad="triples" />
+        </section>
+      </div>
     </>
   )
 }

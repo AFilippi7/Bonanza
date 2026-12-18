@@ -2,7 +2,7 @@
    Paleta, tipografía y medidas de la Bonanza Cup.
    Negro de fondo, naranja pelota como acción y estado "en vivo", blanco para el texto. */
 
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap');
+/* Las fuentes (Barlow Condensed + Figtree) se cargan desde index.html con preconnect, para no encadenar pedidos. */
 
 :root {
   color-scheme: dark;
