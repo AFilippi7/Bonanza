@@ -4,35 +4,39 @@ import { formatearFecha } from '../../utils/formato.js'
 
 const ETIQUETA = { programado: 'Programado', en_juego: 'En juego', en_revision: 'En revisión' }
 
-/** Elegir qué partido jugar: primero los que están en curso, después los programados. */
+/**
+ * Elegir qué partido jugar. Solo se muestran los de la jornada actual:
+ * la primera jornada que todavía tiene partidos sin terminar.
+ */
 export default function ListaPartidosVivo() {
   const { estado } = useTorneo()
   const nombre = (id) => estado.equipos.find((e) => e.id === id)?.nombre ?? ''
-  const pendientes = estado.partidos
-    .filter((p) => p.estado !== 'finalizado')
-    .sort((a, b) => (a.estado === 'programado') - (b.estado === 'programado') || a.jornada - b.jornada)
+  const pendientes = estado.partidos.filter((p) => p.estado !== 'finalizado')
+  const jornadaActual = pendientes.length ? Math.min(...pendientes.map((p) => p.jornada)) : null
+  const delDia = pendientes
+    .filter((p) => p.jornada === jornadaActual)
+    .sort((a, b) => (a.estado === 'programado') - (b.estado === 'programado') || (a.hora ?? '').localeCompare(b.hora ?? ''))
 
   return (
     <section className="panel">
       <h1>Partido en vivo</h1>
-      {pendientes.length === 0 ? (
+      {delDia.length === 0 ? (
         <p className="pendiente">
           No hay partidos para jugar. Cargá los cruces en el Fixture (los partidos que ya tienen resultado no aparecen acá).
         </p>
       ) : (
         <>
-          <p>Elegí el partido que vas a cargar.</p>
+          <p>Jornada {jornadaActual}: elegí el partido que vas a cargar.</p>
           <ul className="lista-partidos">
-            {pendientes.map((p) => (
-              <li key={p.id} className="partido">
-                <div className="partido__cabecera">
-                  <span className="partido__equipo">{nombre(p.localId)}</span>
-                  <span className="partido__marcador partido__marcador--vs">vs</span>
-                  <span className="partido__equipo">{nombre(p.visitaId)}</span>
+            {delDia.map((p) => (
+              <li key={p.id} className="partido partido--elegir">
+                <div className="versus">
+                  <span className="versus__equipo">{nombre(p.localId)}</span>
+                  <span className="versus__vs" aria-hidden="true">VS</span>
+                  <span className="versus__equipo">{nombre(p.visitaId)}</span>
                 </div>
                 <div className="partido__detalle">
                   <span className={`etiqueta ${p.estado !== 'programado' ? 'etiqueta--vivo' : ''}`}>{ETIQUETA[p.estado]}</span>
-                  <span>Jornada {p.jornada}</span>
                   {p.fecha && <span>{formatearFecha(p.fecha)}</span>}
                   {p.hora && <span>{p.hora}</span>}
                 </div>

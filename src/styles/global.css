@@ -329,3 +329,18 @@ a.boton { display: inline-block; text-decoration: none; text-align: center; }
 .planilla-equipo .tabla th.num,
 .planilla-equipo .tabla td.num { width: 4.5rem; text-align: center; }
 .planilla-equipo .tabla td input.entrada--numero { display: block; width: 100%; max-width: 3.5rem; margin: 0 auto; padding: var(--e1); text-align: center; }
+
+/* ---------- Elegir partido en vivo: versus centrado ---------- */
+.versus { display: flex; align-items: center; justify-content: center; gap: var(--e3); margin: 0 auto var(--e3); width: 100%; max-width: 40rem; }
+.versus__equipo {
+  flex: 1 1 0; min-width: 7rem; max-width: 17rem; padding: var(--e3); text-align: center;
+  font-family: var(--fuente-titulo); font-size: 1.375rem; font-weight: 700; line-height: 1.1; color: var(--blanco);
+  background: var(--cancha); border: 2px solid var(--linea); border-radius: var(--radio-panel);
+}
+.versus__vs {
+  flex: none; font-family: var(--fuente-titulo); font-size: 1.5rem; font-weight: 700; color: var(--negro);
+  background: var(--naranja); border-radius: var(--radio-pildora); padding: 0 var(--e3); line-height: 2;
+}
+.partido--elegir { display: grid; justify-items: center; gap: var(--e2); text-align: center; }
+.partido--elegir .partido__detalle { justify-content: center; margin: 0; }
+@media (max-width: 36rem) { .versus__equipo { font-size: 1.125rem; padding: var(--e2); } }
