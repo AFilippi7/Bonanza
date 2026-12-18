@@ -6,14 +6,14 @@ import { estadisticasDeEventos, faltasDeEquipo, enBonus, etiquetaPeriodo, tecnic
 import Escudo from '../equipos/Escudo.jsx'
 import FormularioQuinteto from './FormularioQuinteto.jsx'
 
-const ETIQUETA_EXPULSION = { tecnica: 'técnicas', antideportiva: 'antideportivas' }
+const ETIQUETA_EXPULSION = { tecnica: '2 técnicas', antideportiva: '2 antideportivas', combinada: 'técnica + antideportiva' }
 const LIMITE_TECNICAS_BANCO = 2
 
 /** Texto del motivo por el que un jugador no puede seguir jugando. */
 function textoEliminacion(s, enRevision) {
   const cambio = enRevision ? '' : ': hacé el cambio'
   if (s?.motivo === 'descalificado') return `Descalificado${cambio}`
-  if (s?.motivo === 'expulsado') return `Expulsado: 2 ${ETIQUETA_EXPULSION[s.claseExpulsion]}${cambio}`
+  if (s?.motivo === 'expulsado') return `Expulsado: ${ETIQUETA_EXPULSION[s.claseExpulsion]}${cambio}`
   return `Eliminado${cambio}`
 }
 

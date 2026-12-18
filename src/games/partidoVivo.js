@@ -40,7 +40,10 @@ export function estadisticasDeEventos(eventos) {
   })
   stats.forEach((s) => {
     // Motivo de salida: descalificante, expulsión por acumular (técnicas/antideportivas) o la 5ª falta.
-    const claseExpulsion = Object.keys(FALTAS.expulsaAlAcumular).find((c) => (s.porClase[c] ?? 0) >= FALTAS.expulsaAlAcumular[c])
+    const tiene = (minimos) => Object.entries(minimos).every(([c, n]) => (s.porClase[c] ?? 0) >= n)
+    const claseExpulsion =
+      Object.keys(FALTAS.expulsaAlAcumular).find((c) => tiene({ [c]: FALTAS.expulsaAlAcumular[c] })) ??
+      (FALTAS.expulsaAlCombinar && tiene(FALTAS.expulsaAlCombinar) ? 'combinada' : undefined)
     if (s.descalificado) s.motivo = 'descalificado'
     else if (claseExpulsion) { s.motivo = 'expulsado'; s.claseExpulsion = claseExpulsion }
     else if (s.faltasContadas >= FALTAS.maxPorJugador) s.motivo = 'faltas'

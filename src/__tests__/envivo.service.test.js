@@ -470,10 +470,25 @@ describe('expulsión por técnicas y antideportivas', () => {
     expect(stat(e, id, h[1].id)).toMatchObject({ eliminado: true, motivo: 'expulsado', claseExpulsion: 'antideportiva' })
   })
 
-  it('una técnica y una antideportiva no expulsan', () => {
+  it('una técnica y una antideportiva expulsan al jugador', () => {
     const { estado, id, h } = enJuego()
-    const e = falta(falta(estado, id, h[2].id, 'tecnica'), id, h[2].id, 'antideportiva')
+    let e = falta(estado, id, h[2].id, 'tecnica')
     expect(stat(e, id, h[2].id).eliminado).toBe(false)
+    e = falta(e, id, h[2].id, 'antideportiva')
+    expect(stat(e, id, h[2].id)).toMatchObject({ eliminado: true, motivo: 'expulsado', claseExpulsion: 'combinada' })
+    expect(registrarFalta(e, id, { jugadorId: h[2].id, clase: 'personal' }).error).toBe('jugador_eliminado')
+  })
+
+  it('el orden no importa: antideportiva y después técnica también expulsa', () => {
+    const { estado, id, h } = enJuego()
+    const e = falta(falta(estado, id, h[2].id, 'antideportiva'), id, h[2].id, 'tecnica')
+    expect(stat(e, id, h[2].id)).toMatchObject({ eliminado: true, claseExpulsion: 'combinada' })
+  })
+
+  it('una sola técnica o una sola antideportiva no expulsan', () => {
+    const { estado, id, h } = enJuego()
+    expect(stat(falta(estado, id, h[2].id, 'tecnica'), id, h[2].id).eliminado).toBe(false)
+    expect(stat(falta(estado, id, h[3].id, 'antideportiva'), id, h[3].id).eliminado).toBe(false)
   })
 
   it('la 5ª falta personal sigue eliminando como antes', () => {
