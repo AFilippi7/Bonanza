@@ -54,19 +54,21 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
       <div className="panel-vivo__cabecera">
         <Escudo equipo={equipo} />
         <h2 id={`vivo-${equipo.id}`}>{equipo.nombre}</h2>
+      </div>
+
+      <div className="panel-vivo__info">
         <p className="panel-vivo__faltas">
           Faltas de equipo ({etiquetaPeriodo(periodo)}): <strong className="cifra">{faltasEquipo}</strong>
           {enBonus(faltasEquipo) && <span className="insignia insignia--alerta">Bonus: tiros libres al rival</span>}
         </p>
+        <label className="campo panel-vivo__tipo-falta">
+          <span>Tipo de falta</span>
+          <select className="entrada" aria-label={`Tipo de falta de ${equipo.nombre}`} value={claseFalta}
+            onChange={(e) => setClaseFalta(e.target.value)}>
+            {Object.entries(FALTAS.tipos).map(([clave, tipo]) => <option key={clave} value={clave}>{tipo.etiqueta}</option>)}
+          </select>
+        </label>
       </div>
-
-      <label className="campo campo--corto-texto">
-        <span>Tipo de falta</span>
-        <select className="entrada" aria-label={`Tipo de falta de ${equipo.nombre}`} value={claseFalta}
-          onChange={(e) => setClaseFalta(e.target.value)}>
-          {Object.entries(FALTAS.tipos).map(([clave, tipo]) => <option key={clave} value={clave}>{tipo.etiqueta}</option>)}
-        </select>
-      </label>
 
       {enRevision && <p className="pendiente">Revisión: podés cargar a cualquier jugador del plantel.</p>}
 
@@ -76,14 +78,14 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
           const eliminado = eliminados.has(j.id)
           return (
             <li key={j.id} className={`jugador-vivo ${eliminado ? 'jugador-vivo--eliminado' : ''}`}>
+              <span className="cifra jugador-vivo__numero">{j.camiseta}</span>
               <div className="jugador-vivo__datos">
-                <span className="cifra jugador-vivo__numero">{j.camiseta}</span>
-                <span className="jugador-vivo__nombre">{j.nombre}</span>
-                {j.federado && <span className="insignia">Federado</span>}
-                {eliminado && <span className="insignia insignia--alerta">Eliminado{enRevision ? '' : ': hacé el cambio'}</span>}
+                <span className="jugador-vivo__nombre" title={j.nombre}>{j.nombre}</span>
                 <span className="jugador-vivo__cifras">
                   <span><strong className="cifra">{s.puntos}</strong> pts</span>
                   <span><strong className="cifra">{s.faltas}</strong> faltas</span>
+                  {j.federado && <span className="insignia">Federado</span>}
+                  {eliminado && <span className="insignia insignia--alerta">Eliminado{enRevision ? '' : ': hacé el cambio'}</span>}
                 </span>
               </div>
               <div className="jugador-vivo__botones">

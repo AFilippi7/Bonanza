@@ -174,25 +174,36 @@ abbr[title] { text-decoration: none; cursor: help; }
 .tablero__reloj--corre { color: var(--naranja-fuerte); }
 
 
-.paneles-vivo { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--e6); align-items: start; }
-@media (max-width: 64rem) { .paneles-vivo { grid-template-columns: 1fr; } }
-.panel-vivo__cabecera { display: flex; align-items: center; gap: var(--e3); flex-wrap: wrap; margin-bottom: var(--e3); }
-.panel-vivo__cabecera h2 { margin: 0; flex: 1; }
-.panel-vivo__faltas { margin: 0; display: flex; align-items: center; gap: var(--e2); flex-wrap: wrap; font-size: var(--t-chico); }
+.panel-vivo { container-type: inline-size; }
+.panel-vivo__cabecera { display: flex; align-items: center; gap: var(--e3); margin-bottom: var(--e2); }
+.panel .panel-vivo__cabecera h2 { margin: 0; flex: 1; font-size: 1.5rem; overflow-wrap: anywhere; }
+.panel-vivo__info { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e2) var(--e4); }
+.panel .panel-vivo__faltas { margin: 0; display: flex; align-items: center; gap: var(--e2); flex-wrap: wrap; font-size: var(--t-chico); }
+.panel-vivo__tipo-falta select.entrada { min-width: 9rem; padding-block: var(--e1); }
 
-.jugadores-vivo { list-style: none; margin: var(--e4) 0 0; padding: 0; display: grid; gap: var(--e3); }
-.jugador-vivo { background: var(--cancha-alta); border: 1px solid var(--linea); border-radius: var(--radio-campo); padding: var(--e3); display: grid; gap: var(--e3); }
+/* Una fila por jugador: número | nombre + cifras | botones */
+.jugadores-vivo { list-style: none; margin: var(--e3) 0 0; padding: 0; display: grid; gap: var(--e2); }
+.jugador-vivo {
+  background: var(--cancha-alta); border: 1px solid var(--linea); border-radius: var(--radio-campo);
+  padding: var(--e2) var(--e3); display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center; column-gap: var(--e3); row-gap: var(--e2);
+}
 .jugador-vivo--eliminado { border-color: var(--deuda); }
-.jugador-vivo__datos { display: flex; align-items: center; gap: var(--e3); flex-wrap: wrap; }
-.jugador-vivo__numero { font-size: 1.75rem; color: var(--naranja-fuerte); min-width: 2rem; text-align: right; }
-.jugador-vivo__nombre { font-weight: 600; color: var(--blanco); }
-.jugador-vivo__cifras { margin-left: auto; display: flex; gap: var(--e4); font-size: var(--t-chico); color: var(--gris); }
-.jugador-vivo__cifras strong { color: var(--blanco); font-size: 1.25rem; }
-.jugador-vivo__botones { display: flex; gap: var(--e2); flex-wrap: wrap; }
-.boton--punto { min-width: 3.5rem; min-height: 3rem; font-family: var(--fuente-titulo); font-size: 1.5rem; padding: 0 var(--e3); background: var(--naranja); border-color: var(--naranja); color: var(--negro); }
+.jugador-vivo__datos { display: grid; min-width: 0; line-height: 1.25; }
+.jugador-vivo__numero { font-family: var(--fuente-titulo); font-size: 1.75rem; color: var(--naranja-fuerte); text-align: right; line-height: 1; }
+.jugador-vivo__nombre { font-weight: 600; color: var(--blanco); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jugador-vivo__cifras { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); font-size: var(--t-chico); color: var(--gris); }
+.jugador-vivo__cifras > span { white-space: nowrap; }
+.jugador-vivo__cifras strong { color: var(--blanco); font-size: 1.125rem; }
+.jugador-vivo__botones { display: flex; gap: var(--e1); flex-wrap: wrap; justify-content: flex-end; }
+.jugador-vivo__botones .boton { min-height: 2.75rem; padding: 0 var(--e2); }
+.jugador-vivo__botones .boton--chico { font-size: 0.8125rem; }
+.boton--punto { min-width: 2.5rem; font-family: var(--fuente-titulo); font-size: 1.375rem; padding: 0 var(--e2); background: var(--naranja); border-color: var(--naranja); color: var(--negro); }
 .boton--punto:hover { background: var(--naranja-fuerte); border-color: var(--naranja-fuerte); }
-.boton--falta { min-height: 3rem; border-color: var(--aviso); color: var(--aviso); }
-.cambio { display: flex; flex-wrap: wrap; align-items: end; gap: var(--e3); padding-top: var(--e3); border-top: 1px solid var(--linea); }
+.boton--falta { border-color: var(--aviso); color: var(--aviso); }
+.cambio { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: var(--e3); padding-top: var(--e2); border-top: 1px solid var(--linea); }
+/* Si el panel es angosto, los botones bajan a su propia línea */
+@container (max-width: 25rem) { .jugador-vivo__botones { grid-column: 1 / -1; justify-content: flex-start; } }
 
 .registro__cabecera { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); flex-wrap: wrap; margin-bottom: var(--e3); }
 .registro__cabecera h2 { margin: 0; }
@@ -205,7 +216,7 @@ abbr[title] { text-decoration: none; cursor: help; }
 /* Evita que el menú o una tabla ensanchen la página en pantallas chicas */
 .encabezado__interno nav { min-width: 0; flex: 1 1 auto; }
 .contenido > * { min-width: 0; }
-.grid-equipos > *, .paneles-vivo > *, .planilla-partido__equipos > *, .quinteto__equipos > * { min-width: 0; }
+.grid-equipos > *, .planilla-partido__equipos > *, .quinteto__equipos > * { min-width: 0; }
 .fila-nueva .campo--crece { min-width: min(12rem, 100%); }
 
 a.boton { display: inline-block; text-decoration: none; text-align: center; }
@@ -222,3 +233,63 @@ a.boton { display: inline-block; text-decoration: none; text-align: center; }
 .tablero--fijo .tablero__reloj { font-size: clamp(1.75rem, 5.5vw, 3rem); }
 .tablero--fijo .tablero__centro { gap: var(--e1); }
 @media (max-width: 40rem) { .tablero--fijo { padding: var(--e2) var(--e2); gap: var(--e2); } }
+
+/* ---------- Consola del partido: todo en una sola pantalla ----------
+   Pantallas anchas: local | marcador, controles y registro | visita, al alto de la ventana.
+   Tablet: marcador arriba y los dos equipos lado a lado. Celular: una columna. */
+.consola-vivo { display: grid; gap: var(--e3); grid-template-columns: minmax(0, 1fr); grid-template-areas: "centro" "local" "visita" "registro"; }
+.consola-vivo__equipo { min-width: 0; }
+.consola-vivo__equipo--local { grid-area: local; }
+.consola-vivo__equipo--visita { grid-area: visita; }
+.consola-vivo__centro, .consola-vivo__registro { min-width: 0; display: flex; flex-direction: column; gap: var(--e3); }
+.consola-vivo__centro { grid-area: centro; }
+.consola-vivo__registro { grid-area: registro; }
+.consola-vivo .panel { padding: var(--e4); }
+.consola-vivo .estado, .consola-vivo .error { margin: 0; }
+.consola-vivo__descartar { align-self: flex-start; }
+
+.tablero .tablero__titulo { grid-column: 1 / -1; margin: 0; font-size: 1.125rem; font-weight: 600; color: var(--hueso); }
+.consola-vivo .tablero--fijo { padding: var(--e3); gap: var(--e2) var(--e3); }
+
+.controles-vivo h2 { font-size: var(--t-h3); margin-bottom: var(--e2); }
+.controles-vivo p { font-size: var(--t-chico); }
+.controles-vivo .acciones { margin: 0 0 var(--e3); gap: var(--e2); }
+.controles-vivo .fila-nueva { padding-top: var(--e3); gap: var(--e2); }
+.controles-vivo .boton--grande { width: 100%; padding: var(--e3) var(--e4); font-size: 1rem; }
+.controles-vivo .campo--corto-texto select.entrada { min-width: 0; width: 100%; }
+.entrada--reloj { width: 6rem; }
+
+.consola-vivo .registro__cabecera h2 { font-size: var(--t-h3); }
+.consola-vivo .registro__evento { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--e2); }
+.consola-vivo .registro__cuando { grid-column: 1 / -1; font-size: 0.75rem; line-height: 1.2; }
+.consola-vivo .registro__evento { padding: var(--e1) 0; row-gap: 0; line-height: 1.3; }
+.consola-vivo .registro__evento .boton--chico { padding: 2px var(--e2); }
+
+@media (min-width: 48rem) {
+  .consola-vivo { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "centro centro" "local visita" "registro registro"; }
+}
+
+@media (min-width: 64rem) {
+  /* La página entera mide lo mismo que la ventana: cada columna scrollea por dentro solo si hace falta */
+  #root:has(.consola-vivo) { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+  #root:has(.consola-vivo) .contenido {
+    flex: 1; min-height: 0; width: 100%; max-width: 100rem;
+    padding-block: var(--e3); grid-template-rows: minmax(0, 1fr);
+  }
+  .consola-vivo {
+    height: 100%; min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem) minmax(0, 1fr);
+    /* El centro toma lo que necesita (hasta ~3/4 del alto); el registro, el resto */
+    grid-template-rows: fit-content(75%) minmax(0, 1fr);
+    grid-template-areas: "local centro visita" "local registro visita";
+  }
+  .consola-vivo__equipo, .consola-vivo__centro { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  /* El registro ocupa el espacio que sobra debajo de los controles y scrollea por dentro */
+  .consola-vivo__registro { min-height: 0; }
+  .consola-vivo__registro > .registro-vivo { flex: 1 1 0; min-height: 6rem; overflow-y: auto; overscroll-behavior: contain; }
+  .consola-vivo__equipo > .panel-vivo { min-height: 100%; }
+  .consola-vivo .tablero--fijo { position: static; box-shadow: none; }
+  .consola-vivo .tablero--fijo .tablero__puntos { font-size: clamp(2.75rem, 5vw, 4rem); }
+  .consola-vivo .tablero--fijo .tablero__reloj { font-size: clamp(1.75rem, 3vw, 2.75rem); }
+  .consola-vivo .tablero--fijo .tablero__nombre { font-size: 1.125rem; }
+}

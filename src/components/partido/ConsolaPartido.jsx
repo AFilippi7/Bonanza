@@ -72,10 +72,14 @@ export default function ConsolaPartido({ partido }) {
     )
   }
 
-  return <Tablero partido={partido} local={local} visita={visita} encabezado={encabezado} />
+  return <Tablero partido={partido} local={local} visita={visita} />
 }
 
-function Tablero({ partido, local, visita, encabezado }) {
+/**
+ * Partido en juego o en revisión: todo en una sola pantalla, sin scroll.
+ * Local a la izquierda, marcador/reloj/controles/registro al centro, visita a la derecha.
+ */
+function Tablero({ partido, local, visita }) {
   const { estado, acciones } = useTorneo()
   const { vivo } = partido
   const enRevision = partido.estado === 'en_revision'
@@ -124,95 +128,96 @@ function Tablero({ partido, local, visita, encabezado }) {
   const ultimo = vivo.cuarto >= PARTIDO.cuartos
 
   return (
-    <>
-      {encabezado}
-
-      <section className="panel tablero tablero--fijo" aria-label="Marcador y reloj">
-        <div className="tablero__equipo">
-          <span className="tablero__nombre">{local.nombre}</span>
-          <span className="tablero__puntos cifra" aria-label={`Puntos de ${local.nombre}`}>{marcador.local}</span>
-        </div>
-        <div className="tablero__centro">
-          <span className="tablero__periodo">{etiquetaPeriodo(vivo.cuarto)}</span>
-          <span className={`tablero__reloj cifra ${vivo.reloj.corriendo ? 'tablero__reloj--corre' : ''}`}
-            aria-label="Tiempo restante">
-            {formatearReloj(segundos)}
-          </span>
-          <span className="etiqueta">{enRevision ? 'En revisión' : vivo.reloj.corriendo ? 'En juego' : 'Reloj en pausa'}</span>
-          {!enRevision && (vivo.reloj.corriendo ? (
-            <button type="button" className="boton boton--chico" onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'pausar'))}>
-              Pausar reloj
-            </button>
-          ) : (
-            <button type="button" className="boton boton--chico boton--primario"
-              onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'iniciar'), () => setMensaje(''))}>
-              Iniciar reloj
-            </button>
-          ))}
-        </div>
-        <div className="tablero__equipo tablero__equipo--visita">
-          <span className="tablero__nombre">{visita.nombre}</span>
-          <span className="tablero__puntos cifra" aria-label={`Puntos de ${visita.nombre}`}>{marcador.visita}</span>
-        </div>
-      </section>
-
-      {!enRevision ? (
-        <section className="panel" aria-label="Controles del partido">
-          <div className="acciones">
-            <button type="button" className="boton" onClick={terminar}>
-              {ultimo ? 'Terminar partido' : 'Terminar cuarto'}
-            </button>
-            <button type="button" className="boton" onClick={() => ejecutar(() => acciones.irARevision(partido.id))}>
-              Pasar a revisión
-            </button>
-          </div>
-          <form className="fila-nueva" onSubmit={aplicarAjuste}>
-            <label className="campo campo--numero">
-              <span>Ajustar reloj (mm:ss)</span>
-              <input className="entrada" value={ajuste} placeholder="07:30" onChange={(e) => setAjuste(e.target.value)} />
-            </label>
-            <button type="submit" className="boton boton--chico">Aplicar</button>
-          </form>
-        </section>
-      ) : (
-        <section className="panel" aria-label="Revisión del partido">
-          <h2>Revisión</h2>
-          <p>
-            Revisá el marcador. Podés cargar puntos o faltas que se hayan escapado (a cualquier jugador del plantel)
-            y borrar los que se cargaron por error. Cuando esté todo bien, finalizá el partido.
-          </p>
-          <label className="campo campo--corto-texto">
-            <span>Cuarto al que corresponden los puntos y faltas que cargues</span>
-            <select className="entrada" value={periodoRevision} onChange={(e) => setPeriodoRevision(Number(e.target.value))}>
-              {Array.from({ length: vivo.cuarto }, (_, i) => i + 1).map((p) => (
-                <option key={p} value={p}>{etiquetaPeriodo(p)}</option>
-              ))}
-            </select>
-          </label>
-          <div className="acciones">
-            <button type="button" className="boton boton--primario boton--grande"
-              onClick={() => ejecutar(() => acciones.finalizarPartido(partido.id))}>
-              Finalizar partido y cargar resultado
-            </button>
-            <button type="button" className="boton" onClick={() => ejecutar(() => acciones.reanudarEnJuego(partido.id), () => setMensaje(''))}>
-              Volver al partido
-            </button>
-          </div>
-        </section>
-      )}
-
-      {mensaje && <p className="estado" role="status">{mensaje}</p>}
-      {error && <p className="error" role="alert">{error}</p>}
-
-      <div className="paneles-vivo">
+    <div className="consola-vivo">
+      <div className="consola-vivo__equipo consola-vivo__equipo--local">
         <PanelEquipoVivo partido={partido} equipo={local} lado="local" periodoRevision={periodoRevision} />
-        <PanelEquipoVivo partido={partido} equipo={visita} lado="visita" periodoRevision={periodoRevision} />
       </div>
 
-      <RegistroEventos partido={partido} />
+      <div className="consola-vivo__centro">
+        <section className="panel tablero tablero--fijo" aria-label="Marcador y reloj">
+          <h1 className="tablero__titulo">
+            {local.nombre} vs {visita.nombre} <span className="pendiente">· Jornada {partido.jornada}</span>
+          </h1>
+          <div className="tablero__equipo">
+            <span className="tablero__nombre">{local.nombre}</span>
+            <span className="tablero__puntos cifra" aria-label={`Puntos de ${local.nombre}`}>{marcador.local}</span>
+          </div>
+          <div className="tablero__centro">
+            <span className="tablero__periodo">{etiquetaPeriodo(vivo.cuarto)}</span>
+            <span className={`tablero__reloj cifra ${vivo.reloj.corriendo ? 'tablero__reloj--corre' : ''}`}
+              aria-label="Tiempo restante">
+              {formatearReloj(segundos)}
+            </span>
+            <span className="etiqueta">{enRevision ? 'En revisión' : vivo.reloj.corriendo ? 'En juego' : 'Reloj en pausa'}</span>
+            {!enRevision && (vivo.reloj.corriendo ? (
+              <button type="button" className="boton boton--chico" onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'pausar'))}>
+                Pausar reloj
+              </button>
+            ) : (
+              <button type="button" className="boton boton--chico boton--primario"
+                onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'iniciar'), () => setMensaje(''))}>
+                Iniciar reloj
+              </button>
+            ))}
+          </div>
+          <div className="tablero__equipo tablero__equipo--visita">
+            <span className="tablero__nombre">{visita.nombre}</span>
+            <span className="tablero__puntos cifra" aria-label={`Puntos de ${visita.nombre}`}>{marcador.visita}</span>
+          </div>
+        </section>
 
-      <section className="panel">
-        <button type="button" className="boton boton--chico"
+        {!enRevision ? (
+          <section className="panel controles-vivo" aria-label="Controles del partido">
+            <div className="acciones">
+              <button type="button" className="boton boton--chico" onClick={terminar}>
+                {ultimo ? 'Terminar partido' : 'Terminar cuarto'}
+              </button>
+              <button type="button" className="boton boton--chico" onClick={() => ejecutar(() => acciones.irARevision(partido.id))}>
+                Pasar a revisión
+              </button>
+            </div>
+            <form className="fila-nueva" onSubmit={aplicarAjuste}>
+              <label className="campo campo--numero">
+                <span>Ajustar reloj (mm:ss)</span>
+                <input className="entrada entrada--reloj" value={ajuste} placeholder="07:30" onChange={(e) => setAjuste(e.target.value)} />
+              </label>
+              <button type="submit" className="boton boton--chico">Aplicar</button>
+            </form>
+          </section>
+        ) : (
+          <section className="panel controles-vivo" aria-label="Revisión del partido">
+            <h2>Revisión</h2>
+            <p>
+              Cargá puntos o faltas que se escaparon (a cualquier jugador del plantel) o borrá los errores en el
+              registro. Cuando esté todo bien, finalizá.
+            </p>
+            <label className="campo campo--corto-texto">
+              <span>Cuarto al que corresponden los puntos y faltas que cargues</span>
+              <select className="entrada" value={periodoRevision} onChange={(e) => setPeriodoRevision(Number(e.target.value))}>
+                {Array.from({ length: vivo.cuarto }, (_, i) => i + 1).map((p) => (
+                  <option key={p} value={p}>{etiquetaPeriodo(p)}</option>
+                ))}
+              </select>
+            </label>
+            <div className="acciones">
+              <button type="button" className="boton boton--primario boton--grande"
+                onClick={() => ejecutar(() => acciones.finalizarPartido(partido.id))}>
+                Finalizar partido y cargar resultado
+              </button>
+              <button type="button" className="boton" onClick={() => ejecutar(() => acciones.reanudarEnJuego(partido.id), () => setMensaje(''))}>
+                Volver al partido
+              </button>
+            </div>
+          </section>
+        )}
+
+        {mensaje && <p className="estado" role="status">{mensaje}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+      </div>
+
+      <div className="consola-vivo__registro">
+        <RegistroEventos partido={partido} />
+        <button type="button" className="boton boton--chico consola-vivo__descartar"
           onClick={() => {
             if (window.confirm('¿Descartar el partido? Se pierde todo lo cargado y vuelve a quedar programado.')) {
               acciones.anularResultado(partido.id)
@@ -220,7 +225,11 @@ function Tablero({ partido, local, visita, encabezado }) {
           }}>
           Descartar partido
         </button>
-      </section>
-    </>
+      </div>
+
+      <div className="consola-vivo__equipo consola-vivo__equipo--visita">
+        <PanelEquipoVivo partido={partido} equipo={visita} lado="visita" periodoRevision={periodoRevision} />
+      </div>
+    </div>
   )
 }

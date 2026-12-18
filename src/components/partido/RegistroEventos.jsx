@@ -31,7 +31,7 @@ export default function RegistroEventos({ partido }) {
   }
 
   return (
-    <section className="panel" aria-labelledby="titulo-registro">
+    <section className="panel registro-vivo" aria-labelledby="titulo-registro">
       <div className="registro__cabecera">
         <h2 id="titulo-registro">Lo que pasó en el partido</h2>
         <button type="button" className="boton boton--chico" disabled={!ultimoBorrable}
