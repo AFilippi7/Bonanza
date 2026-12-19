@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { textoErrorPartido } from '../../services/partidos.js'
+import { usaMouse } from '../../utils/pantalla.js'
 
 /** Resultado final de un partido: puntos de cada equipo o no presentación. */
 export default function FormularioResultado({ partido, local, visita, onGuardar, onCancelar }) {
@@ -30,7 +31,7 @@ export default function FormularioResultado({ partido, local, visita, onGuardar,
           <label className="campo campo--numero">
             <span>Puntos de {local.nombre}</span>
             <input className="entrada entrada--numero" type="number" min="0" value={puntosLocal}
-              onChange={(e) => setPuntosLocal(e.target.value)} autoFocus />
+              onChange={(e) => setPuntosLocal(e.target.value)} autoFocus={usaMouse()} />
           </label>
           <label className="campo campo--numero">
             <span>Puntos de {visita.nombre}</span>

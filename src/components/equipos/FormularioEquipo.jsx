@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { reducirImagen, MENSAJES_IMAGEN } from '../../utils/imagenes.js'
 import { textoError } from '../../services/equipos.js'
 import Escudo from './Escudo.jsx'
+import { usaMouse } from '../../utils/pantalla.js'
 
 // Colores rápidos: los más comunes en camisetas; el selector sigue disponible para cualquier otro.
 const COLORES = ['#f2661c', '#e11d48', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#f5f5f5']
@@ -44,7 +45,7 @@ export default function FormularioEquipo({ inicial, etiquetaGuardar, onGuardar, 
 
       <label className="campo">
         <span>Nombre del equipo</span>
-        <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} autoFocus />
+        <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} autoFocus={usaMouse()} />
       </label>
 
       <div className="campo">

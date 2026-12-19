@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { TORNEO } from '../config/reglas.js'
 import { useSesion, MENSAJES_LOGIN } from '../context/SesionContext.jsx'
 import { gsap, useGSAP, puedeAnimar, revelarTitulo } from '../utils/animaciones.js'
+import { usaMouse } from '../utils/pantalla.js'
 import flyer from '../assets/flyer.webp'
 
 /** Ingreso de la Mesa con la contraseña de su cuenta. No se enlaza desde ninguna pantalla. */
@@ -52,7 +53,7 @@ export default function IngresoMesa() {
         <form className="ingreso-mesa" onSubmit={ingresar}>
           <label className="campo">
             <span>Contraseña de la Mesa</span>
-            <input ref={campo} className="entrada" type="password" autoComplete="current-password" autoFocus
+            <input ref={campo} className="entrada" type="password" autoComplete="current-password" autoFocus={usaMouse()}
               value={contrasena} onChange={(e) => { setContrasena(e.target.value); setError('') }}
               aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'error-mesa' : undefined} />
           </label>
