@@ -9,7 +9,7 @@ const CANTIDAD_INICIAL = 8
 
 /** Lista de lo ocurrido en el partido, con opción de deshacer o borrar puntos y faltas. */
 export default function RegistroEventos({ partido }) {
-  const { estado, acciones } = useTorneo()
+  const { estado, acciones, puedeEditar } = useTorneo()
   const [verTodos, setVerTodos] = useState(false)
   const [error, setError] = useState('')
 
@@ -35,10 +35,12 @@ export default function RegistroEventos({ partido }) {
     <section className="panel registro-vivo" aria-labelledby="titulo-registro">
       <div className="registro__cabecera">
         <h2 id="titulo-registro">Lo que pasó en el partido</h2>
-        <button type="button" className="boton boton--chico" disabled={!ultimoBorrable}
-          onClick={() => borrar(ultimoBorrable.id)}>
-          Deshacer último punto o falta
-        </button>
+        {puedeEditar && (
+          <button type="button" className="boton boton--chico" disabled={!ultimoBorrable}
+            onClick={() => borrar(ultimoBorrable.id)}>
+            Deshacer último punto o falta
+          </button>
+        )}
       </div>
       {eventos.length === 0 && <p className="pendiente">Todavía no se cargó nada.</p>}
       <ul className="registro">
@@ -46,7 +48,7 @@ export default function RegistroEventos({ partido }) {
           <li key={e.id} className={`registro__evento registro__evento--${e.tipo}`}>
             <span className="registro__cuando">{etiquetaPeriodo(e.periodo)}, {formatearReloj(e.reloj)}</span>
             <span>{describir(e)}</span>
-            {e.tipo !== 'cambio' && (
+            {puedeEditar && e.tipo !== 'cambio' && (
               <button type="button" className="boton boton--chico" aria-label={`Borrar: ${describir(e)}`} onClick={() => borrar(e.id)}>
                 Borrar
               </button>

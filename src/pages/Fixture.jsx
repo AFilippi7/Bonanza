@@ -15,7 +15,7 @@ function progresoJornada(j) {
 }
 
 export default function Fixture() {
-  const { estado, acciones } = useTorneo()
+  const { estado, acciones, puedeEditar } = useTorneo()
   const resumen = resumenFixture(estado)
   const jornadas = jornadasAgrupadas(estado)
   // Por defecto se abre la primera jornada con partidos pendientes; si no hay, la última.
@@ -30,7 +30,9 @@ export default function Fixture() {
     <div className="pagina" ref={raiz}>
       <CabeceraPagina etiqueta="Calendario" titulo="Fixture">
         {estado.equipos.length < 2 ? (
-          <p className="pendiente">Cargá al menos dos equipos en la sección Equipos para armar los cruces.</p>
+          <p className="pendiente">
+            {puedeEditar ? 'Cargá al menos dos equipos en la sección Equipos para armar los cruces.' : 'Todavía no se armó el fixture.'}
+          </p>
         ) : (
           <p>
             Cruces cargados: {resumen.cargados} de {resumen.esperados}
@@ -40,7 +42,7 @@ export default function Fixture() {
         )}
       </CabeceraPagina>
 
-      {estado.equipos.length >= 2 && (
+      {puedeEditar && estado.equipos.length >= 2 && (
         // Abierto mientras falten cruces; con el fixture completo queda plegado para dar lugar a las jornadas.
         <details className="panel desplegable" open={resumen.faltan > 0}>
           <summary className="desplegable__titulo"><h2>Agregar partido</h2></summary>

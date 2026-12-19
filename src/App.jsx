@@ -1,6 +1,10 @@
+import { useState } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Encabezado from './components/layout/Encabezado.jsx'
 import SubirAlCambiar from './components/layout/SubirAlCambiar.jsx'
+import { useSesion } from './context/SesionContext.jsx'
+import { useTorneo } from './context/TorneoContext.jsx'
+import Entrada from './pages/Entrada.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Equipos from './pages/Equipos.jsx'
 import Fixture from './pages/Fixture.jsx'
@@ -8,13 +12,55 @@ import PartidoEnVivo from './pages/PartidoEnVivo.jsx'
 import Posiciones from './pages/Posiciones.jsx'
 import Estadisticas from './pages/Estadisticas.jsx'
 
+/** La primera vez: la nube está vacía y la Mesa sube el torneo que tiene en este navegador. */
+function AvisoNubeVacia() {
+  const { estado, acciones, sincro } = useTorneo()
+  const { esMesa } = useSesion()
+  const [mensaje, setMensaje] = useState('')
+  const [subiendo, setSubiendo] = useState(false)
+  if (!esMesa || !sincro.vacia) return null
+  const hayDatos = estado.equipos.length > 0 || estado.partidos.length > 0
+
+  async function subir() {
+    setSubiendo(true)
+    const r = await acciones.subirTodoALaNube()
+    setSubiendo(false)
+    setMensaje(r.ok ? '' : 'No se pudo subir. Revisá la conexión y que las reglas de Firebase estén cargadas.')
+  }
+
+  return (
+    <section className="aviso-nube" role="status">
+      <p>
+        <strong>La nube todavía está vacía.</strong>{' '}
+        {hayDatos
+          ? `Subí el torneo de este navegador (${estado.equipos.length} equipos, ${estado.partidos.length} partidos) para que lo vean todos.`
+          : 'Cargá los equipos o restaurá un respaldo: se sube solo.'}
+      </p>
+      {hayDatos && (
+        <button type="button" className="boton boton--primario boton--chico" onClick={subir} disabled={subiendo}>
+          {subiendo ? 'Subiendo…' : 'Subir a la nube'}
+        </button>
+      )}
+      {mensaje && <p className="error" role="alert">{mensaje}</p>}
+    </section>
+  )
+}
+
 export default function App() {
+  const { rol } = useSesion()
+
+  if (rol === 'cargando') {
+    return <div className="cargando-app" role="status"><span className="solo-lectores">Cargando…</span></div>
+  }
+  if (rol === null) return <Entrada />
+
   return (
     <>
       <SubirAlCambiar />
       <a className="salto" href="#contenido">Saltar al contenido</a>
       <Encabezado />
       <main id="contenido" className="contenido">
+        <AvisoNubeVacia />
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/equipos" element={<Equipos />} />

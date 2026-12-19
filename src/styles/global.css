@@ -1177,3 +1177,109 @@ p { text-wrap: pretty; }
   .jugador-plantel { gap: var(--e2); }
   .jugador-plantel__acciones { gap: 0; }
 }
+
+/* ===== Sesión: entrada Hincha / Mesa ===== */
+.cargando-app { min-height: 100dvh; background: var(--negro); }
+
+.portal {
+  min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  background: var(--negro);
+}
+@media (max-width: 52rem) { .portal { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; } }
+.portal__marco { position: relative; overflow: hidden; background: var(--naranja); min-height: 16rem; }
+.portal__flyer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.portal__marco::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 55%, var(--negro)), linear-gradient(0deg, color-mix(in srgb, var(--negro) 35%, transparent), transparent 40%);
+}
+@media (max-width: 52rem) {
+  .portal__marco { height: 38dvh; min-height: 14rem; }
+  .portal__marco::after { background: linear-gradient(0deg, var(--negro), transparent 60%); }
+}
+.portal__contenido {
+  display: grid; align-content: center; gap: var(--e3); padding: clamp(var(--e6), 6vw, 5rem) clamp(var(--e4), 5vw, 4.5rem);
+  max-width: 36rem; width: 100%;
+}
+.portal__etiqueta { margin: 0; font-family: var(--fuente-titulo); font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--naranja); }
+.portal__titulo {
+  margin: 0; font-family: var(--fuente-titulo); font-weight: 700; text-transform: uppercase; color: var(--blanco);
+  font-size: clamp(3.25rem, 8vw, 6.5rem); line-height: 0.85; letter-spacing: -0.01em;
+}
+.portal__bajada { margin: var(--e4) 0 0; font-size: 1.125rem; font-weight: 600; color: var(--hueso); }
+
+.roles { display: grid; gap: var(--e3); margin-top: var(--e2); }
+.rol {
+  position: relative; border: 1px solid #2a2a2a; border-radius: 12px; background: #111;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+button.rol, .rol__boton {
+  width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e4);
+  padding: var(--e4) var(--e4); font: inherit; text-align: left; color: inherit; cursor: pointer;
+  background: transparent; border-radius: 12px;
+  transition: transform 160ms var(--ease-out);
+}
+button.rol { background: #111; }
+.rol__boton { border: 0; }
+button.rol:active, .rol__boton:active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) {
+  .rol:hover { border-color: #444; background: #161616; }
+  .rol:hover .rol__flecha { transform: translateX(4px); color: var(--naranja); }
+}
+.rol__icono {
+  display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 10px;
+  background: #1c1c1c; color: var(--hueso);
+}
+.rol__icono svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rol--mesa .rol__icono { background: color-mix(in srgb, var(--naranja) 18%, #141414); color: var(--naranja); }
+.rol__texto { display: grid; gap: 2px; }
+.rol__nombre { font-family: var(--fuente-titulo); font-size: 1.75rem; font-weight: 700; line-height: 1; text-transform: uppercase; color: var(--blanco); }
+.rol__detalle { font-size: 0.9375rem; color: var(--gris); line-height: 1.35; }
+.rol__flecha { font-size: 1.25rem; color: var(--gris); transition: transform 200ms var(--ease-out), color 150ms ease; }
+
+.rol--abierto { border-color: var(--naranja); background: #121212; }
+.rol__formulario { display: grid; gap: var(--e3); padding: var(--e4); animation: rol-abrir 220ms var(--ease-out); }
+@keyframes rol-abrir { from { opacity: 0; transform: translateY(-4px); } }
+.rol__cabeza { display: flex; align-items: center; justify-content: space-between; }
+.rol__volver { font: inherit; font-size: 0.875rem; color: var(--gris); background: none; border: 0; cursor: pointer; padding: var(--e1) var(--e2); border-radius: 6px; }
+@media (hover: hover) and (pointer: fine) { .rol__volver:hover { color: var(--blanco); background: #1f1f1f; } }
+.rol__formulario .entrada { width: 100%; font-size: 1.125rem; padding: var(--e3); }
+.rol__formulario .entrada[aria-invalid='true'] { border-color: var(--deuda); }
+.rol__formulario .boton { width: 100%; }
+
+/* Barra: con quién entraste + conexión + salir */
+.sesion { display: flex; align-items: center; gap: var(--e1); }
+.sesion__rol {
+  display: inline-flex; align-items: center; gap: 6px; padding: var(--e1) var(--e3); border-radius: var(--radio-pildora);
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  border: 1px solid var(--linea); color: var(--hueso);
+}
+.sesion__rol--mesa { border-color: var(--naranja); color: var(--naranja-fuerte); background: color-mix(in srgb, var(--naranja) 10%, transparent); }
+.sesion__luz { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--gris); }
+.sesion__luz--conectado { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+.sesion__luz--sin_conexion, .sesion__luz--conectando { background: var(--aviso); }
+.sesion__luz--error { background: var(--deuda); }
+.sesion__salir {
+  font: inherit; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--gris); background: none; border: 0; padding: var(--e1) var(--e2); border-radius: 6px; cursor: pointer;
+  transition: color 150ms ease, transform 160ms var(--ease-out);
+}
+.sesion__salir:active { transform: scale(0.95); }
+@media (hover: hover) and (pointer: fine) { .sesion__salir:hover { color: var(--blanco); } }
+
+/* Aviso: nube vacía, subir el torneo */
+.aviso-nube {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e3);
+  margin-bottom: var(--e6); padding: var(--e3) var(--e4); border-radius: var(--radio-panel);
+  border: 1px solid color-mix(in srgb, var(--naranja) 55%, transparent); background: color-mix(in srgb, var(--naranja) 9%, #0d0d0d);
+}
+.aviso-nube p { margin: 0; max-width: 70ch; }
+.aviso-nube .error { flex-basis: 100%; }
+
+/* Hincha: el plantel muestra solo las marcas prendidas */
+.plantel--lectura .interruptor { cursor: default; }
+.plantel--lectura .interruptor:active { transform: none; }
+.plantel--lectura .interruptor:not(:has(input:checked)) { display: none; }
+.plantel--lectura .jugador-plantel { grid-template-columns: 2.5rem minmax(0, 1fr) auto; }
+
+/* Hincha en el partido: sin botones, los jugadores ocupan menos */
+.consola-vivo--espectador .jugador-vivo { padding-block: var(--e2); }

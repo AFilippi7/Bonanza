@@ -9,7 +9,7 @@ import CabeceraPagina from '../components/layout/CabeceraPagina.jsx'
 import { useRevelarAlScroll } from '../utils/animaciones.js'
 
 export default function Equipos() {
-  const { estado, acciones } = useTorneo()
+  const { estado, acciones, puedeEditar } = useTorneo()
   const raiz = useRevelarAlScroll('.lista-equipos li', [], { y: 16, stagger: 0.05 })
   const [seleccionadoId, setSeleccionadoId] = useState(null)
   const [modo, setModo] = useState(null) // null | 'nuevo' | 'editar'
@@ -59,7 +59,7 @@ export default function Equipos() {
             {cupoCompleto && ' El cupo del torneo está completo.'}
           </p>
         </div>
-        {modo === 'nuevo' ? (
+        {!puedeEditar ? null : modo === 'nuevo' ? (
           <FormularioEquipo etiquetaGuardar="Crear equipo" onGuardar={crear} onCancelar={() => setModo(null)} />
         ) : (
           <div className="acciones">
@@ -72,7 +72,7 @@ export default function Equipos() {
 
       {equipos.length === 0 ? (
         <section className="panel">
-          <p className="pendiente">Todavía no hay equipos. Creá el primero para empezar a cargar jugadores.</p>
+          <p className="pendiente">{puedeEditar ? 'Todavía no hay equipos. Creá el primero para empezar a cargar jugadores.' : 'Todavía no hay equipos cargados.'}</p>
         </section>
       ) : (
         <div className="grid-equipos">
@@ -109,10 +109,12 @@ export default function Equipos() {
                   <span className="equipo-cabecera__etiqueta" aria-hidden="true">Plantel</span>
                   <h2 id="titulo-equipo">{seleccionado.nombre}</h2>
                 </div>
-                <div className="acciones">
-                  <button type="button" className="boton boton--chico boton--fantasma" onClick={() => { setModo('editar'); setAviso('') }}>Editar equipo</button>
-                  <button type="button" className="boton boton--chico boton--fantasma boton--peligro" onClick={eliminar}>Eliminar equipo</button>
-                </div>
+                {puedeEditar && (
+                  <div className="acciones">
+                    <button type="button" className="boton boton--chico boton--fantasma" onClick={() => { setModo('editar'); setAviso('') }}>Editar equipo</button>
+                    <button type="button" className="boton boton--chico boton--fantasma boton--peligro" onClick={eliminar}>Eliminar equipo</button>
+                  </div>
+                )}
               </div>
               {aviso && <p className="error" role="alert">{aviso}</p>}
               {modo === 'editar' ? (

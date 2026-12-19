@@ -15,7 +15,7 @@ import RegistroEventos from './RegistroEventos.jsx'
 
 /** Pantalla de un partido: armado del quinteto, partido en juego, revisión y resultado. */
 export default function ConsolaPartido({ partido }) {
-  const { estado, acciones } = useTorneo()
+  const { estado, acciones, puedeEditar } = useTorneo()
   const local = estado.equipos.find((e) => e.id === partido.localId)
   const visita = estado.equipos.find((e) => e.id === partido.visitaId)
   if (!local || !visita) return null
@@ -26,6 +26,19 @@ export default function ConsolaPartido({ partido }) {
       <p className="pendiente">Jornada {partido.jornada}</p>
     </section>
   )
+
+  if (partido.estado === 'programado' && !puedeEditar) {
+    return (
+      <>
+        {encabezado}
+        <section className="panel">
+          <h2>Todavía no empezó</h2>
+          <p>Cuando la Mesa arranque el partido, acá vas a ver el marcador y el reloj en vivo.</p>
+          <div className="acciones"><Link className="boton" to="/fixture">Ver el fixture</Link></div>
+        </section>
+      </>
+    )
+  }
 
   if (partido.estado === 'programado') {
     return (
@@ -64,13 +77,13 @@ export default function ConsolaPartido({ partido }) {
             <Link className="boton boton--primario" to="/posiciones">Ver posiciones</Link>
             <Link className="boton" to="/estadisticas">Ver estadísticas</Link>
             <Link className="boton" to="/fixture">Volver al fixture</Link>
-            {partido.vivo && (
+            {partido.vivo && puedeEditar && (
               <button type="button" className="boton" onClick={() => acciones.reabrirEnRevision(partido.id)}>
                 Reabrir para corregir
               </button>
             )}
           </div>
-          {!partido.vivo && <p className="pendiente">Este partido se cargó a mano: se corrige desde el Fixture.</p>}
+          {!partido.vivo && puedeEditar && <p className="pendiente">Este partido se cargó a mano: se corrige desde el Fixture.</p>}
         </section>
       </>
     )
@@ -85,7 +98,7 @@ export default function ConsolaPartido({ partido }) {
  * Local a la izquierda, marcador/reloj/controles/registro al centro, visita a la derecha.
  */
 function Tablero({ partido, local, visita }) {
-  const { estado, acciones } = useTorneo()
+  const { estado, acciones, puedeEditar } = useTorneo()
   const navigate = useNavigate()
   const { vivo } = partido
   const enRevision = partido.estado === 'en_revision'
@@ -103,19 +116,19 @@ function Tablero({ partido, local, visita }) {
 
   // Al llegar a cero el reloj se pausa solo.
   useEffect(() => {
-    if (!enRevision && vivo.reloj.corriendo && segundos === 0) {
+    if (puedeEditar && !enRevision && vivo.reloj.corriendo && segundos === 0) {
       acciones.controlarReloj(partido.id, 'pausar')
       setMensaje(`Terminó el tiempo del ${etiquetaPeriodo(vivo.cuarto).toLowerCase()}.`)
     }
-  }, [segundos, vivo.reloj.corriendo, enRevision, vivo.cuarto, partido.id, acciones])
+  }, [segundos, vivo.reloj.corriendo, enRevision, vivo.cuarto, partido.id, acciones, puedeEditar])
 
   // Al terminar los 30 segundos el tiempo muerto se cierra solo; el reloj queda en pausa hasta iniciarlo.
   useEffect(() => {
-    if (!enRevision && muertoActivo && segundosMuerto === 0) {
+    if (puedeEditar && !enRevision && muertoActivo && segundosMuerto === 0) {
       acciones.cerrarTiempoMuerto(partido.id)
       setMensaje('Terminó el tiempo muerto. Para seguir, iniciá el reloj.')
     }
-  }, [segundosMuerto, muertoActivo, enRevision, partido.id, acciones])
+  }, [segundosMuerto, muertoActivo, enRevision, partido.id, acciones, puedeEditar])
 
   function ejecutar(accion, alOk) {
     const r = accion()
@@ -145,7 +158,7 @@ function Tablero({ partido, local, visita }) {
   const ultimo = vivo.cuarto >= PARTIDO.cuartos
 
   return (
-    <div className="consola-vivo">
+    <div className={`consola-vivo ${puedeEditar ? '' : 'consola-vivo--espectador'}`}>
       <div className="consola-vivo__equipo consola-vivo__equipo--local">
         <PanelEquipoVivo partido={partido} equipo={local} lado="local" periodoRevision={periodoRevision} />
       </div>
@@ -174,7 +187,7 @@ function Tablero({ partido, local, visita }) {
               {formatearReloj(segundos)}
             </span>
             <span className={`etiqueta ${!enRevision && vivo.reloj.corriendo ? 'etiqueta--en-juego' : ''}`}>{enRevision ? 'En revisión' : vivo.reloj.corriendo ? 'En juego' : 'Reloj en pausa'}</span>
-            {!enRevision && !muertoActivo && (vivo.reloj.corriendo ? (
+            {puedeEditar && !enRevision && !muertoActivo && (vivo.reloj.corriendo ? (
               <button type="button" className="boton boton--chico" onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'pausar'))}>
                 Pausar reloj
               </button>
@@ -196,13 +209,21 @@ function Tablero({ partido, local, visita }) {
           <div className={`tiempo-muerto ${segundosMuerto <= 10 ? 'tiempo-muerto--final' : ''}`} role="status" aria-label={`Tiempo muerto de ${nombreDe(muertoActivo.lado)}`}>
             <span>Tiempo muerto</span>
             <strong className="tiempo-muerto__reloj cifra">{segundosMuerto} s</strong>
-            <button type="button" className="boton boton--chico"
-              onClick={() => ejecutar(() => acciones.cerrarTiempoMuerto(partido.id))}>
-              Terminar
-            </button>
+            {puedeEditar && (
+              <button type="button" className="boton boton--chico"
+                onClick={() => ejecutar(() => acciones.cerrarTiempoMuerto(partido.id))}>
+                Terminar
+              </button>
+            )}
           </div>
         )}
-        {!enRevision ? (
+        {!puedeEditar ? (
+          enRevision && (
+            <p className="estado" role="status">
+              Terminó el tiempo de juego: la Mesa está revisando los puntos antes de cerrar el resultado.
+            </p>
+          )
+        ) : !enRevision ? (
           <section className="panel controles-vivo" aria-label="Controles del partido">
             <div className="acciones">
               <button type="button" className="boton boton--chico" onClick={terminar}>
@@ -257,14 +278,14 @@ function Tablero({ partido, local, visita }) {
 
       <div className="consola-vivo__registro">
         <RegistroEventos partido={partido} />
-        <button type="button" className="boton boton--chico consola-vivo__descartar"
+        {puedeEditar && <button type="button" className="boton boton--chico consola-vivo__descartar"
           onClick={() => {
             if (window.confirm('¿Descartar el partido? Se pierde todo lo cargado y vuelve a quedar programado.')) {
               acciones.anularResultado(partido.id)
             }
           }}>
           Descartar partido
-        </button>
+        </button>}
       </div>
 
       <div className="consola-vivo__equipo consola-vivo__equipo--visita">

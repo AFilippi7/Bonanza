@@ -10,7 +10,7 @@ import FormularioPlanilla from './FormularioPlanilla.jsx'
 
 /** Un partido del fixture: cruce, resultado y acciones. */
 export default function FilaPartido({ partido }) {
-  const { estado, acciones } = useTorneo()
+  const { estado, acciones, puedeEditar } = useTorneo()
   const [modo, setModo] = useState(null) // null | 'resultado' | 'planilla' | 'editar'
   const [error, setError] = useState('')
 
@@ -113,13 +113,13 @@ export default function FilaPartido({ partido }) {
       {modo === null && enCurso && (
         <div className="acciones acciones--fila">
           <Link className="boton boton--chico boton--primario" to={`/partido/${partido.id}`}
-            aria-label={`Ir al partido en vivo ${local.nombre} vs ${visita.nombre}`}>
-            Ir al partido en vivo
+            aria-label={`${puedeEditar ? 'Ir al partido en vivo' : 'Ver en vivo'} ${local.nombre} vs ${visita.nombre}`}>
+            {puedeEditar ? 'Ir al partido en vivo' : 'Ver en vivo'}
           </Link>
         </div>
       )}
 
-      {modo === null && !enCurso && (
+      {puedeEditar && modo === null && !enCurso && (
         <div className="acciones acciones--fila">
           {!finalizado && (
             <Link className="boton boton--chico boton--primario" to={`/partido/${partido.id}`}

@@ -1,6 +1,11 @@
 // Única fuente de verdad de equipos, jugadores y partidos.
 // Ninguna pantalla modifica los datos por su cuenta: todo pasa por `acciones`.
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
+//
+// `nube` (opcional): módulo que sincroniza con la base de datos compartida (src/storage/nube.js).
+//   Sin nube (por ejemplo en los tests) todo queda en este navegador, como antes.
+// `puedeEditar`: solo la Mesa modifica. Para el Hincha toda acción responde 'solo_lectura',
+//   aunque alguna pantalla se olvide de esconder un botón.
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { leer, guardar } from '../storage/almacenamiento.js'
 import * as equipos from '../services/equipos.js'
 import * as partidos from '../services/partidos.js'
@@ -11,12 +16,81 @@ const TorneoContext = createContext(null)
 const CLAVES = ['equipos', 'jugadores', 'partidos']
 
 const cargarEstado = () => Object.fromEntries(CLAVES.map((clave) => [clave, leer(clave, [])]))
+const guardarLocal = (estado) => CLAVES.forEach((clave) => guardar(clave, estado[clave] ?? []))
 
-export function TorneoProvider({ children }) {
+/** Aplica un cambio que llegó de la nube sobre el estado actual. */
+function mezclar(estado, cambio) {
+  let e = estado
+  if (cambio.equipos) e = { ...e, equipos: cambio.equipos }
+  if (cambio.jugadores) e = { ...e, jugadores: cambio.jugadores }
+  if (cambio.partidos) {
+    const { cambiados = [], borrados = [] } = cambio.partidos
+    const porId = new Map(cambiados.map((p) => [p.id, p]))
+    const fuera = new Set(borrados)
+    const lista = e.partidos.filter((p) => !fuera.has(p.id)).map((p) => porId.get(p.id) ?? p)
+    const nuevos = cambiados.filter((p) => !e.partidos.some((q) => q.id === p.id))
+    e = { ...e, partidos: [...lista, ...nuevos] }
+  }
+  return e
+}
+
+export function TorneoProvider({ children, nube = null, puedeEditar = true }) {
   const [estado, setEstado] = useState(cargarEstado)
   const ref = useRef(estado) // última versión, para encadenar acciones sin esperar al render
+  const permiso = useRef(puedeEditar)
+  permiso.current = puedeEditar
+  // conexion: 'local' (sin nube) | 'conectando' | 'conectado' | 'sin_conexion' | 'error'
+  // vacia: la nube todavía no tiene el torneo (la Mesa puede subir el de este navegador)
+  const [sincro, setSincro] = useState({ conexion: nube ? 'conectando' : 'local', vacia: false, error: null })
+
+  const reemplazar = useCallback((nuevo) => {
+    ref.current = nuevo
+    setEstado(nuevo)
+    guardarLocal(nuevo) // copia local: sirve sin internet y para el respaldo
+  }, [])
+
+  // Escuchar la nube en tiempo real
+  useEffect(() => {
+    if (!nube) return undefined
+    return nube.escucharTorneo({
+      alInicial: ({ vacia, equipos, jugadores, partidos }) => {
+        setSincro((s) => ({ ...s, vacia }))
+        if (!vacia) reemplazar({ equipos, jugadores, partidos })
+        // Nube vacía: la Mesa conserva lo de su navegador (para subirlo); el Hincha ve el torneo vacío,
+        // sin borrar la copia local (puede ser la notebook de la Mesa antes de subir el torneo).
+        else if (!permiso.current) {
+          const vacio = { equipos: [], jugadores: [], partidos: [] }
+          ref.current = vacio
+          setEstado(vacio)
+        }
+      },
+      alCambiar: (cambio) => {
+        setSincro((s) => ({ ...s, vacia: false }))
+        reemplazar(mezclar(ref.current, cambio))
+      },
+      alEstado: (conexion) => setSincro((s) => ({ ...s, conexion })),
+    })
+  }, [nube, reemplazar])
+
+  // Si la nube está vacía y entra la Mesa, vuelve a mostrar lo guardado en este navegador
+  // (mientras nadie había ingresado se mostraba el torneo vacío, sin tocar la copia local).
+  useEffect(() => {
+    if (puedeEditar && sincro.vacia) {
+      const local = cargarEstado()
+      ref.current = local
+      setEstado(local)
+    }
+  }, [puedeEditar, sincro.vacia])
+
+  const subir = useCallback((antes, despues) => {
+    if (!nube) return
+    nube.subirCambios(antes, despues).catch((e) => {
+      setSincro((s) => ({ ...s, error: e?.code === 'permission-denied' ? 'sin_permiso' : 'no_se_subio' }))
+    })
+  }, [nube])
 
   const aplicar = useCallback((operacion) => {
+    if (!permiso.current) return { ok: false, error: 'solo_lectura' }
     const resultado = operacion(ref.current)
     if (!resultado.ok) return resultado
 
@@ -27,10 +101,12 @@ export function TorneoProvider({ children }) {
       return { ok: false, error: 'sin_espacio' }
     }
 
+    const antes = ref.current
     ref.current = resultado.estado
     setEstado(resultado.estado)
+    subir(antes, resultado.estado)
     return resultado
-  }, [])
+  }, [subir])
 
   const acciones = useMemo(
     () => ({
@@ -66,18 +142,37 @@ export function TorneoProvider({ children }) {
       cerrarTiempoMuerto: (id) => aplicar((e) => envivo.cerrarTiempoMuerto(e, id)),
       registrarTecnicaBanco: (id, datos) => aplicar((e) => envivo.registrarTecnicaBanco(e, id, datos)),
 
-      // Tras restaurar un respaldo: vuelve a leer todo desde el almacenamiento.
+      // Tras restaurar un respaldo: vuelve a leer todo desde el almacenamiento (y lo sube a la nube).
       recargar: () => {
+        if (!permiso.current) return { ok: false, error: 'solo_lectura' }
         const datos = cargarEstado()
         ref.current = datos
         setEstado(datos)
+        if (nube) {
+          nube.subirTodo(datos)
+            .then(() => setSincro((s) => ({ ...s, vacia: false, error: null })))
+            .catch(() => setSincro((s) => ({ ...s, error: 'no_se_subio' })))
+        }
         return { ok: true }
       },
+
+      // Sube a la nube el torneo que está en este navegador (la primera vez, o para pisar la nube).
+      subirTodoALaNube: async () => {
+        if (!permiso.current) return { ok: false, error: 'solo_lectura' }
+        if (!nube) return { ok: false, error: 'sin_nube' }
+        try {
+          await nube.subirTodo(ref.current)
+          setSincro((s) => ({ ...s, vacia: false, error: null }))
+          return { ok: true }
+        } catch (e) {
+          return { ok: false, error: e?.code === 'permission-denied' ? 'sin_permiso' : 'no_se_subio' }
+        }
+      },
     }),
-    [aplicar],
+    [aplicar, nube],
   )
 
-  const valor = useMemo(() => ({ estado, acciones }), [estado, acciones])
+  const valor = useMemo(() => ({ estado, acciones, sincro, puedeEditar }), [estado, acciones, sincro, puedeEditar])
   return <TorneoContext.Provider value={valor}>{children}</TorneoContext.Provider>
 }
 

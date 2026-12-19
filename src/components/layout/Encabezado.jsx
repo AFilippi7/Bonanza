@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useMatch } from 'react-router-dom'
 import { TORNEO } from '../../config/reglas.js'
 import { useTorneo } from '../../context/TorneoContext.jsx'
+import { useSesion } from '../../context/SesionContext.jsx'
 import Respaldo from '../Respaldo.jsx'
 import logo from '../../assets/logo-mano.webp'
 
@@ -15,6 +16,33 @@ const SECCIONES = [
 ]
 
 const enCurso = (p) => p.estado === 'en_juego' || p.estado === 'en_revision'
+
+const TEXTO_CONEXION = {
+  conectado: 'En línea: los cambios se ven en todos los dispositivos',
+  conectando: 'Conectando con la nube…',
+  sin_conexion: 'Sin conexión: se guarda acá y se sube cuando vuelva internet',
+  error: 'No se pudo conectar con la nube',
+}
+
+/** Quién está usando la app + si está en línea. */
+function Sesion({ onSalir }) {
+  const { rol } = useSesion()
+  const { sincro } = useTorneo()
+  const conexion = sincro.error ? 'error' : sincro.conexion
+  return (
+    <div className="sesion">
+      <span className={`sesion__rol sesion__rol--${rol}`}>
+        {conexion !== 'local' && (
+          <span className={`sesion__luz sesion__luz--${conexion}`} title={TEXTO_CONEXION[conexion]}>
+            <span className="solo-lectores">{TEXTO_CONEXION[conexion]}. </span>
+          </span>
+        )}
+        {rol === 'mesa' ? 'Mesa' : 'Hincha'}
+      </span>
+      <button type="button" className="sesion__salir" onClick={onSalir}>Salir</button>
+    </div>
+  )
+}
 
 function Marca({ compacta = false }) {
   const [primera, ...resto] = TORNEO.nombre.split(' ')
@@ -32,6 +60,7 @@ function Marca({ compacta = false }) {
 
 export default function Encabezado() {
   const { estado } = useTorneo()
+  const { esMesa, salir } = useSesion()
   const ubicacion = useLocation()
   const coincide = useMatch('/partido/:id')
   const partido = coincide ? estado.partidos.find((p) => p.id === coincide.params.id) : null
@@ -112,9 +141,12 @@ export default function Encabezado() {
         </nav>
 
         <div className="encabezado__acciones">
-          <button type="button" className="boton-barra" onClick={abrirRespaldo}>
-            <span aria-hidden="true">⤓</span> Respaldo
-          </button>
+          {esMesa && (
+            <button type="button" className="boton-barra" onClick={abrirRespaldo}>
+              <span aria-hidden="true">⤓</span> Respaldo
+            </button>
+          )}
+          <Sesion onSalir={salir} />
           <button type="button" className="boton-menu" aria-expanded={menuAbierto} aria-controls="menu-celular"
             aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setMenuAbierto((v) => !v)}>
             <span className="boton-menu__linea" />
@@ -135,23 +167,25 @@ export default function Encabezado() {
               </NavLink>
             </li>
           ))}
-          <li>
-            <button type="button" className="menu-celular__enlace menu-celular__boton"
-              onClick={() => { setMenuAbierto(false); abrirRespaldo() }}>
-              Respaldo de datos
-            </button>
-          </li>
+          {esMesa && (
+            <li>
+              <button type="button" className="menu-celular__enlace menu-celular__boton"
+                onClick={() => { setMenuAbierto(false); abrirRespaldo() }}>
+                Respaldo de datos
+              </button>
+            </li>
+          )}
         </ul>
       </nav>
 
       {/* Respaldo de datos: fuera de la portada, en un diálogo */}
-      <dialog ref={dialogoRef} className="dialogo" aria-label="Respaldo de datos"
+      {esMesa && <dialog ref={dialogoRef} className="dialogo" aria-label="Respaldo de datos"
         onClick={(e) => { if (e.target === dialogoRef.current) cerrarRespaldo() }}>
         <div className="dialogo__contenido">
           <button type="button" className="dialogo__cerrar" aria-label="Cerrar" onClick={cerrarRespaldo}>×</button>
           <Respaldo />
         </div>
-      </dialog>
+      </dialog>}
     </header>
   )
 }

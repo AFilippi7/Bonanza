@@ -7,7 +7,7 @@ const NUEVO_VACIO = { camiseta: '', nombre: '', federado: false }
 
 /** Planilla de plantel: tabla de jugadores con federado, capitán y alta rápida. */
 export default function PlanillaPlantel({ equipo }) {
-  const { estado, acciones } = useTorneo()
+  const { estado, acciones, puedeEditar } = useTorneo()
   const [error, setError] = useState('')
   const [editandoId, setEditandoId] = useState(null)
   const [borrador, setBorrador] = useState({ camiseta: '', nombre: '' })
@@ -99,7 +99,7 @@ export default function PlanillaPlantel({ equipo }) {
       </dl>
 
       {jugadores.length > 0 && (
-        <ul className="plantel" aria-label={`Plantel de ${equipo.nombre}`}>
+        <ul className={`plantel ${puedeEditar ? '' : 'plantel--lectura'}`} aria-label={`Plantel de ${equipo.nombre}`}>
           {jugadores.map((j) =>
             editandoId === j.id ? (
               <li key={j.id} className="jugador-plantel jugador-plantel--editando">
@@ -118,24 +118,24 @@ export default function PlanillaPlantel({ equipo }) {
                 <span className="jugador-plantel__nombre">{j.nombre}</span>
                 <div className="jugador-plantel__marcas">
                   <label className="interruptor interruptor--fed" title="Federado">
-                    <input type="checkbox" aria-label={`Federado: ${j.nombre}`} checked={j.federado}
+                    <input type="checkbox" aria-label={`Federado: ${j.nombre}`} checked={j.federado} disabled={!puedeEditar}
                       onChange={(e) => intentar(() => acciones.editarJugador(j.id, { federado: e.target.checked }))} />
                     <span aria-hidden="true">Fed</span>
                   </label>
                   <label className="interruptor interruptor--capitan" title="Capitán">
                     <input type="radio" name={`capitan-${equipo.id}`} aria-label={`Capitán: ${j.nombre}`}
-                      checked={j.capitan} onChange={() => intentar(() => acciones.definirCapitan(j.id))} />
+                      checked={j.capitan} disabled={!puedeEditar} onChange={() => intentar(() => acciones.definirCapitan(j.id))} />
                     <span aria-hidden="true">C</span>
                   </label>
                 </div>
-                <div className="jugador-plantel__acciones">
+                {puedeEditar && <div className="jugador-plantel__acciones">
                   <button type="button" className="boton-icono" aria-label={`Editar ${j.nombre}`} title="Editar" onClick={() => empezarEdicion(j)}>
                     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12H4v-2z" /></svg>
                   </button>
                   <button type="button" className="boton-icono boton-icono--peligro" aria-label={`Quitar ${j.nombre}`} title="Quitar" onClick={() => quitar(j)}>
                     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
                   </button>
-                </div>
+                </div>}
               </li>
             ),
           )}
@@ -144,7 +144,7 @@ export default function PlanillaPlantel({ equipo }) {
 
       {error && <p className="error" role="alert">{error}</p>}
 
-      <form className="fila-nueva alta-jugador" onSubmit={agregar}>
+      {puedeEditar && <form className="fila-nueva alta-jugador" onSubmit={agregar}>
         <label className="campo campo--numero">
           <span>Camiseta</span>
           <input ref={campoCamiseta} className="entrada entrada--numero" type="number"
@@ -162,7 +162,7 @@ export default function PlanillaPlantel({ equipo }) {
           <span>Federado</span>
         </label>
         <button type="submit" className="boton boton--primario">Agregar jugador</button>
-      </form>
+      </form>}
     </div>
   )
 }

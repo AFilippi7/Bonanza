@@ -19,6 +19,7 @@ export const ERRORES = {
   jugador_con_estadisticas: 'El jugador tiene puntos cargados en partidos, así que no se puede quitar.',
   equipo_con_partidos: 'El equipo tiene partidos cargados en el fixture. Quitá primero esos partidos.',
   sin_espacio: 'No hay espacio en el navegador. Probá con un logo más liviano o descargá un respaldo.',
+  solo_lectura: 'Solo la Mesa puede hacer cambios.',
 }
 
 export const textoError = (codigo) => ERRORES[codigo] ?? 'No se pudo completar la acción.'

@@ -41,7 +41,8 @@ const nivelFaltas = (n, aviso, limite) => (n >= limite ? 'limite' : n >= aviso ?
  * Cada jugador ocupa dos filas compactas para que el equipo entre entero en pantalla.
  */
 export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision }) {
-  const { estado, acciones } = useTorneo()
+  const { estado, acciones, puedeEditar } = useTorneo()
+  const lectura = !puedeEditar // Hincha: ve el panel sin botones
   const [error, setError] = useState('')
   const [claseFalta, setClaseFalta] = useState('personal')
   const [cambio, setCambio] = useState(null) // { saleId, entraId }
@@ -86,18 +87,18 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
   }
 
   return (
-    <section className="panel panel-vivo" aria-labelledby={`vivo-${equipo.id}`}
+    <section className={`panel panel-vivo ${lectura ? 'panel-vivo--lectura' : ''}`} aria-labelledby={`vivo-${equipo.id}`}
       style={{ '--color-equipo': equipo.color || undefined }}>
       <div className="panel-vivo__cabecera">
         <Escudo equipo={equipo} tamano="chico" />
         <h2 id={`vivo-${equipo.id}`}>{equipo.nombre}</h2>
-        <label className="campo panel-vivo__tipo-falta">
+        {!lectura && <label className="campo panel-vivo__tipo-falta">
           <span className="solo-lectores">Tipo de falta</span>
           <select className="entrada" aria-label={`Tipo de falta de ${equipo.nombre}`} value={claseFalta}
             onChange={(e) => setClaseFalta(e.target.value)}>
             {Object.entries(FALTAS.tipos).map(([clave, tipo]) => <option key={clave} value={clave}>{tipo.etiqueta}</option>)}
           </select>
-        </label>
+        </label>}
       </div>
 
       {/* Medidores del equipo: faltas del cuarto, tiempo muerto y técnicas al banco */}
@@ -111,6 +112,23 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
           <strong className="cifra medidor__cifra">{faltasEquipo}</strong>
           {enBonus(faltasEquipo) && <span className="insignia insignia--alerta">Bonus: tiros libres al rival</span>}
         </p>
+        {lectura ? (
+          <div className="panel-vivo__acciones">
+            {!enRevision && (
+              <span className={`chip-vivo ${muertoEnCurso ? 'chip-vivo--activo' : ''}`}>
+                <span className={`chip-vivo__luz ${tiempoMuertoUsado ? '' : 'chip-vivo__luz--disponible'}`} aria-hidden="true" />
+                {tiempoMuertoUsado ? 'Tiempo muerto usado' : muertoEnCurso ? 'Tiempo muerto en curso' : 'Tiempo muerto disponible'}
+              </span>
+            )}
+            {tecnicasBanco > 0 && (
+              <span className={`chip-vivo tecnica-banco ${tecnicasBanco >= LIMITE_TECNICAS_BANCO ? 'tecnica-banco--limite' : ''}`}>
+                Técnicas al banco
+                <Pips total={LIMITE_TECNICAS_BANCO} valor={tecnicasBanco} nivel={tecnicasBanco >= LIMITE_TECNICAS_BANCO ? 'limite' : ''} />
+                <strong className="cifra">{tecnicasBanco}</strong>
+              </span>
+            )}
+          </div>
+        ) : (
         <div className="panel-vivo__acciones">
           {!enRevision && (
             <button type="button" className={`chip-vivo tiempo-muerto-boton ${muertoEnCurso ? 'chip-vivo--activo' : ''}`}
@@ -130,9 +148,10 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
             <strong key={`tb${tecnicasBanco}`} className={`cifra ${tecnicasBanco > 0 ? 'cifra-pop' : ''}`}>{tecnicasBanco}</strong>
           </button>
         </div>
+        )}
       </div>
 
-      {enRevision && <p className="pendiente">Revisión: podés cargar a cualquier jugador del plantel.</p>}
+      {enRevision && !lectura && <p className="pendiente">Revisión: podés cargar a cualquier jugador del plantel.</p>}
 
       <ul className="jugadores-vivo">
         {visibles.map((j) => {
@@ -157,7 +176,7 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
                   <strong key={`p${s.puntos}`} className={`cifra ${s.puntos > 0 ? 'cifra-pop' : ''}`}>{s.puntos}</strong>
                   <span>pts</span>
                 </span>
-                {!enRevision && (
+                {!enRevision && !lectura && (
                   <button type="button" className="boton boton--chico jugador-vivo__cambio" aria-label={`Cambio de ${j.nombre}`}
                     title="Cambio" onClick={() => { setCambio({ saleId: j.id, entraId: '' }); setError('') }}>
                     <span aria-hidden="true">⇄</span>
@@ -165,7 +184,7 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
                 )}
               </div>
 
-              <div className="jugador-vivo__botones">
+              {!lectura && <div className="jugador-vivo__botones">
                 {PARTIDO.puntosValidos.map((v) => (
                   <button key={v} type="button" className="boton boton--punto" aria-label={`+${v} ${j.nombre}`}
                     disabled={eliminado && !enRevision} onClick={() => punto(j, v)}>
@@ -184,7 +203,7 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
                   title="Antideportiva" disabled={eliminado} onClick={() => falta(j, 'antideportiva')}>
                   Antid.
                 </button>
-              </div>
+              </div>}
 
               {cambio?.saleId === j.id && (
                 <div className="cambio">
@@ -211,7 +230,7 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
 
       {error && <p className="error" role="alert">{error}</p>}
 
-      {!enRevision && (
+      {!enRevision && !lectura && (
         <details className="partido__planilla">
           <summary>Corregir quinteto en cancha de {equipo.nombre}</summary>
           <FormularioQuinteto equipos={[{ equipo, lado }]} inicial={{ [lado]: enCancha }} eliminados={eliminados}

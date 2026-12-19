@@ -1,19 +1,22 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { TORNEO, PARTIDO } from '../config/reglas.js'
+import { useTorneo } from '../context/TorneoContext.jsx'
 import { gsap, useGSAP, puedeAnimar, revelarTitulo, revelarAlScroll } from '../utils/animaciones.js'
 import flyer from '../assets/flyer.webp'
 
+// `hincha`: texto para quien solo mira (si no está, se usa el mismo)
 const ACCESOS = [
-  { ruta: '/equipos', titulo: 'Equipos', texto: 'Cargá los planteles y los federados.' },
+  { ruta: '/equipos', titulo: 'Equipos', texto: 'Cargá los planteles y los federados.', hincha: 'Los planteles de cada equipo.' },
   { ruta: '/fixture', titulo: 'Fixture', texto: 'Jornadas, cruces y resultados.' },
-  { ruta: '/partido', titulo: 'Partido en vivo', texto: 'Puntos, faltas, tiempos muertos y cambios.' },
+  { ruta: '/partido', titulo: 'Partido en vivo', texto: 'Puntos, faltas, tiempos muertos y cambios.', hincha: 'Marcador, reloj y jugadas, al instante.' },
   { ruta: '/posiciones', titulo: 'Posiciones', texto: 'La tabla del torneo.' },
   { ruta: '/estadisticas', titulo: 'Estadísticas', texto: 'Goleadores y triples.' },
 ]
 
 export default function Inicio() {
   const raiz = useRef(null)
+  const { puedeEditar } = useTorneo()
 
   useGSAP(() => {
     if (!puedeAnimar()) return
@@ -71,7 +74,7 @@ export default function Inicio() {
             <li key={a.ruta}>
               <Link className="acceso" to={a.ruta}>
                 <span className="acceso__titulo">{a.titulo}</span>
-                <span className="acceso__texto">{a.texto}</span>
+                <span className="acceso__texto">{puedeEditar ? a.texto : (a.hincha ?? a.texto)}</span>
                 <span className="acceso__flecha" aria-hidden="true">→</span>
               </Link>
             </li>
