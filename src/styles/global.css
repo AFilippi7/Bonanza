@@ -845,6 +845,8 @@ p { text-wrap: pretty; }
 .consola-vivo .jugador-vivo__nombre .insignia--fed { font-size: 0.625rem; padding: 0 5px; line-height: 1.5; flex: none; }
 .consola-vivo .jugador-vivo__cifras { gap: var(--e2); min-height: 1rem; }
 /* El número de faltas lo dicen los puntos; el texto queda para lectores de pantalla */
+/* La fila es la referencia del texto oculto: si no, se escapa del panel con scroll y estira la página */
+.jugador-vivo { position: relative; }
 .jugador-vivo__faltas-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .jugador-vivo__puntos { display: flex; align-items: baseline; gap: 3px; }
 .jugador-vivo__puntos strong { font-family: var(--fuente-titulo); font-size: 1.75rem; font-weight: 700; color: var(--blanco); line-height: 1; }
@@ -1281,5 +1283,62 @@ button.rol:active, .rol__boton:active { transform: scale(0.98); }
 .plantel--lectura .interruptor:not(:has(input:checked)) { display: none; }
 .plantel--lectura .jugador-plantel { grid-template-columns: 2.5rem minmax(0, 1fr) auto; }
 
-/* Hincha en el partido: sin botones, los jugadores ocupan menos */
-.consola-vivo--espectador .jugador-vivo { padding-block: var(--e2); }
+/* =========================================================================
+   Hincha en el partido: sin botones de carga, así que el espacio va para lo que se mira.
+   Marcador de estadio con escudos, números grandes y filas de jugadores más legibles.
+   ========================================================================= */
+.consola-vivo--espectador .tablero--fijo { padding: var(--e3) var(--e4); column-gap: var(--e4); }
+.consola-vivo--espectador .tablero__equipo { justify-items: center; align-content: center; gap: var(--e2); }
+.consola-vivo--espectador .tablero__equipo .escudo {
+  width: 2.75rem; height: 2.75rem; font-size: 1.125rem;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-equipo, var(--naranja)) 22%, transparent);
+}
+.consola-vivo--espectador .tablero--fijo .tablero__nombre { font-size: clamp(1rem, 4vw, 1.5rem); text-transform: uppercase; letter-spacing: 0.02em; text-wrap: balance; }
+.consola-vivo--espectador .tablero--fijo .tablero__puntos { font-size: clamp(3.5rem, 15vw, 6rem); }
+.consola-vivo--espectador .tablero--fijo .tablero__reloj { font-size: clamp(2rem, 8vw, 3.25rem); }
+.consola-vivo--espectador .tablero .tablero__titulo { font-size: 0.75rem; }
+.consola-vivo--espectador .tablero__periodo { font-size: 0.8125rem; }
+.consola-vivo--espectador .tablero__cuartos li { min-width: 1.5rem; height: 1.5rem; font-size: 0.8125rem; }
+.consola-vivo--espectador .tablero__centro .etiqueta { font-size: 0.8125rem; }
+.consola-vivo--espectador > .consola-vivo__centro > .tiempo-muerto { justify-content: center; padding: var(--e2) var(--e3); font-size: 1rem; }
+.consola-vivo--espectador .tiempo-muerto__reloj { font-size: 2rem; }
+
+/* Paneles de equipo */
+.consola-vivo--espectador .panel-vivo { padding: var(--e3) var(--e4); }
+.consola-vivo--espectador .panel-vivo .panel-vivo__cabecera { gap: var(--e3); }
+.consola-vivo--espectador .panel-vivo__cabecera .escudo { width: 2.5rem; height: 2.5rem; font-size: 1rem; }
+.consola-vivo--espectador .panel-vivo .panel-vivo__cabecera h2 { font-size: clamp(1.375rem, 2.2vw, 1.875rem); }
+.consola-vivo--espectador .medidor__titulo { font-size: 0.75rem; }
+.consola-vivo--espectador .medidor__cifra { font-size: 1.5rem; }
+.consola-vivo--espectador .chip-vivo { font-size: 0.875rem; padding: 6px 12px; }
+
+/* Jugadores: más aire y cifras más grandes */
+.consola-vivo--espectador .jugadores-vivo { gap: var(--e2); margin-top: var(--e2); }
+.consola-vivo--espectador .jugador-vivo { padding: var(--e2) var(--e3); }
+.consola-vivo--espectador .jugador-vivo__cabeza { grid-template-columns: 2.75rem minmax(0, 1fr) auto; gap: var(--e3); }
+.consola-vivo--espectador .jugador-vivo__cabeza .jugador-vivo__numero { font-size: 2rem; }
+.consola-vivo--espectador .jugador-vivo__nombre { font-size: 1.125rem; }
+.consola-vivo--espectador .jugador-vivo__cifras { font-size: 0.875rem; margin-top: 2px; }
+.consola-vivo--espectador .jugador-vivo__cifras .pip { width: 0.625rem; height: 0.625rem; }
+.consola-vivo--espectador .jugador-vivo__puntos strong { font-size: 2.5rem; }
+.consola-vivo--espectador .jugador-vivo__puntos span { font-size: 0.75rem; }
+
+@media (min-width: 64rem) {
+  /* El marcador cruza toda la pantalla; abajo, cada equipo a un costado y las jugadas en el medio */
+  .consola-vivo--espectador {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 24rem) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "centro centro centro" "local registro visita";
+  }
+  .consola-vivo--espectador .consola-vivo__centro { overflow: visible; }
+  .consola-vivo--espectador .tablero--fijo { padding: var(--e4) var(--e6); column-gap: var(--e8, 3rem); }
+  .consola-vivo--espectador .tablero__equipo .escudo { width: 4rem; height: 4rem; font-size: 1.5rem; }
+  .consola-vivo--espectador .tablero--fijo .tablero__nombre { font-size: clamp(1.25rem, 2vw, 1.875rem); }
+  /* Se limita también por alto, para que entre en notebooks bajas */
+  .consola-vivo--espectador .tablero--fijo .tablero__puntos { font-size: clamp(4rem, min(9vw, 17vh), 12rem); }
+  .consola-vivo--espectador .tablero--fijo .tablero__reloj { font-size: clamp(2.5rem, min(5.5vw, 10vh), 6.5rem); }
+}
+@media (min-width: 64rem) and (min-height: 56rem) {
+  .consola-vivo--espectador .tablero__equipo .escudo { width: 5rem; height: 5rem; font-size: 1.875rem; }
+  .consola-vivo--espectador .tablero--fijo .tablero__nombre { font-size: 2.25rem; }
+}

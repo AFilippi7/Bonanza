@@ -9,6 +9,7 @@ import { etiquetaPeriodo } from '../../games/partidoVivo.js'
 import { segundosRestantes } from '../../games/reloj.js'
 import { formatearReloj, leerReloj } from '../../utils/formato.js'
 import { useAhora } from '../../utils/useAhora.js'
+import Escudo from '../equipos/Escudo.jsx'
 import FormularioQuinteto from './FormularioQuinteto.jsx'
 import PanelEquipoVivo from './PanelEquipoVivo.jsx'
 import RegistroEventos from './RegistroEventos.jsx'
@@ -170,6 +171,7 @@ function Tablero({ partido, local, visita }) {
           </h1>
           <div className={`tablero__equipo ${marcador.local > marcador.visita ? 'tablero__equipo--gana' : ''}`}
             style={{ '--color-equipo': local.color || undefined }}>
+            {!puedeEditar && <Escudo equipo={local} tamano="grande" />}
             <span className="tablero__nombre">{local.nombre}</span>
             <span key={`l${marcador.local}`} className={`tablero__puntos cifra ${marcador.local > 0 ? 'marca-pop' : ''}`} aria-label={`Puntos de ${local.nombre}`}>{marcador.local}</span>
           </div>
@@ -200,6 +202,7 @@ function Tablero({ partido, local, visita }) {
           </div>
           <div className={`tablero__equipo tablero__equipo--visita ${marcador.visita > marcador.local ? 'tablero__equipo--gana' : ''}`}
             style={{ '--color-equipo': visita.color || undefined }}>
+            {!puedeEditar && <Escudo equipo={visita} tamano="grande" />}
             <span className="tablero__nombre">{visita.nombre}</span>
             <span key={`v${marcador.visita}`} className={`tablero__puntos cifra ${marcador.visita > 0 ? 'marca-pop' : ''}`} aria-label={`Puntos de ${visita.nombre}`}>{marcador.visita}</span>
           </div>
