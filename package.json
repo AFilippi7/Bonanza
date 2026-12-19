@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "publicar": "npm test && npm run build && npx -y firebase-tools@16 deploy --only hosting",
     "test": "vitest run",
     "test:watch": "vitest"
   },

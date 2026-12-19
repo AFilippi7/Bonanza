@@ -10,3 +10,6 @@ skills-lock.json
 
 # Mapa de código generado por graphify (local)
 graphify-out/
+
+# Cache local de Firebase Hosting
+.firebase/
