@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from 'react'
 import { PLANTEL } from '../../config/reglas.js'
 import { useTorneo } from '../../context/TorneoContext.jsx'
 import { jugadoresDe, resumenPlantel, textoError } from '../../services/equipos.js'
+import { partidosDeJugador } from '../../games/estadisticas.js'
+import JugadorHincha from './JugadorHincha.jsx'
 
 const NUEVO_VACIO = { camiseta: '', nombre: '', federado: false }
 
@@ -59,15 +61,17 @@ export default function PlanillaPlantel({ equipo }) {
         <li>Jugadores: {resumen.total} de {PLANTEL.maxJugadores}</li>
         <li>Federados: {resumen.federados} de {PLANTEL.maxFederadosPorEquipo}</li>
         <li>Capitán: {resumen.capitan ? resumen.capitan.nombre : 'sin elegir'}</li>
-        <li>
-          {resumen.puedeJugar
-            ? 'Plantel completo para jugar'
-            : `Faltan ${resumen.faltanParaJugar} jugadores para poder jugar`}
-        </li>
+        {puedeEditar && (
+          <li>
+            {resumen.puedeJugar
+              ? 'Plantel completo para jugar'
+              : `Faltan ${resumen.faltanParaJugar} jugadores para poder jugar`}
+          </li>
+        )}
       </ul>
 
       {/* Lo mismo, para leer de un vistazo */}
-      <dl className="datos-plantel" aria-hidden="true">
+      <dl className={`datos-plantel ${puedeEditar ? '' : 'datos-plantel--lectura'}`} aria-hidden="true">
         <div className="dato">
           <dt>Jugadores</dt>
           <dd><strong>{resumen.total}</strong><small>/{PLANTEL.maxJugadores}</small></dd>
@@ -89,17 +93,29 @@ export default function PlanillaPlantel({ equipo }) {
             ? <><span className="marca-capitan">C</span><span className="dato__nombre">{resumen.capitan.nombre.split(' ')[0]}</span></>
             : <span className="dato__vacio">Sin elegir</span>}</dd>
         </div>
-        <div className={`dato dato--estado ${resumen.puedeJugar ? 'dato--ok' : 'dato--falta'}`}>
-          <dt>Estado</dt>
-          <dd>
-            <span className="dato__luz" />
-            {resumen.puedeJugar ? 'Listo para jugar' : `Faltan ${resumen.faltanParaJugar}`}
-          </dd>
-        </div>
+        {/* Control de la Mesa: al hincha no le dice nada */}
+        {puedeEditar && (
+          <div className={`dato dato--estado ${resumen.puedeJugar ? 'dato--ok' : 'dato--falta'}`}>
+            <dt>Estado</dt>
+            <dd>
+              <span className="dato__luz" />
+              {resumen.puedeJugar ? 'Listo para jugar' : `Faltan ${resumen.faltanParaJugar}`}
+            </dd>
+          </div>
+        )}
       </dl>
 
-      {jugadores.length > 0 && (
-        <ul className={`plantel ${puedeEditar ? '' : 'plantel--lectura'}`} aria-label={`Plantel de ${equipo.nombre}`}>
+      {jugadores.length > 0 && !puedeEditar && (
+        <ul className="plantel plantel--lectura" aria-label={`Plantel de ${equipo.nombre}`}>
+          {jugadores.map((j) => (
+            <JugadorHincha key={j.id} jugador={j} partidos={partidosDeJugador(estado, j)}
+              equipoDe={(id) => estado.equipos.find((e) => e.id === id)} />
+          ))}
+        </ul>
+      )}
+
+      {jugadores.length > 0 && puedeEditar && (
+        <ul className="plantel" aria-label={`Plantel de ${equipo.nombre}`}>
           {jugadores.map((j) =>
             editandoId === j.id ? (
               <li key={j.id} className="jugador-plantel jugador-plantel--editando">
@@ -118,24 +134,24 @@ export default function PlanillaPlantel({ equipo }) {
                 <span className="jugador-plantel__nombre">{j.nombre}</span>
                 <div className="jugador-plantel__marcas">
                   <label className="interruptor interruptor--fed" title="Federado">
-                    <input type="checkbox" aria-label={`Federado: ${j.nombre}`} checked={j.federado} disabled={!puedeEditar}
+                    <input type="checkbox" aria-label={`Federado: ${j.nombre}`} checked={j.federado}
                       onChange={(e) => intentar(() => acciones.editarJugador(j.id, { federado: e.target.checked }))} />
                     <span aria-hidden="true">Fed</span>
                   </label>
                   <label className="interruptor interruptor--capitan" title="Capitán">
                     <input type="radio" name={`capitan-${equipo.id}`} aria-label={`Capitán: ${j.nombre}`}
-                      checked={j.capitan} disabled={!puedeEditar} onChange={() => intentar(() => acciones.definirCapitan(j.id))} />
+                      checked={j.capitan} onChange={() => intentar(() => acciones.definirCapitan(j.id))} />
                     <span aria-hidden="true">C</span>
                   </label>
                 </div>
-                {puedeEditar && <div className="jugador-plantel__acciones">
+                <div className="jugador-plantel__acciones">
                   <button type="button" className="boton-icono" aria-label={`Editar ${j.nombre}`} title="Editar" onClick={() => empezarEdicion(j)}>
                     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12H4v-2z" /></svg>
                   </button>
                   <button type="button" className="boton-icono boton-icono--peligro" aria-label={`Quitar ${j.nombre}`} title="Quitar" onClick={() => quitar(j)}>
                     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
                   </button>
-                </div>}
+                </div>
               </li>
             ),
           )}

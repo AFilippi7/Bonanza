@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { TORNEO } from '../config/reglas.js'
 import { useTorneo } from '../context/TorneoContext.jsx'
 import { resumenPlantel, textoError } from '../services/equipos.js'
@@ -6,11 +6,12 @@ import Escudo from '../components/equipos/Escudo.jsx'
 import FormularioEquipo from '../components/equipos/FormularioEquipo.jsx'
 import PlanillaPlantel from '../components/equipos/PlanillaPlantel.jsx'
 import CabeceraPagina from '../components/layout/CabeceraPagina.jsx'
-import { useRevelarAlScroll } from '../utils/animaciones.js'
+import { puedeAnimar, useRevelarAlScroll } from '../utils/animaciones.js'
 
 export default function Equipos() {
   const { estado, acciones, puedeEditar } = useTorneo()
   const raiz = useRevelarAlScroll('.lista-equipos li', [], { y: 16, stagger: 0.05 })
+  const detalle = useRef(null)
   const [seleccionadoId, setSeleccionadoId] = useState(null)
   const [modo, setModo] = useState(null) // null | 'nuevo' | 'editar'
   const [aviso, setAviso] = useState('')
@@ -18,6 +19,16 @@ export default function Equipos() {
   const { equipos } = estado
   const seleccionado = equipos.find((e) => e.id === seleccionadoId) ?? equipos[0] ?? null
   const cupoCompleto = equipos.length >= TORNEO.maxEquipos
+
+  function elegir(id) {
+    setSeleccionadoId(id)
+    setModo(null)
+    setAviso('')
+    // En el celular el plantel queda debajo de toda la lista: sin esto parece que no pasó nada.
+    if (window.matchMedia?.('(max-width: 52rem)').matches) {
+      requestAnimationFrame(() => detalle.current?.scrollIntoView({ behavior: puedeAnimar() ? 'smooth' : 'auto' }))
+    }
+  }
 
   function crear(datos) {
     const resultado = acciones.crearEquipo(datos)
@@ -84,7 +95,7 @@ export default function Equipos() {
                   <li key={e.id}>
                     <button type="button" className="equipo-item" aria-current={seleccionado?.id === e.id ? 'true' : undefined}
                       style={{ '--color-equipo': e.color || undefined }}
-                      onClick={() => { setSeleccionadoId(e.id); setModo(null); setAviso('') }}>
+                      onClick={() => elegir(e.id)}>
                       <Escudo equipo={e} />
                       <span className="equipo-item__texto">
                         <span className="equipo-item__nombre">{e.nombre}</span>
@@ -92,8 +103,10 @@ export default function Equipos() {
                           {r.total} jugadores · {r.federados} federados
                         </span>
                       </span>
-                      <span className={`equipo-item__estado ${r.puedeJugar ? 'equipo-item__estado--ok' : ''}`}
-                        title={r.puedeJugar ? 'Listo para jugar' : `Faltan ${r.faltanParaJugar} jugadores`} aria-hidden="true" />
+                      {puedeEditar && (
+                        <span className={`equipo-item__estado ${r.puedeJugar ? 'equipo-item__estado--ok' : ''}`}
+                          title={r.puedeJugar ? 'Listo para jugar' : `Faltan ${r.faltanParaJugar} jugadores`} aria-hidden="true" />
+                      )}
                     </button>
                   </li>
                 )
@@ -102,7 +115,7 @@ export default function Equipos() {
           </nav>
 
           {seleccionado && (
-            <section className="vestuario" aria-labelledby="titulo-equipo" style={{ '--color-equipo': seleccionado.color || undefined }}>
+            <section className="vestuario" ref={detalle} aria-labelledby="titulo-equipo" style={{ '--color-equipo': seleccionado.color || undefined }}>
               <div className="equipo-cabecera">
                 <Escudo equipo={seleccionado} tamano="grande" />
                 <div className="equipo-cabecera__titulo">

@@ -48,7 +48,32 @@ describe('permisos: Hincha solo mira', () => {
     expect(screen.queryByRole('button', { name: 'Editar equipo' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Agregar jugador' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Editar Juan' })).toBeNull()
-    expect(screen.getByLabelText('Federado: Juan').disabled).toBe(true)
+    expect(screen.queryByLabelText('Federado: Juan')).toBeNull()
+    expect(screen.getByText('Federado')).toBeTruthy()
+    expect(screen.queryByText(/para poder jugar|Listo para jugar|^Faltan/)).toBeNull() // control de la Mesa
+  })
+
+  it('en Equipos, el hincha despliega lo que hizo un jugador en cada partido', async () => {
+    const u = userEvent.setup()
+    guardar('equipos', [EQUIPO, { id: 'eq_b', nombre: 'Titanes', color: '#fff', logo: null }])
+    guardar('jugadores', [
+      { id: 'j1', equipoId: 'eq_a', nombre: 'Juan', camiseta: 4, federado: false, capitan: false },
+      { id: 'j2', equipoId: 'eq_a', nombre: 'Pedro', camiseta: 5, federado: false, capitan: false },
+    ])
+    const jugado = (id, jornada, puntos, extra = {}) => ({ id, jornada, localId: 'eq_b', visitaId: 'eq_a', fecha: '', hora: '',
+      estado: 'finalizado', marcador: { local: 30, visita: 41 }, planilla: [{ jugadorId: 'j1', puntos, triples: 1, faltas: 2 }], ...extra })
+    guardar('partidos', [jugado('p2', 2, 8), jugado('p1', 1, 5), jugado('p3', 3, 50, { estado: 'en_revision' })])
+    render(<TorneoProvider puedeEditar={false}><Equipos /></TorneoProvider>)
+
+    const ficha = screen.getByRole('button', { name: /Juan/ })
+    expect(ficha.textContent).toMatch(/13 pts/) // el partido sin finalizar no suma
+    expect(ficha.getAttribute('aria-expanded')).toBe('false')
+    await u.click(ficha)
+    const filas = [...screen.getByRole('list', { name: 'Partidos de Juan' }).children].map((f) => f.textContent)
+    expect(filas).toHaveLength(2)
+    expect(filas[0]).toMatch(/vs\. Titanes.*Fecha 1.*Ganó 41-30.*5 puntos.*1 triple · 2 faltas/)
+    expect(filas[1]).toMatch(/Fecha 2.*8 puntos/)
+    expect(screen.queryByRole('button', { name: /Pedro/ })).toBeNull() // sin nada cargado no hay qué desplegar
   })
 })
 

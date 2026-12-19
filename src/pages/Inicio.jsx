@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { TORNEO, PARTIDO } from '../config/reglas.js'
 import { useTorneo } from '../context/TorneoContext.jsx'
 import { gsap, useGSAP, puedeAnimar, revelarTitulo, revelarAlScroll } from '../utils/animaciones.js'
-import flyer from '../assets/flyer.webp'
+import mano from '../assets/mano-pelota.webp'
 
 // `hincha`: texto para quien solo mira (si no está, se usa el mismo)
 const ACCESOS = [
@@ -21,24 +21,19 @@ export default function Inicio() {
   useGSAP(() => {
     if (!puedeAnimar()) return
     const q = gsap.utils.selector(raiz)
-    const [hero] = q('.hero-torneo')
-    const [imagen] = q('.hero-torneo__imagen')
-    const [texto] = q('.hero-torneo__texto')
+    const [escena] = q('.escena')
+    const [afiche] = q('.afiche')
 
-    // Entrada: el bloque naranja se despliega, el flyer se revela y el texto entra en cascada.
-    const entrada = gsap.timeline({ defaults: { ease: 'expo.out' } })
-    entrada
-      .from(hero, { clipPath: 'inset(0% 0% 100% 0% round 10px)', duration: 1 }, 0)
-      .fromTo(imagen, { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.3 },
-        { clipPath: 'inset(0% 0% 0% 0%)', scale: 1.1, duration: 1.4 }, 0.25)
-      .from(q('.hero-torneo .etiqueta-seccion'), { autoAlpha: 0, y: 16, duration: 0.7 }, 0.45)
-      .from(q('.hero-torneo__bajada'), { autoAlpha: 0, y: 16, duration: 0.8 }, 0.95)
-    revelarTitulo(q('.hero-torneo__titulo')[0], { delay: 0.5, stagger: 0.04, duration: 1.1 })
+    // Entrada: el afiche se despliega, las letras suben y la mano asoma con la pelota.
+    gsap.timeline({ defaults: { ease: 'expo.out' } })
+      .from(afiche, { clipPath: 'inset(0% 0% 100% 0% round 10px)', duration: 1, clearProps: 'clipPath' }, 0)
+      .from(q('.afiche__mano img'), { yPercent: 70, duration: 1.3 }, 0.35)
+    revelarTitulo(q('.afiche__palabra'), { delay: 0.3, stagger: 0.04, duration: 1.1 })
 
-    // Paralaje al hacer scroll: el flyer y el texto se mueven a distinto ritmo.
-    const scrub = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
-    gsap.to(imagen, { yPercent: -8, ease: 'none', scrollTrigger: scrub })
-    gsap.to(texto, { yPercent: -18, autoAlpha: 0.3, ease: 'none', scrollTrigger: { ...scrub } })
+    // Scroll: el afiche queda fijo (position: sticky) mientras la mano levanta la pelota hasta tapar las letras.
+    escena.classList.add('escena--animada')
+    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: escena, start: 'top 80px', end: 'bottom bottom', scrub: 0.6 } })
+      .fromTo(q('.afiche__mano'), { yPercent: 40, rotate: -4, scale: 0.9 }, { yPercent: 0, rotate: 0, scale: 1 }, 0)
 
     // "Todo el torneo": el título se revela al llegar y los accesos aparecen en cascada.
     const [tituloSeccion] = q('.seccion__titulo')
@@ -48,23 +43,30 @@ export default function Inicio() {
       scrollTrigger: { trigger: tituloSeccion, start: 'top 90%' },
     })
     revelarAlScroll(q('.accesos li'), { y: 36, stagger: 0.09 })
+    return () => escena.classList.remove('escena--animada')
   }, { scope: raiz })
 
   return (
     <div className="inicio" ref={raiz}>
-      <section className="hero-torneo" aria-label={TORNEO.nombre}>
-        <div className="hero-torneo__texto">
-          <p className="etiqueta-seccion">Torneo de básquet</p>
-          <h1 className="hero-torneo__titulo">{TORNEO.nombre}</h1>
-          <p className="hero-torneo__bajada">
-            Liga de {TORNEO.equiposIniciales} equipos, todos contra todos a una sola rueda.
-            Cuatro cuartos de {PARTIDO.minutosPorCuarto} minutos.
-          </p>
-        </div>
-        <div className="hero-torneo__marco">
-          <img className="hero-torneo__imagen" src={flyer} alt="Flyer de la Bonanza Cup: una mano sosteniendo una pelota de básquet" />
+      <section className="escena" aria-label={TORNEO.nombre}>
+        <div className="afiche">
+          <h1 className="afiche__titulo" aria-label={TORNEO.nombre}>
+            {TORNEO.nombre.split(' ').map((palabra, i) => (
+              <span key={palabra} className={`afiche__linea ${i === 0 ? '' : 'afiche__linea--chica'}`}>
+                <span className="afiche__palabra">{palabra}</span>
+              </span>
+            ))}
+          </h1>
+          <div className="afiche__mano">
+            <img src={mano} width="415" height="679" alt="" />
+          </div>
         </div>
       </section>
+
+      <p className="bajada-torneo">
+        Liga de {TORNEO.equiposIniciales} equipos, todos contra todos a una sola rueda.
+        Cuatro cuartos de {PARTIDO.minutosPorCuarto} minutos.
+      </p>
 
       <section className="seccion" aria-labelledby="titulo-accesos">
         <p className="etiqueta-seccion">Empezá por acá</p>
