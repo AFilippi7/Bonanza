@@ -123,24 +123,3 @@ export function importarTodo(respaldo) {
   }
   return { ok: true }
 }
-
-// ---------- Preferencias de este navegador ----------
-// Van con otro prefijo para no mezclarse con los datos del torneo (no entran en el respaldo).
-const PREFIJO_PREFERENCIA = 'bonanza-pref:'
-
-export function leerPreferencia(clave) {
-  try {
-    return globalThis.localStorage.getItem(PREFIJO_PREFERENCIA + clave)
-  } catch {
-    return null
-  }
-}
-
-export function guardarPreferencia(clave, valor) {
-  try {
-    if (valor == null) globalThis.localStorage.removeItem(PREFIJO_PREFERENCIA + clave)
-    else globalThis.localStorage.setItem(PREFIJO_PREFERENCIA + clave, valor)
-  } catch {
-    // Sin localStorage la preferencia dura hasta cerrar la pestaña: no es grave.
-  }
-}

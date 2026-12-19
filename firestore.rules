@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{documento=**} {
+      // Cualquiera puede ver el torneo
+      allow read: if true;
+      // Solo la cuenta de la Mesa puede cargar o modificar (mismo mail que src/config/firebase.js)
+      allow write: if request.auth != null
+                   && request.auth.token.email == 'mesa@bonanza-cup.firebaseapp.com';
+    }
+  }
+}

@@ -1180,7 +1180,7 @@ p { text-wrap: pretty; }
   .jugador-plantel__acciones { gap: 0; }
 }
 
-/* ===== Sesión: entrada Hincha / Mesa ===== */
+/* ===== Sesión: ingreso de la Mesa ===== */
 .cargando-app { min-height: 100dvh; background: var(--negro); }
 
 .portal {
@@ -1207,48 +1207,14 @@ p { text-wrap: pretty; }
   margin: 0; font-family: var(--fuente-titulo); font-weight: 700; text-transform: uppercase; color: var(--blanco);
   font-size: clamp(3.25rem, 8vw, 6.5rem); line-height: 0.85; letter-spacing: -0.01em;
 }
-.portal__bajada { margin: var(--e4) 0 0; font-size: 1.125rem; font-weight: 600; color: var(--hueso); }
+.portal__volver { justify-self: start; font-size: 0.9375rem; color: var(--gris); }
 
-.roles { display: grid; gap: var(--e3); margin-top: var(--e2); }
-.rol {
-  position: relative; border: 1px solid #2a2a2a; border-radius: 12px; background: #111;
-  transition: border-color 150ms ease, background-color 150ms ease;
-}
-button.rol, .rol__boton {
-  width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e4);
-  padding: var(--e4) var(--e4); font: inherit; text-align: left; color: inherit; cursor: pointer;
-  background: transparent; border-radius: 12px;
-  transition: transform 160ms var(--ease-out);
-}
-button.rol { background: #111; }
-.rol__boton { border: 0; }
-button.rol:active, .rol__boton:active { transform: scale(0.98); }
-@media (hover: hover) and (pointer: fine) {
-  .rol:hover { border-color: #444; background: #161616; }
-  .rol:hover .rol__flecha { transform: translateX(4px); color: var(--naranja); }
-}
-.rol__icono {
-  display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 10px;
-  background: #1c1c1c; color: var(--hueso);
-}
-.rol__icono svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.rol--mesa .rol__icono { background: color-mix(in srgb, var(--naranja) 18%, #141414); color: var(--naranja); }
-.rol__texto { display: grid; gap: 2px; }
-.rol__nombre { font-family: var(--fuente-titulo); font-size: 1.75rem; font-weight: 700; line-height: 1; text-transform: uppercase; color: var(--blanco); }
-.rol__detalle { font-size: 0.9375rem; color: var(--gris); line-height: 1.35; }
-.rol__flecha { font-size: 1.25rem; color: var(--gris); transition: transform 200ms var(--ease-out), color 150ms ease; }
+.ingreso-mesa { display: grid; gap: var(--e3); margin-top: var(--e4); padding: var(--e4); border: 1px solid #2a2a2a; border-radius: 12px; background: #121212; }
+.ingreso-mesa .entrada { width: 100%; font-size: 1.125rem; padding: var(--e3); }
+.ingreso-mesa .entrada[aria-invalid='true'] { border-color: var(--deuda); }
+.ingreso-mesa .boton { width: 100%; }
 
-.rol--abierto { border-color: var(--naranja); background: #121212; }
-.rol__formulario { display: grid; gap: var(--e3); padding: var(--e4); animation: rol-abrir 220ms var(--ease-out); }
-@keyframes rol-abrir { from { opacity: 0; transform: translateY(-4px); } }
-.rol__cabeza { display: flex; align-items: center; justify-content: space-between; }
-.rol__volver { font: inherit; font-size: 0.875rem; color: var(--gris); background: none; border: 0; cursor: pointer; padding: var(--e1) var(--e2); border-radius: 6px; }
-@media (hover: hover) and (pointer: fine) { .rol__volver:hover { color: var(--blanco); background: #1f1f1f; } }
-.rol__formulario .entrada { width: 100%; font-size: 1.125rem; padding: var(--e3); }
-.rol__formulario .entrada[aria-invalid='true'] { border-color: var(--deuda); }
-.rol__formulario .boton { width: 100%; }
-
-/* Barra: con quién entraste + conexión + salir */
+/* Barra: sesión de la Mesa + conexión + salir */
 .sesion { display: flex; align-items: center; gap: var(--e1); }
 .sesion__rol {
   display: inline-flex; align-items: center; gap: 6px; padding: var(--e1) var(--e3); border-radius: var(--radio-pildora);

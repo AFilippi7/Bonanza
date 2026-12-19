@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { TorneoProvider, useTorneo } from '../context/TorneoContext.jsx'
 import { SesionProvider, useSesion } from '../context/SesionContext.jsx'
 import Equipos from '../pages/Equipos.jsx'
-import Entrada from '../pages/Entrada.jsx'
+import App from '../App.jsx'
 import { guardar, leer } from '../storage/almacenamiento.js'
 
 beforeEach(() => localStorage.clear())
@@ -107,11 +107,11 @@ describe('sincronización con la nube', () => {
   })
 })
 
-describe('pantalla de entrada', () => {
-  function sesionFalsa({ contrasenaCorrecta = 'clave' } = {}) {
+describe('ingreso', () => {
+  function sesionFalsa({ contrasenaCorrecta = 'clave', ingresada = false } = {}) {
     let avisar = () => {}
     return {
-      escucharSesion: (cb) => { avisar = cb; cb(false); return () => {} },
+      escucharSesion: (cb) => { avisar = cb; cb(ingresada); return () => {} },
       ingresarMesa: vi.fn(async (c) => {
         if (c !== contrasenaCorrecta) return { ok: false, error: 'contrasena_incorrecta' }
         avisar(true)
@@ -120,58 +120,54 @@ describe('pantalla de entrada', () => {
       salirMesa: vi.fn(async () => avisar(false)),
     }
   }
-  let sesion
-  function EspiaSesion() {
-    sesion = useSesion()
-    return null
+  function TorneoSegunSesion({ children }) {
+    return <TorneoProvider puedeEditar={useSesion().puedeEditar}>{children}</TorneoProvider>
   }
   const abrir = (nube, ruta = '/') => render(
-    <MemoryRouter initialEntries={[ruta]}><SesionProvider nube={nube}><Entrada /><EspiaSesion /></SesionProvider></MemoryRouter>,
+    <MemoryRouter initialEntries={[ruta]}>
+      <SesionProvider nube={nube}><TorneoSegunSesion><App /></TorneoSegunSesion></SesionProvider>
+    </MemoryRouter>,
   )
+  const portada = () => screen.queryByRole('banner')
+  const campo = () => screen.queryByLabelText('Contraseña de la Mesa')
+  const salir = () => screen.queryByRole('button', { name: 'Salir' })
 
-  it('el link de hinchas entra directo como Hincha y lo recuerda', () => {
-    abrir(sesionFalsa(), '/hincha')
-    expect(sesion.rol).toBe('hincha')
-    expect(localStorage.getItem('bonanza-pref:rol')).toBe('hincha')
+  it.each(['/', '/hincha'])('%s entra directo como Hincha, sin rastros del ingreso de la Mesa', (ruta) => {
+    const { container } = abrir(sesionFalsa(), ruta)
+    expect(portada()).toBeTruthy()
+    expect(campo()).toBe(null)
+    expect(salir()).toBe(null)
+    expect(screen.queryByRole('button', { name: /Respaldo/ })).toBe(null)
+    expect(container.querySelector('a[href*="mesa"]')).toBe(null)
   })
 
-  it('el link de hinchas no le saca la sesión a la Mesa', () => {
-    abrir({ ...sesionFalsa(), escucharSesion: (cb) => { cb(true); return () => {} } }, '/hincha')
-    expect(sesion.rol).toBe('mesa')
-  })
-
-  it('Hincha entra sin contraseña y se recuerda', async () => {
+  it('en /mesa, una contraseña incorrecta muestra el error y no entra', async () => {
     const u = userEvent.setup()
-    abrir(sesionFalsa())
-    expect(sesion.rol).toBe(null)
-    await u.click(screen.getByRole('button', { name: /Hincha/ }))
-    expect(sesion.rol).toBe('hincha')
-    expect(sesion.puedeEditar).toBe(false)
-    expect(localStorage.getItem('bonanza-pref:rol')).toBe('hincha')
-  })
-
-  it('Mesa con contraseña incorrecta muestra el error y no entra', async () => {
-    const u = userEvent.setup()
-    const nube = sesionFalsa()
-    abrir(nube)
-    await u.click(screen.getByRole('button', { name: /Mesa/ }))
-    await u.type(screen.getByLabelText('Contraseña de la Mesa'), 'mal')
+    abrir(sesionFalsa(), '/mesa')
+    await u.type(campo(), 'mal')
     await u.click(screen.getByRole('button', { name: 'Ingresar' }))
     expect((await screen.findByRole('alert')).textContent).toMatch(/no es correcta/)
-    expect(sesion.rol).toBe(null)
+    expect(portada()).toBe(null)
   })
 
-  it('Mesa con la contraseña correcta puede editar; al salir vuelve a la entrada', async () => {
+  it('en /mesa, la contraseña correcta lleva a la portada como Mesa; al salir queda como Hincha', async () => {
     const u = userEvent.setup()
     const nube = sesionFalsa()
-    abrir(nube)
-    await u.click(screen.getByRole('button', { name: /Mesa/ }))
-    await u.type(screen.getByLabelText('Contraseña de la Mesa'), 'clave')
+    abrir(nube, '/mesa')
+    await u.type(campo(), 'clave')
     await u.click(screen.getByRole('button', { name: 'Ingresar' }))
-    await waitFor(() => expect(sesion.rol).toBe('mesa'))
-    expect(sesion.puedeEditar).toBe(true)
-    await act(async () => { await sesion.salir() })
+    await waitFor(() => expect(salir()).toBeTruthy())
+    expect(campo()).toBe(null)
+    await u.click(salir())
     expect(nube.salirMesa).toHaveBeenCalled()
-    expect(sesion.rol).toBe(null)
+    await waitFor(() => expect(salir()).toBe(null))
+    expect(portada()).toBeTruthy()
+    expect(campo()).toBe(null)
+  })
+
+  it.each(['/', '/hincha', '/mesa'])('%s no le saca la sesión a la Mesa ya ingresada', (ruta) => {
+    abrir(sesionFalsa({ ingresada: true }), ruta)
+    expect(salir()).toBeTruthy()
+    expect(campo()).toBe(null)
   })
 })

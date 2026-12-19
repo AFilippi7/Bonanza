@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Encabezado from './components/layout/Encabezado.jsx'
 import SubirAlCambiar from './components/layout/SubirAlCambiar.jsx'
-import { useSesion, RUTA_HINCHA } from './context/SesionContext.jsx'
+import { useSesion, RUTA_HINCHA, RUTA_MESA } from './context/SesionContext.jsx'
 import { useTorneo } from './context/TorneoContext.jsx'
-import Entrada from './pages/Entrada.jsx'
+import IngresoMesa from './pages/IngresoMesa.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Equipos from './pages/Equipos.jsx'
 import Fixture from './pages/Fixture.jsx'
@@ -48,11 +48,12 @@ function AvisoNubeVacia() {
 
 export default function App() {
   const { rol } = useSesion()
+  const { pathname } = useLocation()
 
   if (rol === 'cargando') {
     return <div className="cargando-app" role="status"><span className="solo-lectores">Cargando…</span></div>
   }
-  if (rol === null) return <Entrada />
+  if (pathname === RUTA_MESA && rol !== 'mesa') return <IngresoMesa />
 
   return (
     <>
@@ -63,7 +64,8 @@ export default function App() {
         <AvisoNubeVacia />
         <Routes>
           <Route path="/" element={<Inicio />} />
-          {/* El link de hinchas ya hizo su trabajo al abrir la app: se limpia la dirección */}
+          {/* Mesa ya ingresada, o link viejo de hinchas: a la portada */}
+          <Route path={RUTA_MESA} element={<Navigate to="/" replace />} />
           <Route path={RUTA_HINCHA} element={<Navigate to="/" replace />} />
           <Route path="/equipos" element={<Equipos />} />
           <Route path="/fixture" element={<Fixture />} />

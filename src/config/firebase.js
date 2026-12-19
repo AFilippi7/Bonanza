@@ -12,5 +12,5 @@ export const FIREBASE_CONFIG = {
 
 // Cuenta de la Mesa (creada en Firebase → Authentication). La contraseña NO va acá:
 // la escribe la Mesa al ingresar y la verifica Firebase.
-export const CUENTA_MESA = 'mesa@bonanzacup.com'
+export const CUENTA_MESA = 'mesa@bonanza-cup.firebaseapp.com'
 

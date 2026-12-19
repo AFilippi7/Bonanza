@@ -24,20 +24,31 @@ const TEXTO_CONEXION = {
   error: 'No se pudo conectar con la nube',
 }
 
-/** Quién está usando la app + si está en línea. */
+/** Mesa: quién es, si está en línea y "Salir". Hincha: nada, salvo un aviso si se cortó la conexión. */
 function Sesion({ onSalir }) {
-  const { rol } = useSesion()
+  const { esMesa } = useSesion()
   const { sincro } = useTorneo()
   const conexion = sincro.error ? 'error' : sincro.conexion
+
+  if (!esMesa) {
+    if (conexion !== 'sin_conexion' && conexion !== 'error') return null
+    return (
+      <span className="sesion__rol" role="status" title="Puede que los datos no estén al día">
+        <span className={`sesion__luz sesion__luz--${conexion}`} aria-hidden="true" />
+        Sin conexión
+      </span>
+    )
+  }
+
   return (
     <div className="sesion">
-      <span className={`sesion__rol sesion__rol--${rol}`}>
+      <span className="sesion__rol sesion__rol--mesa">
         {conexion !== 'local' && (
           <span className={`sesion__luz sesion__luz--${conexion}`} title={TEXTO_CONEXION[conexion]}>
             <span className="solo-lectores">{TEXTO_CONEXION[conexion]}. </span>
           </span>
         )}
-        {rol === 'mesa' ? 'Mesa' : 'Hincha'}
+        Mesa
       </span>
       <button type="button" className="sesion__salir" onClick={onSalir}>Salir</button>
     </div>
