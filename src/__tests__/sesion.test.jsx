@@ -125,9 +125,20 @@ describe('pantalla de entrada', () => {
     sesion = useSesion()
     return null
   }
-  const abrir = (nube) => render(
-    <MemoryRouter><SesionProvider nube={nube}><Entrada /><EspiaSesion /></SesionProvider></MemoryRouter>,
+  const abrir = (nube, ruta = '/') => render(
+    <MemoryRouter initialEntries={[ruta]}><SesionProvider nube={nube}><Entrada /><EspiaSesion /></SesionProvider></MemoryRouter>,
   )
+
+  it('el link de hinchas entra directo como Hincha y lo recuerda', () => {
+    abrir(sesionFalsa(), '/hincha')
+    expect(sesion.rol).toBe('hincha')
+    expect(localStorage.getItem('bonanza-pref:rol')).toBe('hincha')
+  })
+
+  it('el link de hinchas no le saca la sesión a la Mesa', () => {
+    abrir({ ...sesionFalsa(), escucharSesion: (cb) => { cb(true); return () => {} } }, '/hincha')
+    expect(sesion.rol).toBe('mesa')
+  })
 
   it('Hincha entra sin contraseña y se recuerda', async () => {
     const u = userEvent.setup()
