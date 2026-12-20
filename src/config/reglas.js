@@ -6,7 +6,7 @@ export const TORNEO = {
   nombre: 'Bonanza Cup',
   equiposIniciales: 8, // confirmado: el torneo se juega con 8 equipos
   maxEquipos: 8,
-  fases: ['liga'], // playoffs y play-in se agregan más adelante
+  fases: ['liga'], // los playoffs (ver PLAYOFFS) todavía no se juegan: la Mesa solo ve los cruces
   idaYVuelta: false, // confirmado: cada equipo juega una sola vez contra cada rival
 }
 
@@ -60,6 +60,13 @@ export const TABLA = {
   resultadoNoPresentacion: { ganador: 20, perdedor: 0 }, // criterio FIBA
   // Orden de desempate
   desempate: ['puntos', 'diferenciaDePuntos', 'resultadoDirecto', 'puntosAFavor'],
+}
+
+// Eliminación a un solo partido por cruce, con las llaves fijas (como la NBA).
+export const PLAYOFFS = {
+  clasifican: 8,
+  cuartos: [[1, 8], [4, 5], [2, 7], [3, 6]], // puestos de la tabla
+  semifinales: [[0, 1], [2, 3]], // ganadores de qué cuartos (índices de la lista de arriba)
 }
 
 export const ESTADISTICAS = {

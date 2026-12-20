@@ -12,6 +12,7 @@ const SECCIONES = [
   { ruta: '/fixture', texto: 'Fixture' },
   { ruta: '/partido', texto: 'Partido en vivo', vivo: true },
   { ruta: '/posiciones', texto: 'Posiciones' },
+  { ruta: '/playoffs', texto: 'Playoffs', soloMesa: true },
   { ruta: '/estadisticas', texto: 'Estadísticas' },
 ]
 
@@ -72,6 +73,7 @@ function Marca({ compacta = false }) {
 export default function Encabezado() {
   const { estado } = useTorneo()
   const { esMesa, salir } = useSesion()
+  const secciones = SECCIONES.filter((s) => esMesa || !s.soloMesa)
   const ubicacion = useLocation()
   const coincide = useMatch('/partido/:id')
   const partido = coincide ? estado.partidos.find((p) => p.id === coincide.params.id) : null
@@ -107,7 +109,7 @@ export default function Encabezado() {
     window.addEventListener('resize', medir)
     document.fonts?.ready?.then(medir)
     return () => window.removeEventListener('resize', medir)
-  }, [ubicacion.pathname])
+  }, [ubicacion.pathname, esMesa])
 
   // Partido en juego: la barra se esconde y queda solo el logo, que vuelve al fixture.
   if (partido && enCurso(partido)) {
@@ -126,7 +128,7 @@ export default function Encabezado() {
   const cerrarRespaldo = () => dialogoRef.current?.close?.()
 
   return (
-    <header className="encabezado">
+    <header className={`encabezado ${esMesa ? 'encabezado--mesa' : ''}`}>
       <div className="encabezado__interno">
         <Link to="/" className="marca" aria-label={`${TORNEO.nombre}: inicio`}>
           <Marca />
@@ -134,7 +136,7 @@ export default function Encabezado() {
 
         <nav aria-label="Secciones del torneo" className="nav-principal">
           <ul className="nav" ref={listaRef}>
-            {SECCIONES.map((s) => (
+            {secciones.map((s) => (
               <li key={s.ruta}>
                 <NavLink to={s.ruta} className="nav__enlace">
                   {s.texto}
@@ -170,7 +172,7 @@ export default function Encabezado() {
       <nav id="menu-celular" className="menu-celular" data-abierto={menuAbierto} aria-label="Secciones del torneo (menú)">
         <ul>
           <li><NavLink to="/" end className="menu-celular__enlace">Inicio</NavLink></li>
-          {SECCIONES.map((s) => (
+          {secciones.map((s) => (
             <li key={s.ruta}>
               <NavLink to={s.ruta} className="menu-celular__enlace">
                 {s.texto}

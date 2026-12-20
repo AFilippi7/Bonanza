@@ -29,7 +29,7 @@ Se abre en http://localhost:5173. Otros comandos:
 | 5 | Estadísticas: goleadores y triples | Hecha |
 | 6 | Diseño visual y publicación en GitHub Pages | Pendiente |
 
-Quedan fuera por decisión: playoffs y play-in (el formato no está definido) y el registro de pagos.
+Quedan fuera por decisión: el play-in y el registro de pagos.
 
 ## Reglas del torneo
 
@@ -82,6 +82,7 @@ src/
 - Un equipo con partidos en el fixture no se puede eliminar.
 - **Tabla de posiciones** calculada siempre a partir de los partidos. Desempate: puntos, diferencia de puntos, resultado entre los empatados, puntos a favor y, si sigue igual, orden alfabético. El resultado directo se calcula solo con los partidos entre los equipos que siguen empatados en puntos y diferencia.
 - Un partido guarda su marcador final. En la etapa 4, los partidos jugados en vivo van a calcular ese marcador a partir de los eventos (puntos por jugador).
+- **Playoffs** (pestaña visible solo para la Mesa): muestra los cruces que salen de la tabla del momento, a un solo partido y con llaves fijas: 1.º-8.º, 4.º-5.º, 2.º-7.º y 3.º-6.º (`PLAYOFFS` en `reglas.js`). Es solo lectura: todavía no se cargan resultados de playoffs ni se modifica ningún dato.
 
 ## Puntos por jugador y estadísticas
 

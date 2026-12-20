@@ -706,33 +706,40 @@ p { text-wrap: pretty; }
 .boton-menu[aria-expanded='true'] .boton-menu__linea:first-child { transform: translateY(3.5px) rotate(45deg); }
 .boton-menu[aria-expanded='true'] .boton-menu__linea:last-child { transform: translateY(-3.5px) rotate(-45deg); }
 
-.menu-celular { display: none; }
+.menu-celular {
+  display: none; position: absolute; left: 0; right: 0; top: 100%;
+  padding: var(--e2) var(--e4) var(--e6); background: rgba(0, 0, 0, 0.96);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--linea);
+  opacity: 0; transform: translateY(-8px); visibility: hidden;
+  /* salida más rápida que la entrada */
+  transition: opacity 160ms ease, transform 160ms var(--ease-out), visibility 0s linear 160ms;
+}
+.menu-celular[data-abierto='true'] {
+  opacity: 1; transform: none; visibility: visible;
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), visibility 0s;
+}
+.menu-celular ul { list-style: none; margin: 0; padding: 0; }
+.menu-celular li { border-bottom: 1px solid var(--linea); }
+.menu-celular__enlace {
+  display: flex; align-items: center; gap: var(--e3); width: 100%; padding: var(--e3) 0;
+  font-family: var(--fuente-titulo); font-size: 2rem; font-weight: 700; line-height: 1.1; text-transform: uppercase; text-align: left;
+  color: var(--hueso); text-decoration: none; background: none; border: none; cursor: pointer;
+}
+.menu-celular__enlace.active { color: var(--naranja-fuerte); }
+.menu-celular__boton { font-size: 1.25rem; color: var(--gris); }
 @media (max-width: 52rem) {
   .nav-principal, .boton-barra { display: none; }
   .boton-menu { display: inline-flex; }
   .encabezado__interno { justify-content: space-between; }
   .marca { font-size: 1.25rem; }
-  .menu-celular {
-    display: block; position: absolute; left: 0; right: 0; top: 100%;
-    padding: var(--e2) var(--e4) var(--e6); background: rgba(0, 0, 0, 0.96);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--linea);
-    opacity: 0; transform: translateY(-8px); visibility: hidden;
-    /* salida más rápida que la entrada */
-    transition: opacity 160ms ease, transform 160ms var(--ease-out), visibility 0s linear 160ms;
-  }
-  .menu-celular[data-abierto='true'] {
-    opacity: 1; transform: none; visibility: visible;
-    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), visibility 0s;
-  }
-  .menu-celular ul { list-style: none; margin: 0; padding: 0; }
-  .menu-celular li { border-bottom: 1px solid var(--linea); }
-  .menu-celular__enlace {
-    display: flex; align-items: center; gap: var(--e3); width: 100%; padding: var(--e3) 0;
-    font-family: var(--fuente-titulo); font-size: 2rem; font-weight: 700; line-height: 1.1; text-transform: uppercase; text-align: left;
-    color: var(--hueso); text-decoration: none; background: none; border: none; cursor: pointer;
-  }
-  .menu-celular__enlace.active { color: var(--naranja-fuerte); }
-  .menu-celular__boton { font-size: 1.25rem; color: var(--gris); }
+  .menu-celular { display: block; }
+}
+/* La Mesa tiene más pestañas y botones: pasa al menú desplegable antes, para que no se encimen */
+@media (max-width: 74rem) {
+  .encabezado--mesa .nav-principal, .encabezado--mesa .boton-barra { display: none; }
+  .encabezado--mesa .boton-menu { display: inline-flex; }
+  .encabezado--mesa .encabezado__interno { justify-content: space-between; }
+  .encabezado--mesa .menu-celular { display: block; }
 }
 
 /* Partido en juego: la barra vuelve a ser simple (sin fondo fijo) y el logo es la insignia redonda */
@@ -1375,4 +1382,55 @@ button.jugador-hincha__ficha:focus-visible { outline-offset: -3px; }
 @media (min-width: 64rem) and (min-height: 56rem) {
   .consola-vivo--espectador .tablero__equipo .escudo { width: 5rem; height: 5rem; font-size: 1.875rem; }
   .consola-vivo--espectador .tablero--fijo .tablero__nombre { font-size: 2.25rem; }
+}
+
+/* ---------- Playoffs ----------
+   Celular: una ronda debajo de la otra. Pantalla ancha: cuadro que avanza desde los costados hacia la final. */
+.cuadro { display: grid; gap: var(--e8); }
+.ronda { display: grid; gap: var(--e3); }
+.ronda__titulo { margin: 0; text-transform: uppercase; }
+.ronda__llaves { display: grid; gap: var(--e3); list-style: none; margin: 0; padding: 0; }
+.llave { position: relative; display: grid; align-items: center; min-width: 0; }
+.llave__tarjeta { border: 1px solid var(--linea); border-radius: var(--radio-panel); background: var(--cancha); padding: var(--e3) var(--e4); }
+.llave__etiqueta { margin: 0 0 var(--e1); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gris); }
+.llave__lados { list-style: none; margin: 0; padding: 0; }
+.llave__lado { display: flex; align-items: center; gap: var(--e2); min-height: 3.25rem; min-width: 0; }
+.llave__lado + .llave__lado { border-top: 1px solid var(--linea); }
+.llave__puesto { flex: none; width: 1ch; font-family: var(--fuente-titulo); font-size: 1.25rem; font-weight: 700; color: var(--naranja-fuerte); }
+.llave__lado .escudo { flex: none; }
+.llave__nombre { min-width: 0; overflow-wrap: anywhere; font-family: var(--fuente-titulo); font-size: 1.125rem; font-weight: 600; line-height: 1.1; color: var(--blanco); }
+.llave__lado--espera { font-size: var(--t-chico); color: var(--gris); }
+.llave--final .llave__tarjeta { background: var(--naranja-afiche); border-color: var(--naranja-afiche); }
+.llave--final .llave__etiqueta { font-family: var(--fuente-titulo); font-size: 1.75rem; font-weight: 700; line-height: 1; letter-spacing: 0; color: var(--negro); }
+.llave--final .llave__lado { color: var(--negro); font-weight: 600; }
+.llave--final .llave__lado + .llave__lado { border-top-color: rgba(0, 0, 0, 0.35); }
+
+@media (max-width: 63.99rem) { .llave--final .llave__etiqueta { display: none; } }
+@media (min-width: 40rem) and (max-width: 63.99rem) { .ronda__llaves { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+@media (min-width: 64rem) {
+  .cuadro {
+    --paso: 1.75rem; --union: #4a4a4a;
+    grid-template-columns: 1.15fr 0.9fr 0.95fr 0.9fr 1.15fr; grid-template-rows: 1fr 1fr; gap: var(--e6) var(--paso);
+    grid-template-areas: "c1 s1 f s2 c3" "c2 s1 f s2 c4";
+  }
+  .ronda, .ronda__llaves { display: contents; }
+  .ronda__titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .llave--cuartos-1 { grid-area: c1; } .llave--cuartos-2 { grid-area: c2; }
+  .llave--cuartos-3 { grid-area: c3; } .llave--cuartos-4 { grid-area: c4; }
+  .llave--semifinal-1 { grid-area: s1; } .llave--semifinal-2 { grid-area: s2; }
+  .llave--final { grid-area: f; }
+
+  /* Líneas que unen cada cruce con el siguiente */
+  .llave::before, .llave::after { content: ''; position: absolute; width: calc(var(--paso) / 2); border: 0 solid var(--union); pointer-events: none; }
+  .llave--final::before, .llave--final::after, [class*='llave--cuartos']::before { display: none; }
+  [class*='llave--cuartos']::after { height: calc(50% + var(--e6) / 2); }
+  .llave--cuartos-1::after, .llave--cuartos-3::after { top: 50%; border-top-width: 1px; }
+  .llave--cuartos-2::after, .llave--cuartos-4::after { bottom: 50%; border-bottom-width: 1px; }
+  .llave--cuartos-1::after, .llave--cuartos-2::after { left: 100%; border-right-width: 1px; }
+  .llave--cuartos-3::after, .llave--cuartos-4::after { right: 100%; border-left-width: 1px; }
+  [class*='llave--semifinal']::before, [class*='llave--semifinal']::after { top: 50%; border-top-width: 1px; }
+  [class*='llave--semifinal']::before { right: 100%; }
+  [class*='llave--semifinal']::after { left: 100%; }
+  .llave--semifinal-1::after, .llave--semifinal-2::before { width: var(--paso); }
 }

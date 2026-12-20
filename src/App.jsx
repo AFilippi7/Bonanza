@@ -11,6 +11,7 @@ import Fixture from './pages/Fixture.jsx'
 import PartidoEnVivo from './pages/PartidoEnVivo.jsx'
 import Posiciones from './pages/Posiciones.jsx'
 import Estadisticas from './pages/Estadisticas.jsx'
+import Playoffs from './pages/Playoffs.jsx'
 
 /** La primera vez: la nube está vacía y la Mesa sube el torneo que tiene en este navegador. */
 function AvisoNubeVacia() {
@@ -47,7 +48,7 @@ function AvisoNubeVacia() {
 }
 
 export default function App() {
-  const { rol } = useSesion()
+  const { rol, esMesa } = useSesion()
   const { pathname } = useLocation()
 
   if (rol === 'cargando') {
@@ -73,6 +74,8 @@ export default function App() {
           <Route path="/partido/:id" element={<PartidoEnVivo />} />
           <Route path="/posiciones" element={<Posiciones />} />
           <Route path="/estadisticas" element={<Estadisticas />} />
+          {/* Por ahora solo para la Mesa: un hincha con el link cae en la portada */}
+          {esMesa && <Route path="/playoffs" element={<Playoffs />} />}
           <Route path="*" element={<Inicio />} />
         </Routes>
       </main>
