@@ -1434,3 +1434,50 @@ button.jugador-hincha__ficha:focus-visible { outline-offset: -3px; }
   [class*='llave--semifinal']::after { left: 100%; }
   .llave--semifinal-1::after, .llave--semifinal-2::before { width: var(--paso); }
 }
+
+/* ---------- Partidos en la portada ----------
+   Mismo estilo que los flyers: fondo de estadio a oscuras, escudos grandes y texto sobre una franja naranja. */
+.fechas { display: grid; gap: var(--e4); }
+.fecha {
+  display: grid; align-content: start; gap: var(--e4); min-width: 0; padding: var(--e6) var(--e4);
+  border: 1px solid #222; border-radius: var(--radio-panel);
+  background: radial-gradient(120% 22rem at 50% -8rem, #2c2c2c, transparent 75%), #0c0c0c;
+}
+.fecha__cabecera { display: grid; justify-items: center; gap: var(--e2); text-align: center; }
+.fecha__titulo { margin: 0; font-size: clamp(2rem, 7vw, 2.75rem); line-height: 1; text-transform: uppercase; }
+.fecha__titulo span { padding: 0 0.2em; background: linear-gradient(transparent 42%, var(--naranja-afiche) 42%, var(--naranja-afiche) 94%, transparent 94%); }
+.fecha__cuando { margin: 0; color: var(--hueso); }
+.fecha__lista { display: grid; list-style: none; margin: 0; padding: 0; }
+.fecha__lista li + li { border-top: 1px solid #262626; }
+
+.cruce { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--e2); padding: var(--e4) 0; }
+.cruce__equipo { display: grid; justify-items: center; gap: var(--e2); min-width: 0; text-align: center; }
+.cruce__nombre { max-width: 100%; min-height: 2.2em; font-family: var(--fuente-titulo); font-size: 1.0625rem; font-weight: 600; line-height: 1.1; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; color: var(--blanco); }
+.cruce__equipo--pierde .cruce__nombre { color: var(--gris); }
+.cruce__centro { display: grid; justify-items: center; gap: var(--e1); min-width: 6rem; padding-bottom: 2rem; font-family: var(--fuente-titulo); font-weight: 700; text-transform: uppercase; color: var(--blanco); }
+.cruce__hora { padding: 0.1em 0.45em; background: var(--naranja-afiche); color: var(--negro); font-size: 1.375rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cruce__vs { font-size: 1.25rem; line-height: 1.1; }
+.cruce__marcador { font-size: clamp(2rem, 8vw, 2.5rem); line-height: 1; white-space: nowrap; }
+.cruce__fecha { font-family: var(--fuente-texto); font-size: var(--t-chico); font-weight: 400; text-transform: none; color: var(--hueso); }
+
+/* El que se está jugando va primero y en naranja, para que se vea apenas se baja */
+.fecha--vivo { justify-items: stretch; border-color: var(--naranja-afiche); background: var(--naranja-afiche); }
+.fecha__en-vivo { display: flex; align-items: center; justify-content: center; gap: var(--e2); margin: 0; font-family: var(--fuente-titulo); font-size: 1.5rem; font-weight: 700; line-height: 1; text-transform: uppercase; color: var(--negro); }
+.fecha__punto { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--negro); animation: latido-punto 1.2s ease-in-out infinite; }
+.fecha--vivo .cruce { padding: 0; }
+.fecha--vivo .cruce__nombre, .fecha--vivo .cruce__centro, .fecha--vivo .cruce__fecha { color: var(--negro); }
+.fecha--vivo .cruce__marcador { font-size: clamp(3rem, 14vw, 5.5rem); }
+.fecha__ver {
+  justify-self: center; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--e6); border-radius: var(--radio-campo);
+  background: var(--negro); color: var(--blanco); font-weight: 600; text-decoration: none; transition: transform 160ms var(--ease-out);
+}
+.fecha__ver:active { transform: scale(0.97); }
+.fecha__ver:focus-visible { outline-color: var(--blanco); }
+
+@media (min-width: 56rem) {
+  .fechas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fecha { padding: var(--e8) var(--e6) var(--e4); }
+  .fecha--vivo, .fecha:only-child { grid-column: 1 / -1; }
+  .fecha--vivo { padding-bottom: var(--e6); }
+  .cruce__nombre { font-size: 1.1875rem; }
+}

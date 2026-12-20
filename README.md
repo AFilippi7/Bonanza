@@ -83,6 +83,7 @@ src/
 - **Tabla de posiciones** calculada siempre a partir de los partidos. Desempate: puntos, diferencia de puntos, resultado entre los empatados, puntos a favor y, si sigue igual, orden alfabético. El resultado directo se calcula solo con los partidos entre los equipos que siguen empatados en puntos y diferencia.
 - Un partido guarda su marcador final. En la etapa 4, los partidos jugados en vivo van a calcular ese marcador a partir de los eventos (puntos por jugador).
 - **Playoffs** (pestaña visible solo para la Mesa): muestra los cruces que salen de la tabla del momento, a un solo partido y con llaves fijas: 1.º-8.º, 4.º-5.º, 2.º-7.º y 3.º-6.º (`PLAYOFFS` en `reglas.js`). Es solo lectura: todavía no se cargan resultados de playoffs ni se modifica ningún dato.
+- **Portada**: debajo del afiche muestra el partido en vivo con su marcador, los últimos resultados a la izquierda y la próxima fecha a la derecha. Sale sola de los partidos cargados.
 
 ## Puntos por jugador y estadísticas
 

@@ -257,3 +257,24 @@ export function jornadasAgrupadas(estado) {
       }
     })
 }
+
+/**
+ * Lo que muestra la portada: partidos en curso, lo que falta jugar de la próxima jornada
+ * y los resultados de la última jornada con partidos terminados. Cada grupo es { jornada, fecha, partidos } o null.
+ */
+export function partidosDePortada(estado) {
+  const partidos = partidosDe(estado)
+  const grupo = (estadoPartido, elegir) => {
+    const lista = partidos.filter((p) => p.estado === estadoPartido)
+    if (lista.length === 0) return null
+    const jornada = elegir(...lista.map((p) => p.jornada))
+    const orden = (p) => `${p.fecha || '9999'} ${p.hora || '99'}`
+    const deLaJornada = lista.filter((p) => p.jornada === jornada).sort((a, b) => orden(a).localeCompare(orden(b)))
+    return { jornada, fecha: deLaJornada[0].fecha || '', partidos: deLaJornada }
+  }
+  return {
+    enCurso: partidos.filter((p) => p.estado === 'en_juego' || p.estado === 'en_revision'),
+    proxima: grupo('programado', Math.min),
+    ultima: grupo('finalizado', Math.max),
+  }
+}

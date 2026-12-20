@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { TORNEO, PARTIDO } from '../config/reglas.js'
 import { useTorneo } from '../context/TorneoContext.jsx'
 import { gsap, useGSAP, puedeAnimar, revelarTitulo, revelarAlScroll } from '../utils/animaciones.js'
+import PartidosPortada from '../components/partido/PartidosPortada.jsx'
 import mano from '../assets/mano-pelota.webp'
 
 // `hincha`: texto para quien solo mira (si no está, se usa el mismo)
@@ -35,6 +36,8 @@ export default function Inicio() {
     gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: escena, start: 'top 80px', end: 'bottom bottom', scrub: 0.6 } })
       .fromTo(q('.afiche__mano'), { yPercent: 40, rotate: -4, scale: 0.9 }, { yPercent: 0, rotate: 0, scale: 1 }, 0)
 
+    revelarAlScroll(q('.fecha'), { y: 36, stagger: 0.12 })
+
     // "Todo el torneo": el título se revela al llegar y los accesos aparecen en cascada.
     const [tituloSeccion] = q('.seccion__titulo')
     revelarTitulo(tituloSeccion, { scrollTrigger: { trigger: tituloSeccion, start: 'top 88%' } })
@@ -62,6 +65,8 @@ export default function Inicio() {
           </div>
         </div>
       </section>
+
+      <PartidosPortada />
 
       <p className="bajada-torneo">
         Liga de {TORNEO.equiposIniciales} equipos, todos contra todos a una sola rueda.
