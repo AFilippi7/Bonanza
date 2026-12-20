@@ -48,7 +48,7 @@ describe('tabla de posiciones', () => {
     expect(t.map((f) => f.equipoId)).toEqual(['a', 'b', 'c'])
   })
 
-  it('desempata por resultado directo antes que por diferencia', () => {
+  it('desempata por diferencia de puntos antes que por resultado directo', () => {
     const equipos = [eq('a', 'A'), eq('b', 'B'), eq('c', 'C'), eq('d', 'D')]
     const partidos = [
       jugado('b', 'a', 61, 60), // B le gana a A
@@ -62,8 +62,29 @@ describe('tabla de posiciones', () => {
     const a = fila(t, 'a')
     const b = fila(t, 'b')
     expect(a.pts).toBe(b.pts)
-    expect(a.dif).toBeGreaterThan(b.dif) // A tiene mejor diferencia general...
-    expect(fila(t, 'b').posicion).toBeLessThan(fila(t, 'a').posicion) // ...pero B ganó el cruce directo
+    expect(a.dif).toBeGreaterThan(b.dif)
+    expect(a.posicion).toBeLessThan(b.posicion) // B ganó el cruce, pero A tiene mejor diferencia
+  })
+
+  it('con los mismos puntos y diferencia, decide el cruce entre ellos', () => {
+    const t = calcularTabla([eq('a'), eq('b'), eq('c'), eq('d')], [
+      jugado('b', 'a', 60, 50), // B le gana a A
+      jugado('d', 'b', 54, 50), // B: 3 puntos, +6
+      jugado('a', 'c', 66, 50), // A: 3 puntos, +6 y más puntos a favor que B
+    ])
+    expect(t.map((f) => f.equipoId)).toEqual(['b', 'a', 'd', 'c'])
+  })
+
+  it('tabla real tras la jornada 2: entre los que tienen 2 puntos manda la diferencia', () => {
+    const equipos = ['last', 'banda', 'gallineta', 'prodas', 'union', 'zona', 'bonanza', 'nonina'].map((id) => eq(id))
+    const t = calcularTabla(equipos, [
+      jugado('last', 'banda', 49, 35), jugado('gallineta', 'zona', 58, 45), jugado('prodas', 'union', 37, 33),
+      jugado('bonanza', 'nonina', 50, 26), jugado('last', 'union', 33, 29), jugado('banda', 'zona', 70, 58),
+    ])
+    expect(t.map((f) => [f.equipoId, f.pts, f.dif])).toEqual([
+      ['last', 4, 18], ['banda', 3, -2], ['bonanza', 2, 24], ['gallineta', 2, 13],
+      ['prodas', 2, 4], ['union', 2, -8], ['zona', 2, -25], ['nonina', 1, -24],
+    ])
   })
 
   it('si todo es igual, ordena alfabéticamente', () => {

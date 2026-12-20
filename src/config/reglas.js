@@ -59,7 +59,7 @@ export const TABLA = {
   puntosNoPresentacion: 0,
   resultadoNoPresentacion: { ganador: 20, perdedor: 0 }, // criterio FIBA
   // Orden de desempate
-  desempate: ['puntos', 'resultadoDirecto', 'diferenciaDePuntos', 'puntosAFavor'],
+  desempate: ['puntos', 'diferenciaDePuntos', 'resultadoDirecto', 'puntosAFavor'],
 }
 
 export const ESTADISTICAS = {

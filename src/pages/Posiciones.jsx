@@ -40,7 +40,7 @@ export default function Posiciones() {
         <TablaPosiciones />
         <p className="nota">
           Victoria {TABLA.puntosVictoria} puntos, derrota {TABLA.puntosDerrota}, no presentación {TABLA.puntosNoPresentacion}.
-          Desempate: resultado entre los equipos empatados, diferencia de puntos y puntos a favor.
+          Desempate: diferencia de puntos, resultado entre los equipos empatados y puntos a favor.
         </p>
       </section>
     </div>

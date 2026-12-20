@@ -35,10 +35,29 @@ function puntosEntreEmpatados(ids, partidos) {
   return puntos
 }
 
+// Valor de cada fila según el criterio (más alto = mejor puesto). Recibe el grupo todavía empatado.
+const CRITERIOS = {
+  puntos: () => (f) => f.pts,
+  diferenciaDePuntos: () => (f) => f.dif,
+  resultadoDirecto: (grupo, jugados) => {
+    const directo = puntosEntreEmpatados(grupo.map((f) => f.equipoId), jugados)
+    return (f) => directo[f.equipoId]
+  },
+  puntosAFavor: () => (f) => f.pf,
+}
+
+/** Ordena por el primer criterio y, a los que siguen iguales, los desempata con los siguientes. */
+function ordenar(grupo, [criterio, ...siguientes], jugados) {
+  if (grupo.length < 2 || !criterio) return grupo
+  const valor = CRITERIOS[criterio](grupo, jugados)
+  const valores = [...new Set(grupo.map(valor))].sort((a, b) => b - a)
+  return valores.flatMap((v) => ordenar(grupo.filter((f) => valor(f) === v), siguientes, jugados))
+}
+
 /**
  * Devuelve las filas ordenadas, con `posicion` (1 = líder).
- * Desempate (ver TABLA.desempate): puntos, resultado entre los empatados,
- * diferencia de puntos, puntos a favor y, si sigue igual, orden alfabético.
+ * Orden (ver TABLA.desempate): puntos, diferencia de puntos, resultado entre los
+ * que siguen empatados, puntos a favor y, si sigue igual, orden alfabético.
  */
 export function calcularTabla(equipos, partidos) {
   const filas = new Map(equipos.map((e) => [e.id, fila(e.id)]))
@@ -52,33 +71,8 @@ export function calcularTabla(equipos, partidos) {
     sumar(filas.get(p.visitaId), p.marcador.visita, p.marcador.local, p.noPresentado === 'visita')
   })
 
-  const porPuntos = [...filas.values()].sort((a, b) => b.pts - a.pts)
-
-  // Se agrupan los equipos con los mismos puntos y se desempata dentro de cada grupo.
-  const ordenados = []
-  for (let i = 0; i < porPuntos.length; ) {
-    let j = i
-    while (j < porPuntos.length && porPuntos[j].pts === porPuntos[i].pts) j++
-    const grupo = porPuntos.slice(i, j)
-
-    if (grupo.length > 1) {
-      const directo = puntosEntreEmpatados(grupo.map((f) => f.equipoId), jugados)
-      const criterios = {
-        resultadoDirecto: (a, b) => directo[b.equipoId] - directo[a.equipoId],
-        diferenciaDePuntos: (a, b) => b.dif - a.dif,
-        puntosAFavor: (a, b) => b.pf - a.pf,
-      }
-      grupo.sort((a, b) => {
-        for (const criterio of TABLA.desempate) {
-          const resultado = criterios[criterio]?.(a, b) ?? 0
-          if (resultado !== 0) return resultado
-        }
-        return nombre.get(a.equipoId).localeCompare(nombre.get(b.equipoId), 'es')
-      })
-    }
-    ordenados.push(...grupo)
-    i = j
-  }
+  const alfabetico = [...filas.values()].sort((a, b) => nombre.get(a.equipoId).localeCompare(nombre.get(b.equipoId), 'es'))
+  const ordenados = ordenar(alfabetico, TABLA.desempate, jugados)
 
   return ordenados.map((f, i) => ({ ...f, posicion: i + 1 }))
 }

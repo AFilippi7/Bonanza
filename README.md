@@ -80,7 +80,7 @@ src/
 - Validaciones: local y visita distintos, un cruce no se repite (ida sola) y un equipo no juega dos veces en la misma jornada.
 - **Resultados finales a mano**: sirve para los partidos ya jugados antes de empezar a usar la web. Se puede corregir o anular. No se aceptan empates; la no presentación se carga como 20-0 y suma 0 puntos.
 - Un equipo con partidos en el fixture no se puede eliminar.
-- **Tabla de posiciones** calculada siempre a partir de los partidos. Desempate: puntos, resultado entre los empatados, diferencia de puntos, puntos a favor y, si sigue igual, orden alfabético. Con 3 o más equipos empatados, el resultado directo se calcula con los partidos entre todos ellos juntos.
+- **Tabla de posiciones** calculada siempre a partir de los partidos. Desempate: puntos, diferencia de puntos, resultado entre los empatados, puntos a favor y, si sigue igual, orden alfabético. El resultado directo se calcula solo con los partidos entre los equipos que siguen empatados en puntos y diferencia.
 - Un partido guarda su marcador final. En la etapa 4, los partidos jugados en vivo van a calcular ese marcador a partir de los eventos (puntos por jugador).
 
 ## Puntos por jugador y estadísticas
