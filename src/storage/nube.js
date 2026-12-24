@@ -12,7 +12,7 @@ import {
   doc, collection, onSnapshot, writeBatch, getDocs, serverTimestamp,
 } from 'firebase/firestore'
 import {
-  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
+  initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut,
 } from 'firebase/auth'
 import { FIREBASE_CONFIG, CUENTA_MESA } from '../config/firebase.js'
 
@@ -27,7 +27,9 @@ function conectar() {
   const db = initializeFirestore(app, {
     localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
   })
-  servicios = { db, auth: getAuth(app) }
+  // Sin getAuth: así no se descarga el código de Google para ventanas emergentes (solo se entra con contraseña).
+  const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
+  servicios = { db, auth }
   return servicios
 }
 

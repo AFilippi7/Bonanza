@@ -30,7 +30,7 @@ export default function Inicio() {
     gsap.timeline({ defaults: { ease: 'expo.out' } })
       .from(afiche, { clipPath: 'inset(0% 0% 100% 0% round 10px)', duration: 1, clearProps: 'clipPath' }, 0)
       .from(q('.afiche__mano img'), { yPercent: 70, duration: 1.3 }, 0.35)
-    revelarTitulo(q('.afiche__palabra'), { delay: 0.3, stagger: 0.04, duration: 1.1 })
+    revelarTitulo(q('.afiche__palabra'), { delay: 0.3, stagger: 0.04, duration: 1.1, aria: 'none' })
 
     // Scroll: el afiche queda fijo (position: sticky) mientras la mano levanta la pelota hasta tapar las letras.
     escena.classList.add('escena--animada')

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Las pantallas usan #/ (HashRouter), que los buscadores no separan: hay una sola dirección para listar. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://bonanza-cup.web.app/</loc></url>
+</urlset>

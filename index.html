@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#000000" />
     <title>Bonanza Cup</title>
     <meta name="description" content="Torneo de básquet Bonanza Cup: partidos en vivo, fixture y posiciones." />
-    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Bonanza Cup" />
@@ -16,12 +16,16 @@
     <meta property="og:image" content="https://bonanza-cup.web.app/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Flyer del torneo de básquet Bonanza Cup" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://bonanza-cup.web.app/" />
+    <!-- La imagen principal de la portada se pide antes de que cargue el JavaScript -->
+    <link rel="preload" as="image" href="/src/assets/mano-pelota.webp" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
     <!-- Solo las letras de "BONANZA CUP", para el afiche de la portada -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&text=ABCNOPUZ&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&text=ABCNOPUZ&display=swap" media="print" onload="this.media='all'" />
   </head>
   <body>
     <div id="root"></div>

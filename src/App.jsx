@@ -13,6 +13,9 @@ import PartidoEnVivo from './pages/PartidoEnVivo.jsx'
 import Posiciones from './pages/Posiciones.jsx'
 import Estadisticas from './pages/Estadisticas.jsx'
 import Playoffs from './pages/Playoffs.jsx'
+import { Privacidad, Terminos } from './pages/Legal.jsx'
+import NoEncontrada from './pages/NoEncontrada.jsx'
+import PiePagina from './components/layout/PiePagina.jsx'
 
 /** La primera vez: la nube está vacía y la Mesa sube el torneo que tiene en este navegador. */
 function AvisoNubeVacia() {
@@ -77,10 +80,13 @@ export default function App() {
           <Route path="/posiciones" element={<Posiciones />} />
           <Route path="/estadisticas" element={<Estadisticas />} />
           {/* Por ahora solo para la Mesa: un hincha con el link cae en la portada */}
-          {esMesa && <Route path="/playoffs" element={<Playoffs />} />}
-          <Route path="*" element={<Inicio />} />
+          <Route path="/playoffs" element={esMesa ? <Playoffs /> : <Navigate to="/" replace />} />
+          <Route path="/privacidad" element={<Privacidad />} />
+          <Route path="/terminos" element={<Terminos />} />
+          <Route path="*" element={<NoEncontrada />} />
         </Routes>
       </main>
+      <PiePagina />
     </>
   )
 }

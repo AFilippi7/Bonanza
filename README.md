@@ -128,3 +128,9 @@ Desde la sección Jornada (botón *Partido en vivo*) o desde la sección *Partid
 ## Publicar en GitHub Pages
 
 Después de `npm run build`, publicar el contenido de `dist/` (por ejemplo con la rama `gh-pages`). Como los datos viven en el navegador de cada persona, cada visitante ve su propia copia vacía: la web la usa quien carga los partidos.
+
+## Antes de difundir la página
+
+- Privacidad (`#/privacidad`) y términos (`#/terminos`) están en `src/pages/Legal.jsx`: actualizar el texto y la fecha si cambia qué datos se guardan.
+- El aviso de cookies y el pie están en `PiePagina.jsx`; no aparecen en el partido en vivo.
+- `public/404.html`, `robots.txt` y `sitemap.xml` se publican tal cual. HTTPS lo fuerza Firebase Hosting.

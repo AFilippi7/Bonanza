@@ -29,11 +29,12 @@ const EASE = 'power3.out'
  */
 export function revelarTitulo(elemento, opciones = {}) {
   if (!elemento) return null
+  const { aria = 'auto', ...animacion } = opciones
   return SplitText.create(elemento, {
     type: 'chars,words',
     mask: 'chars',
     autoSplit: true,
-    aria: 'auto', // los lectores de pantalla siguen leyendo la palabra completa
+    aria, // 'auto': los lectores de pantalla siguen leyendo la palabra completa
     onSplit: (corte) =>
       gsap.from(corte.chars, {
         yPercent: 110,
@@ -41,7 +42,7 @@ export function revelarTitulo(elemento, opciones = {}) {
         duration: 0.9,
         ease: 'expo.out',
         stagger: 0.035,
-        ...opciones,
+        ...animacion,
       }),
   })
 }

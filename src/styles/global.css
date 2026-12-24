@@ -1502,3 +1502,16 @@ button.jugador-hincha__ficha:focus-visible { outline-offset: -3px; }
 .equipo-fecha__fila--gano .equipo-fecha__resultado { color: var(--ok); font-weight: 600; }
 .equipo-fecha__fila--perdio .equipo-fecha__resultado { color: var(--hueso); }
 .fecha-partido__jornada { display: block; padding-top: var(--e3); text-align: center; font-family: var(--fuente-titulo); font-size: var(--t-chico); font-weight: 600; text-transform: uppercase; color: var(--gris); }
+
+/* ---------- Pie, aviso de cookies y páginas legales ---------- */
+.pie { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e6); padding: var(--e4); border-top: 1px solid var(--linea); font-size: var(--t-chico); }
+.pie a { color: var(--gris); padding-block: var(--e2); }
+.aviso-cookies {
+  position: sticky; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: var(--e3); padding: var(--e3) var(--e4) max(var(--e3), env(safe-area-inset-bottom));
+  background: var(--cancha); border-top: 1px solid var(--naranja); font-size: var(--t-chico);
+}
+.aviso-cookies p { margin: 0; max-width: 70ch; }
+.aviso-cookies a { color: var(--hueso); }
+.legal h2 { margin: var(--e6) 0 var(--e2); }
+.legal h2:first-child { margin-top: 0; }
