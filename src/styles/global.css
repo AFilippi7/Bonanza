@@ -727,19 +727,17 @@ p { text-wrap: pretty; }
 }
 .menu-celular__enlace.active { color: var(--naranja-fuerte); }
 .menu-celular__boton { font-size: 1.25rem; color: var(--gris); }
-@media (max-width: 52rem) {
+@media (max-width: 60rem) {
   .nav-principal, .boton-barra { display: none; }
   .boton-menu { display: inline-flex; }
   .encabezado__interno { justify-content: space-between; }
   .marca { font-size: 1.25rem; }
   .menu-celular { display: block; }
 }
-/* La Mesa tiene más pestañas y botones: pasa al menú desplegable antes, para que no se encimen */
-@media (max-width: 74rem) {
-  .encabezado--mesa .nav-principal, .encabezado--mesa .boton-barra { display: none; }
-  .encabezado--mesa .boton-menu { display: inline-flex; }
-  .encabezado--mesa .encabezado__interno { justify-content: space-between; }
-  .encabezado--mesa .menu-celular { display: block; }
+/* La Mesa tiene una pestaña y dos botones más, que no entran en una fila: las pestañas van abajo */
+@media (min-width: 60.01rem) {
+  .encabezado--mesa .encabezado__interno { flex-wrap: wrap; justify-content: space-between; row-gap: var(--e2); }
+  .encabezado--mesa .nav-principal { order: 1; flex-basis: 100%; }
 }
 
 /* Partido en juego: la barra vuelve a ser simple (sin fondo fijo) y el logo es la insignia redonda */
@@ -764,7 +762,7 @@ p { text-wrap: pretty; }
 /* Nota al pie (reglas, aclaraciones): presente pero sin competir con el contenido */
 .nota { margin: 0; font-size: var(--t-chico); color: var(--gris); max-width: 70ch; }
 /* Menú del celular opaco: un desenfoque dentro de otro (la barra ya lo tiene) se ve transparente en Chrome */
-@media (max-width: 52rem) { .menu-celular { background: var(--negro); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6); } }
+@media (max-width: 60rem) { .menu-celular { background: var(--negro); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6); } }
 
 /* =========================================================================
    Partido en vivo: rediseño visual (emil-design-eng + web-typography + microinteractions).
