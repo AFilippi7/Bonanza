@@ -42,7 +42,7 @@ export default function Estadisticas() {
         {incompleto && (
           <p className="aviso">
             Los rankings están incompletos: faltan los puntos por jugador de {jugados - conPlanilla} partidos.
-            Se cargan desde el Fixture, con el botón Puntos por jugador.
+            Se cargan desde la sección Jornada, con el botón Puntos por jugador.
           </p>
         )}
       </CabeceraPagina>

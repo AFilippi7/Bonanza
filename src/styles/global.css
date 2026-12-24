@@ -1481,3 +1481,24 @@ button.jugador-hincha__ficha:focus-visible { outline-offset: -3px; }
   .fecha--vivo { padding-bottom: var(--e6); }
   .cruce__nombre { font-size: 1.1875rem; }
 }
+
+/* ---------- Fecha: partidos de la jornada y resultados por equipo ---------- */
+.fecha-lista { display: grid; list-style: none; margin: 0; padding: 0; }
+.fecha-partido + .fecha-partido { border-top: 1px solid #262626; }
+.fecha-equipos { display: grid; gap: var(--e4); min-width: 0; }
+.fecha-equipos__titulo { margin: 0; font-size: clamp(2rem, 6vw, 2.5rem); line-height: 1; text-transform: uppercase; }
+.equipos-fecha { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e4); }
+@media (min-width: 48rem) { .equipos-fecha { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .equipos-fecha { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.equipo-fecha { display: grid; gap: var(--e3); align-content: start; min-width: 0; }
+.equipo-fecha__cabecera { display: flex; align-items: center; gap: var(--e3); min-width: 0; }
+.equipo-fecha__cabecera h3 { margin: 0; font-family: var(--fuente-titulo); font-size: 1.25rem; line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
+.equipo-fecha__cabecera p { margin: 0; font-size: var(--t-chico); }
+.equipo-fecha__lista { list-style: none; margin: 0; padding: 0; display: grid; }
+.equipo-fecha__fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: var(--e2); padding: var(--e2) 0; border-top: 1px solid #262626; font-size: var(--t-chico); }
+.equipo-fecha__jornada { font-family: var(--fuente-titulo); font-weight: 700; color: var(--gris); }
+.equipo-fecha__rival { min-width: 0; overflow-wrap: anywhere; color: var(--hueso); }
+.equipo-fecha__resultado { white-space: nowrap; color: var(--gris); font-variant-numeric: tabular-nums; }
+.equipo-fecha__fila--gano .equipo-fecha__resultado { color: var(--ok); font-weight: 600; }
+.equipo-fecha__fila--perdio .equipo-fecha__resultado { color: var(--hueso); }
+.fecha-partido__jornada { display: block; padding-top: var(--e3); text-align: center; font-family: var(--fuente-titulo); font-size: var(--t-chico); font-weight: 600; text-transform: uppercase; color: var(--gris); }

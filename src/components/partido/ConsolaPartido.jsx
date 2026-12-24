@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { PARTIDO, PLANTEL } from '../../config/reglas.js'
 import { useTorneo } from '../../context/TorneoContext.jsx'
 import {
-  textoErrorVivo, marcadorEnVivo, segundosTiempoMuerto, siguientePartidoDeLaJornada,
+  textoErrorVivo, marcadorEnVivo, segundosTiempoMuerto, siguientePartidoDeLaJornada, eliminadosDe,
 } from '../../services/envivo.js'
 import { etiquetaPeriodo } from '../../games/partidoVivo.js'
 import { segundosRestantes } from '../../games/reloj.js'
@@ -35,7 +35,7 @@ export default function ConsolaPartido({ partido }) {
         <section className="panel">
           <h2>Todavía no empezó</h2>
           <p>Cuando la Mesa arranque el partido, acá vas a ver el marcador y el reloj en vivo.</p>
-          <div className="acciones"><Link className="boton" to="/fixture">Ver el fixture</Link></div>
+          <div className="acciones"><Link className="boton" to="/fixture">Ver las jornadas</Link></div>
         </section>
       </>
     )
@@ -77,14 +77,14 @@ export default function ConsolaPartido({ partido }) {
           <div className="acciones">
             <Link className="boton boton--primario" to="/posiciones">Ver posiciones</Link>
             <Link className="boton" to="/estadisticas">Ver estadísticas</Link>
-            <Link className="boton" to="/fixture">Volver al fixture</Link>
+            <Link className="boton" to="/fixture">Volver a Jornada</Link>
             {partido.vivo && puedeEditar && (
               <button type="button" className="boton" onClick={() => acciones.reabrirEnRevision(partido.id)}>
                 Reabrir para corregir
               </button>
             )}
           </div>
-          {!partido.vivo && puedeEditar && <p className="pendiente">Este partido se cargó a mano: se corrige desde el Fixture.</p>}
+          {!partido.vivo && puedeEditar && <p className="pendiente">Este partido se cargó a mano: se corrige desde la sección Jornada.</p>}
         </section>
       </>
     )
@@ -114,6 +114,13 @@ function Tablero({ partido, local, visita }) {
   const segundosMuerto = segundosTiempoMuerto(vivo, ahora)
   const marcador = marcadorEnVivo(estado, partido)
   const nombreDe = (lado) => (lado === 'local' ? local.nombre : visita.nombre)
+  const porTiempoMuerto = vivo.quintetoPendiente === 'tiempo_muerto'
+  const eliminados = eliminadosDe(vivo)
+  // Los eliminados no se precargan: hay que elegir quién entra en su lugar.
+  const quintetoActual = {
+    local: vivo.enCancha.local.filter((id) => !eliminados.has(id)),
+    visita: vivo.enCancha.visita.filter((id) => !eliminados.has(id)),
+  }
 
   // Al llegar a cero el reloj se pausa solo.
   useEffect(() => {
@@ -127,9 +134,11 @@ function Tablero({ partido, local, visita }) {
   useEffect(() => {
     if (puedeEditar && !enRevision && muertoActivo && segundosMuerto === 0) {
       acciones.cerrarTiempoMuerto(partido.id)
-      setMensaje('Terminó el tiempo muerto. Para seguir, iniciá el reloj.')
+      setMensaje(porTiempoMuerto
+        ? 'Terminó el tiempo muerto. Confirmá el quinteto para seguir.'
+        : 'Terminó el tiempo muerto. Para seguir, iniciá el reloj.')
     }
-  }, [segundosMuerto, muertoActivo, enRevision, partido.id, acciones, puedeEditar])
+  }, [segundosMuerto, muertoActivo, enRevision, porTiempoMuerto, partido.id, acciones, puedeEditar])
 
   function ejecutar(accion, alOk) {
     const r = accion()
@@ -189,7 +198,7 @@ function Tablero({ partido, local, visita }) {
               {formatearReloj(segundos)}
             </span>
             <span className={`etiqueta ${!enRevision && vivo.reloj.corriendo ? 'etiqueta--en-juego' : ''}`}>{enRevision ? 'En revisión' : vivo.reloj.corriendo ? 'En juego' : 'Reloj en pausa'}</span>
-            {puedeEditar && !enRevision && !muertoActivo && (vivo.reloj.corriendo ? (
+            {puedeEditar && !enRevision && !muertoActivo && !vivo.quintetoPendiente && (vivo.reloj.corriendo ? (
               <button type="button" className="boton boton--chico" onClick={() => ejecutar(() => acciones.controlarReloj(partido.id, 'pausar'))}>
                 Pausar reloj
               </button>
@@ -220,7 +229,28 @@ function Tablero({ partido, local, visita }) {
             )}
           </div>
         )}
-        {!puedeEditar ? (
+        {puedeEditar && !enRevision && vivo.quintetoPendiente ? (
+          <section className="armado armado--cuarto" aria-labelledby="titulo-cuarto">
+            <header className="armado__cabeza">
+              <p className="armado__etiqueta">
+                {etiquetaPeriodo(vivo.cuarto)} · {porTiempoMuerto ? 'Tiempo muerto' : 'Antes del salto'}
+              </p>
+              <h2 id="titulo-cuarto" className="armado__titulo">
+                {porTiempoMuerto ? '¿Hubo cambios?' : `Quinteto del ${etiquetaPeriodo(vivo.cuarto).toLowerCase()}`}
+              </h2>
+              <p className="armado__bajada">
+                Confirmá los {PARTIDO.jugadoresEnCancha} {porTiempoMuerto ? 'que vuelven a la cancha' : 'que arrancan'} en
+                cada equipo. El reloj queda en pausa hasta entonces.
+              </p>
+            </header>
+            <FormularioQuinteto equipos={[{ equipo: local, lado: 'local' }, { equipo: visita, lado: 'visita' }]}
+              key={JSON.stringify(vivo.enCancha)}
+              inicial={quintetoActual}
+              eliminados={eliminados}
+              etiquetaGuardar={porTiempoMuerto ? 'Confirmar quinteto' : `Empezar ${etiquetaPeriodo(vivo.cuarto).toLowerCase()}`}
+              onGuardar={(sel) => ejecutar(() => acciones.confirmarQuintetos(partido.id, sel), () => setMensaje(''))} />
+          </section>
+        ) : !puedeEditar ? (
           enRevision && (
             <p className="estado" role="status">
               Terminó el tiempo de juego: la Mesa está revisando los puntos antes de cerrar el resultado.

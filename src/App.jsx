@@ -8,6 +8,7 @@ import IngresoMesa from './pages/IngresoMesa.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Equipos from './pages/Equipos.jsx'
 import Fixture from './pages/Fixture.jsx'
+import Fecha from './pages/Fecha.jsx'
 import PartidoEnVivo from './pages/PartidoEnVivo.jsx'
 import Posiciones from './pages/Posiciones.jsx'
 import Estadisticas from './pages/Estadisticas.jsx'
@@ -70,6 +71,7 @@ export default function App() {
           <Route path={RUTA_HINCHA} element={<Navigate to="/" replace />} />
           <Route path="/equipos" element={<Equipos />} />
           <Route path="/fixture" element={<Fixture />} />
+          <Route path="/fecha" element={<Fecha />} />
           <Route path="/partido" element={<PartidoEnVivo />} />
           <Route path="/partido/:id" element={<PartidoEnVivo />} />
           <Route path="/posiciones" element={<Posiciones />} />

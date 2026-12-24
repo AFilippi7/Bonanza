@@ -85,7 +85,8 @@ export function segundosTiempoMuerto(vivo, ahora = Date.now()) {
   return Math.max(0, Math.ceil(restan))
 }
 
-const eliminadosDe = (vivo) => {
+/** Jugadores que ya no pueden estar en cancha (faltas o descalificación). */
+export const eliminadosDe = (vivo) => {
   const s = new Set()
   estadisticasDeEventos(vivo.eventos).forEach((st, id) => st.eliminado && s.add(id))
   return s
@@ -118,6 +119,8 @@ export function iniciarPartido(estado, partidoId, quintetos, ahora = Date.now())
       iniciadoEn: ahora,
       tiemposMuertos: { local: [], visita: [] },
       tiempoMuertoActivo: null, // { lado, inicio } mientras dura
+      // Hay que confirmar los 5 de cada equipo antes de seguir: true al empezar un cuarto, 'tiempo_muerto' si se pidió uno.
+      quintetoPendiente: false,
     },
   })
 }
@@ -164,7 +167,7 @@ export function terminarPeriodo(estado, partidoId, ahora = Date.now()) {
   if (vivo.cuarto < PARTIDO.cuartos || local === visita) {
     const cuarto = vivo.cuarto + 1
     const siguiente = cuarto <= PARTIDO.cuartos ? 'cuarto' : 'tiempo_extra'
-    return salida(estado, { ...partido, vivo: { ...sinMuerto, cuarto, reloj: crearReloj(duracionPeriodo(cuarto)) } }, { siguiente })
+    return salida(estado, { ...partido, vivo: { ...sinMuerto, cuarto, reloj: crearReloj(duracionPeriodo(cuarto)), quintetoPendiente: true } }, { siguiente })
   }
   return salida(estado, { ...partido, estado: 'en_revision', vivo: { ...sinMuerto, reloj: pausado } }, { siguiente: 'revision' })
 }
@@ -183,6 +186,7 @@ export function irARevision(estado, partidoId, ahora = Date.now()) {
 /**
  * Pide un tiempo muerto para `lado` ('local' | 'visita'): pausa el reloj y dura 30 segundos.
  * Es uno por equipo y por cuarto: lo que no se usa en un cuarto no pasa al siguiente.
+ * Deja el quinteto pendiente de confirmar, porque en el minuto suele haber cambios sin avisar.
  */
 export function pedirTiempoMuerto(estado, partidoId, lado, ahora = Date.now()) {
   const partido = buscar(estado, partidoId)
@@ -200,6 +204,7 @@ export function pedirTiempoMuerto(estado, partidoId, lado, ahora = Date.now()) {
     reloj: pausarReloj(vivo.reloj, ahora),
     tiemposMuertos: { ...muertos, [lado]: [...muertos[lado], vivo.cuarto] },
     tiempoMuertoActivo: { lado, inicio: ahora },
+    quintetoPendiente: vivo.quintetoPendiente || 'tiempo_muerto',
   }
   return salida(estado, { ...partido, vivo: nuevo })
 }
@@ -354,6 +359,23 @@ export function definirQuinteto(estado, partidoId, equipoId, ids) {
 
   const lado = ladoDe(partido, equipoId)
   const vivo = { ...partido.vivo, enCancha: { ...partido.vivo.enCancha, [lado]: control.ids } }
+  return salida(estado, { ...partido, vivo })
+}
+
+/** Confirma los 5 de cada equipo (al empezar un cuarto o en un tiempo muerto): { local: [ids], visita: [ids] }. */
+export function confirmarQuintetos(estado, partidoId, quintetos) {
+  const partido = buscar(estado, partidoId)
+  if (!partido) return falla('partido_inexistente')
+  if (partido.estado !== 'en_juego') return falla('partido_no_en_juego')
+  if (!partido.vivo.quintetoPendiente) return falla('quinteto_no_pendiente')
+
+  const eliminados = eliminadosDe(partido.vivo)
+  const local = validarQuinteto(estado, partido.localId, quintetos?.local, eliminados)
+  if (local.error) return falla(local.error, { equipo: local.equipo })
+  const visita = validarQuinteto(estado, partido.visitaId, quintetos?.visita, eliminados)
+  if (visita.error) return falla(visita.error, { equipo: visita.equipo })
+
+  const vivo = { ...partido.vivo, enCancha: { local: local.ids, visita: visita.ids }, quintetoPendiente: false }
   return salida(estado, { ...partido, vivo })
 }
 

@@ -17,7 +17,7 @@ export const ERRORES = {
   maximo_jugadores: `El plantel ya tiene ${PLANTEL.maxJugadores} jugadores, que es el máximo.`,
   maximo_federados: `Un equipo puede tener como máximo ${PLANTEL.maxFederadosPorEquipo} jugadores federados.`,
   jugador_con_estadisticas: 'El jugador tiene puntos cargados en partidos, así que no se puede quitar.',
-  equipo_con_partidos: 'El equipo tiene partidos cargados en el fixture. Quitá primero esos partidos.',
+  equipo_con_partidos: 'El equipo tiene partidos cargados en la sección Jornada. Quitá primero esos partidos.',
   sin_espacio: 'No hay espacio en el navegador. Probá con un logo más liviano o descargá un respaldo.',
   solo_lectura: 'Solo la Mesa puede hacer cambios.',
 }

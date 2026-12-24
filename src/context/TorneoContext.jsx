@@ -135,6 +135,7 @@ export function TorneoProvider({ children, nube = null, puedeEditar = true }) {
       registrarFalta: (id, datos) => aplicar((e) => envivo.registrarFalta(e, id, datos)),
       registrarCambio: (id, datos) => aplicar((e) => envivo.registrarCambio(e, id, datos)),
       definirQuinteto: (id, equipoId, ids) => aplicar((e) => envivo.definirQuinteto(e, id, equipoId, ids)),
+      confirmarQuintetos: (id, quintetos) => aplicar((e) => envivo.confirmarQuintetos(e, id, quintetos)),
       eliminarEvento: (id, eventoId) => aplicar((e) => envivo.eliminarEvento(e, id, eventoId)),
       finalizarPartido: (id) => aplicar((e) => envivo.finalizarPartido(e, id)),
       reabrirEnRevision: (id) => aplicar((e) => envivo.reabrirEnRevision(e, id)),

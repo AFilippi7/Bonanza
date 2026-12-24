@@ -28,15 +28,15 @@ export default function Fixture() {
 
   return (
     <div className="pagina" ref={raiz}>
-      <CabeceraPagina etiqueta="Calendario" titulo="Fixture">
+      <CabeceraPagina etiqueta="Calendario" titulo="Jornada">
         {estado.equipos.length < 2 ? (
           <p className="pendiente">
-            {puedeEditar ? 'Cargá al menos dos equipos en la sección Equipos para armar los cruces.' : 'Todavía no se armó el fixture.'}
+            {puedeEditar ? 'Cargá al menos dos equipos en la sección Equipos para armar los cruces.' : 'Todavía no hay jornadas cargadas.'}
           </p>
         ) : (
           <p>
             Cruces cargados: {resumen.cargados} de {resumen.esperados}
-            {resumen.faltan > 0 ? ` (faltan ${resumen.faltan}).` : '. Fixture completo.'}{' '}
+            {resumen.faltan > 0 ? ` (faltan ${resumen.faltan}).` : '. Calendario completo.'}{' '}
             Partidos con resultado: {resumen.conResultado}.
           </p>
         )}

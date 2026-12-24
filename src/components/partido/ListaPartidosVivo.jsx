@@ -25,7 +25,7 @@ export default function ListaPartidosVivo() {
       <CabeceraPagina etiqueta="En cancha" titulo="Partido en vivo">
         {delDia.length === 0 ? (
         <p className="pendiente">
-          No hay partidos para jugar. Cargá los cruces en el Fixture (los partidos que ya tienen resultado no aparecen acá).
+          No hay partidos para jugar. Cargá los cruces en la sección Jornada (los partidos que ya tienen resultado no aparecen acá).
         </p>
         ) : (
           <p>Jornada {jornadaActual}: {puedeEditar ? 'elegí el partido que vas a cargar.' : 'los partidos de la fecha.'}</p>

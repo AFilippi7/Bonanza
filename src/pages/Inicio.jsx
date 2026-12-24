@@ -9,7 +9,8 @@ import mano from '../assets/mano-pelota.webp'
 // `hincha`: texto para quien solo mira (si no está, se usa el mismo)
 const ACCESOS = [
   { ruta: '/equipos', titulo: 'Equipos', texto: 'Cargá los planteles y los federados.', hincha: 'Los planteles de cada equipo.' },
-  { ruta: '/fixture', titulo: 'Fixture', texto: 'Jornadas, cruces y resultados.' },
+  { ruta: '/fixture', titulo: 'Jornada', texto: 'Jornadas, cruces y resultados.' },
+  { ruta: '/fecha', titulo: 'Fecha', texto: 'Los cruces de cada fecha y cómo le fue a cada equipo.' },
   { ruta: '/partido', titulo: 'Partido en vivo', texto: 'Puntos, faltas, tiempos muertos y cambios.', hincha: 'Marcador, reloj y jugadas, al instante.' },
   { ruta: '/posiciones', titulo: 'Posiciones', texto: 'La tabla del torneo.' },
   { ruta: '/estadisticas', titulo: 'Estadísticas', texto: 'Goleadores y triples.' },

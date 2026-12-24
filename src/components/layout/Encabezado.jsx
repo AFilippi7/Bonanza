@@ -9,7 +9,8 @@ import logo from '../../assets/logo-mano.webp'
 // "Inicio" no va en la lista: se llega tocando la marca (logo + nombre).
 const SECCIONES = [
   { ruta: '/equipos', texto: 'Equipos' },
-  { ruta: '/fixture', texto: 'Fixture' },
+  { ruta: '/fixture', texto: 'Jornada' },
+  { ruta: '/fecha', texto: 'Fecha' },
   { ruta: '/partido', texto: 'Partido en vivo', vivo: true },
   { ruta: '/posiciones', texto: 'Posiciones' },
   { ruta: '/playoffs', texto: 'Playoffs', soloMesa: true },
@@ -116,7 +117,7 @@ export default function Encabezado() {
     return (
       <header className="encabezado encabezado--vivo">
         <div className="encabezado__interno">
-          <Link to="/fixture" className="volver-fixture" aria-label="Volver al fixture" title="Volver al fixture">
+          <Link to="/fixture" className="volver-fixture" aria-label="Volver a Jornada" title="Volver a Jornada">
             <img className="volver-fixture__logo" src={logo} alt="" />
           </Link>
         </div>

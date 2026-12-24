@@ -126,6 +126,24 @@ describe('partido en vivo (pantalla)', () => {
     expect(screen.getByLabelText('Puntos de Halcones').textContent).toBe('0')
   })
 
+  it('al pedir tiempo muerto se puede cambiar el quinteto antes de seguir', async () => {
+    const u = userEvent.setup()
+    abrir()
+    await empezar(u)
+    await u.click(screen.getAllByRole('button', { name: /tiempo muerto/i })[0])
+    expect(screen.getByRole('heading', { name: '¿Hubo cambios?' })).toBeTruthy()
+
+    const form = screen.getByRole('button', { name: 'Confirmar quinteto' }).closest('form')
+    const halcones = within(form).getByRole('group', { name: 'Halcones' })
+    await u.click(within(halcones).getByLabelText(/A5 Jugador/))
+    await u.click(within(halcones).getByLabelText(/A6 Jugador/))
+    await u.click(screen.getByRole('button', { name: 'Confirmar quinteto' }))
+
+    expect(screen.queryByRole('heading', { name: '¿Hubo cambios?' })).toBeNull()
+    expect(screen.getByRole('button', { name: '+2 A6 Jugador' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '+2 A5 Jugador' })).toBeNull()
+  })
+
   it('terminar el cuarto avanza al siguiente y no finaliza el partido', async () => {
     const u = userEvent.setup()
     abrir()

@@ -3,7 +3,7 @@ import { estadoVacio, crearEquipo, agregarJugador, eliminarJugador } from '../se
 import { crearPartido, cargarResultado, cargarPlanilla, anularResultado, editarPartido, eliminarPartido } from '../services/partidos.js'
 import {
   iniciarPartido, controlarReloj, terminarPeriodo, irARevision, reanudarEnJuego,
-  registrarPunto, registrarFalta, registrarCambio, definirQuinteto, eliminarEvento,
+  registrarPunto, registrarFalta, registrarCambio, definirQuinteto, confirmarQuintetos, eliminarEvento,
   finalizarPartido, reabrirEnRevision, marcadorEnVivo, textoErrorVivo,
   pedirTiempoMuerto, cerrarTiempoMuerto, segundosTiempoMuerto, siguientePartidoDeLaJornada, registrarTecnicaBanco,
 } from '../services/envivo.js'
@@ -496,5 +496,43 @@ describe('expulsión por técnicas y antideportivas', () => {
     let e = estado
     for (let i = 0; i < 5; i++) e = falta(e, id, h[3].id, 'personal')
     expect(stat(e, id, h[3].id)).toMatchObject({ eliminado: true, motivo: 'faltas' })
+  })
+})
+
+describe('quinteto en el tiempo muerto', () => {
+  it('pedirlo deja el quinteto pendiente, también después de que termina, hasta confirmarlo', () => {
+    const { estado, id } = enJuego()
+    const pedido = pedirTiempoMuerto(estado, id, 'local', 1000).estado
+    const cerrado = cerrarTiempoMuerto(pedido, id).estado
+    expect(partidoDe(cerrado, id).vivo.quintetoPendiente).toBe('tiempo_muerto')
+    const r = confirmarQuintetos(cerrado, id, partidoDe(cerrado, id).vivo.enCancha)
+    expect(partidoDe(r.estado, id).vivo.quintetoPendiente).toBe(false)
+  })
+})
+
+describe('quinteto al empezar cada cuarto', () => {
+  it('al terminar un cuarto queda pendiente elegir los 5 de cada equipo', () => {
+    let { estado, id } = enJuego()
+    expect(partidoDe(estado, id).vivo.quintetoPendiente).toBe(false)
+    estado = terminarPeriodo(estado, id).estado
+    expect(partidoDe(estado, id).vivo).toMatchObject({ cuarto: 2, quintetoPendiente: true, reloj: { corriendo: false } })
+  })
+
+  it('confirmar el quinteto cambia la cancha y libera el partido', () => {
+    let { estado, id, h, t } = enJuego()
+    estado = terminarPeriodo(estado, id).estado
+    const nuevo = { local: [h[2].id, h[3].id, h[4].id, h[5].id, h[6].id], visita: ids(t, 2, 7) }
+    const r = confirmarQuintetos(estado, id, nuevo)
+    expect(r.ok).toBe(true)
+    expect(partidoDe(r.estado, id).vivo).toMatchObject({ quintetoPendiente: false, enCancha: nuevo })
+  })
+
+  it('no deja confirmar un quinteto incompleto ni cuando no hay nada pendiente', () => {
+    let { estado, id, h, t } = enJuego()
+    expect(confirmarQuintetos(estado, id, quintetos(h, t)).error).toBe('quinteto_no_pendiente')
+    estado = terminarPeriodo(estado, id).estado
+    const mal = confirmarQuintetos(estado, id, { local: ids(h, 0, 4), visita: ids(t, 0, 5) })
+    expect(mal.error).toBe('quinteto_incompleto')
+    expect(partidoDe(estado, id).vivo.quintetoPendiente).toBe(true)
   })
 })

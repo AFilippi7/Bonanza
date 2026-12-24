@@ -258,6 +258,100 @@ export function jornadasAgrupadas(estado) {
     })
 }
 
+const libre = (usados, p) => !usados.has(p.localId) && !usados.has(p.visitaId)
+
+/** Todos los grupos de `tam` cruces sin equipos repetidos que incluyen al primero; antes, los que se completan antes. */
+function gruposPosibles(resto, tam) {
+  const grupos = []
+  const llenar = (indices, usados) => {
+    if (indices.length === tam) {
+      grupos.push(indices)
+      return
+    }
+    for (let i = indices.at(-1) + 1; i < resto.length; i++) {
+      const p = resto[i]
+      if (libre(usados, p)) llenar([...indices, i], new Set([...usados, p.localId, p.visitaId]))
+    }
+  }
+  llenar([0], new Set([resto[0].localId, resto[0].visitaId]))
+  return grupos.sort((a, b) => a.at(-1) - b.at(-1)).map((indices) => indices.map((i) => resto[i]))
+}
+
+/** Reparte todos los partidos en fechas completas, o devuelve null si no se puede. */
+function repartirExacto(partidos, tam) {
+  let intentos = 2000 // corta la búsqueda para no trabar el celular con un fixture raro
+  const repartir = (resto) => {
+    if (resto.length === 0) return []
+    if (intentos-- <= 0) return null
+    for (const grupo of gruposPosibles(resto, tam)) {
+      const despues = repartir(resto.filter((p) => !grupo.includes(p)))
+      if (despues) return [grupo, ...despues]
+    }
+    return null
+  }
+  return partidos.length % tam === 0 ? repartir(partidos) : null
+}
+
+/** Con el fixture cargado a medias: cada fecha se completa si se puede y, si no, queda con los cruces que entren. */
+function repartirParcial(partidos, tam) {
+  const fechas = []
+  let resto = partidos
+  while (resto.length > 0) {
+    let grupo = gruposPosibles(resto, tam)[0]
+    if (!grupo) {
+      const usados = new Set()
+      grupo = resto.filter((p) => {
+        if (!libre(usados, p)) return false
+        usados.add(p.localId).add(p.visitaId)
+        return true
+      })
+    }
+    fechas.push(grupo)
+    resto = resto.filter((p) => !grupo.includes(p))
+  }
+  return fechas
+}
+
+/**
+ * Fechas del torneo: una fecha son los cruces en los que cada equipo juega una sola vez (4 con 8 equipos),
+ * tomados en orden de calendario aunque sean de jornadas distintas. Así todos quedan con los mismos partidos.
+ * Incluye los partidos cargados aunque todavía no tengan resultado.
+ */
+export function fechasDelTorneo(estado) {
+  const tam = Math.floor(estado.equipos.length / 2)
+  if (tam === 0) return []
+  const enOrden = jornadasAgrupadas(estado).flatMap((j) => j.partidos)
+    .sort((a, b) => claveOrden(a).localeCompare(claveOrden(b)))
+  const grupos = repartirExacto(enOrden, tam) ?? repartirParcial(enOrden, tam)
+  return grupos.map((partidos, i) => ({ numero: i + 1, partidos, completa: partidos.length === tam }))
+}
+
+/**
+ * Para cada equipo, todos sus partidos en orden: en qué fecha y jornada jugó, contra quién,
+ * y si ganó, perdió o está pendiente. `jugados` cuenta los partidos terminados.
+ */
+export function resultadosPorEquipo(estado) {
+  const todos = fechasDelTorneo(estado).flatMap((f) => f.partidos.map((partido) => ({ partido, fecha: f.numero })))
+  return estado.equipos.map((equipo) => {
+    const filas = todos
+      .filter(({ partido: p }) => p.localId === equipo.id || p.visitaId === equipo.id)
+      .map(({ partido, fecha }) => {
+        const esLocal = partido.localId === equipo.id
+        const rival = estado.equipos.find((e) => e.id === (esLocal ? partido.visitaId : partido.localId))
+        const base = { fecha, jornada: partido.jornada, partido, rival, esLocal }
+        if (partido.estado !== 'finalizado') return { ...base, tipo: 'pendiente' }
+        const propio = esLocal ? partido.marcador.local : partido.marcador.visita
+        const otro = esLocal ? partido.marcador.visita : partido.marcador.local
+        return { ...base, tipo: propio > otro ? 'gano' : 'perdio', propio, otro }
+      })
+    return {
+      equipo,
+      jugados: filas.filter((f) => f.tipo === 'gano' || f.tipo === 'perdio').length,
+      filas,
+    }
+  })
+}
+
 /**
  * Lo que muestra la portada: partidos en curso, lo que falta jugar de la próxima jornada
  * y los resultados de la última jornada con partidos terminados. Cada grupo es { jornada, fecha, partidos } o null.

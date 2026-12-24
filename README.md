@@ -76,6 +76,8 @@ src/
 
 ## Fixture y posiciones (etapa 3)
 
+- **Nombre en pantalla:** la sección del calendario (`/fixture`) se muestra como **Jornada**.
+- **Sección Fecha** (`/fecha`): una fecha son los cruces en los que cada equipo juega una sola vez (4 con 8 equipos). Se arman en orden de calendario, así que una fecha puede mezclar jornadas: la fecha 1 son los 3 partidos de la jornada 1 más el primero de la jornada 2. Se cuentan los partidos cargados, terminados o no. La pantalla muestra los partidos de cada fecha con su resultado, y debajo, para cada equipo, en qué fecha y jornada jugó, contra quién y si ganó o perdió.
 - **Los cruces se cargan a mano**: los define la organización del torneo. Cada partido tiene jornada, local, visita, fecha y hora (las dos últimas opcionales). La pantalla muestra cuántos cruces faltan (con 8 equipos son 28, en 7 jornadas de 4 partidos) y, si la cantidad de equipos es impar, qué equipo descansa en cada jornada.
 - Validaciones: local y visita distintos, un cruce no se repite (ida sola) y un equipo no juega dos veces en la misma jornada.
 - **Resultados finales a mano**: sirve para los partidos ya jugados antes de empezar a usar la web. Se puede corregir o anular. No se aceptan empates; la no presentación se carga como 20-0 y suma 0 puntos.
@@ -95,17 +97,18 @@ src/
 
 ## Partido en vivo (etapa 4)
 
-Desde el Fixture (botón *Partido en vivo*) o desde la sección *Partido en vivo*:
+Desde la sección Jornada (botón *Partido en vivo*) o desde la sección *Partido en vivo*:
 
 1. **Quinteto inicial:** se eligen 5 jugadores por equipo (máx. 2 federados en cancha).
 2. **En juego:** el marcador y el reloj quedan **fijos arriba** mientras se baja por los jugadores (con el botón de pausar/iniciar al lado), para no cargar puntos sin ver el tiempo y el resultado. Reloj corrido con *Pausar* / *Iniciar* y ajuste manual (mm:ss). Por jugador en cancha: +1, +2, +3 y Falta (personal, técnica, antideportiva o descalificante). Cambios de jugadores con control de federados. Faltas de equipo por cuarto con aviso de bonus (desde la 5ª). Con 5 faltas el jugador queda eliminado; también queda expulsado con 2 técnicas, 2 antideportivas o 1 técnica + 1 antideportiva.
+3. **Tiempo muerto:** al pedirlo se abre la selección de quinteto con los 5 actuales marcados, para registrar cambios que no se avisaron. El reloj no se puede iniciar hasta confirmarlo.
 3. **Terminar cuarto:** pasa al siguiente. Si el 4° termina empatado se juega tiempo extra de 5 minutos; si no, el partido pasa a revisión. En tiempo extra siguen sumando las faltas de equipo del 4° cuarto (criterio FIBA).
 4. **Revisión:** aunque el reloj haya terminado o se haya desincronizado, se pueden cargar puntos y faltas a cualquier jugador del plantel (eligiendo el cuarto) y borrar los cargados por error.
 5. **Finalizar:** el resultado, los puntos por jugador, los triples y las faltas se cargan solos en el fixture, la tabla de posiciones y las estadísticas.
 
 - Todo lo que pasa se guarda como una lista de eventos (quién anotó, qué tipo de punto, cuarto y minuto); el marcador y las planillas se calculan de ahí.
 - El reloj guarda desde cuándo corre, así que sigue bien si se recarga la página.
-- Un partido finalizado en vivo se puede *reabrir para corregir*. Si en cambio se corrige a mano desde el Fixture (*Corregir puntos por jugador*), se descarta el detalle de eventos y queda solo la planilla.
+- Un partido finalizado en vivo se puede *reabrir para corregir*. Si en cambio se corrige a mano desde la sección Jornada (*Corregir puntos por jugador*), se descarta el detalle de eventos y queda solo la planilla.
 - Mientras un partido está en juego o en revisión no se puede cargar resultado a mano, ni cambiar el cruce, ni quitarlo.
 
 ## Nombre y logo
