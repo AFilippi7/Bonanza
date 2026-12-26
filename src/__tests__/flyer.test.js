@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { datosDelFlyer, nombreDeArchivo, plantillaDe } from '../utils/flyer.js'
+import { datosDelFlyer, nombreDeArchivo, disenoDe } from '../utils/flyer.js'
 
 const equipo = (id, nombre) => ({ id, nombre, color: '#fff', logo: null })
 const partido = (id, hora, extra = {}) => ({ id, jornada: 1, localId: 'a', visitaId: 'b', fecha: '2026-12-17', hora,
@@ -14,10 +14,17 @@ const estado = {
 }
 
 describe('flyer de resultado', () => {
-  it('los tres partidos de una jornada salen con formatos distintos, y cada uno conserva el suyo', () => {
-    const formatos = estado.partidos.map((p) => plantillaDe(estado, p))
-    expect(new Set(formatos).size).toBe(3)
-    expect(estado.partidos.map((p) => plantillaDe(estado, p))).toEqual(formatos)
+  it('ningún partido del torneo repite diseño, y cada uno conserva el suyo', () => {
+    const partidos = Array.from({ length: 31 }, (_, i) => partido(`p${i}`, '20:00', { jornada: i + 1 }))
+    const torneo = { ...estado, partidos }
+    const disenos = partidos.map((p) => JSON.stringify(disenoDe(torneo, p)))
+    expect(new Set(disenos).size).toBe(31)
+    expect(partidos.map((p) => JSON.stringify(disenoDe(torneo, p)))).toEqual(disenos)
+  })
+
+  it('dos partidos seguidos cambian composición, colores y fondo', () => {
+    const [a, b] = ['p1', 'p2'].map((id) => disenoDe(estado, estado.partidos.find((p) => p.id === id)))
+    for (const parte of ['plantilla', 'paleta', 'fondo']) expect(a[parte]).not.toBe(b[parte])
   })
 
   it('lleva el marcador y el máximo anotador de cada equipo', () => {
