@@ -143,8 +143,13 @@ export default function FilaPartido({ partido }) {
           )}
           {finalizado && (
             <button type="button" className="boton boton--chico boton--flyer" disabled={generando}
-              aria-label={`Descargar flyer de ${local.nombre} vs ${visita.nombre}`} onClick={bajarFlyer}>
-              {generando ? 'Generando…' : 'Descargar Flyer'}
+              aria-label={`Descargar flyer de ${local.nombre} vs ${visita.nombre}`} title="Descargar flyer"
+              aria-busy={generando} onClick={bajarFlyer}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="9" cy="10" r="1.8" />
+                <path d="M4 18l5-5 4 4 3-3 4.5 4.5" />
+              </svg>
             </button>
           )}
           {!partido.planilla && (
