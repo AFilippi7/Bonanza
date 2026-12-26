@@ -1513,3 +1513,7 @@ button.jugador-hincha__ficha:focus-visible { outline-offset: -3px; }
 .aviso-cookies a { color: var(--hueso); }
 .legal h2 { margin: var(--e6) 0 var(--e2); }
 .legal h2:first-child { margin-top: 0; }
+
+/* Flyer para redes: verde, para que no se confunda con las acciones del partido. */
+.boton--flyer, .boton--flyer:hover:not(:disabled) { background: var(--ok); border-color: var(--ok); color: #06210f; }
+.boton--flyer:hover:not(:disabled) { filter: brightness(1.1); }

@@ -13,6 +13,7 @@ export default function FilaPartido({ partido }) {
   const { estado, acciones, puedeEditar } = useTorneo()
   const [modo, setModo] = useState(null) // null | 'resultado' | 'planilla' | 'editar'
   const [error, setError] = useState('')
+  const [generando, setGenerando] = useState(false)
 
   const local = estado.equipos.find((e) => e.id === partido.localId)
   const visita = estado.equipos.find((e) => e.id === partido.visitaId)
@@ -28,6 +29,19 @@ export default function FilaPartido({ partido }) {
     if (mensajeConfirmacion && !window.confirm(mensajeConfirmacion)) return
     const resultado = accion()
     setError(resultado.ok ? '' : textoErrorPartido(resultado.error))
+  }
+
+  async function bajarFlyer() {
+    setGenerando(true)
+    setError('')
+    try {
+      // Se carga recién al pedirlo: el hincha nunca lo descarga.
+      const { descargarFlyer } = await import('../../utils/flyer.js')
+      await descargarFlyer(estado, partido)
+    } catch {
+      setError('No se pudo generar el flyer. Probá de nuevo.')
+    }
+    setGenerando(false)
   }
 
   return (
@@ -126,6 +140,12 @@ export default function FilaPartido({ partido }) {
               aria-label={`Jugar en vivo ${local.nombre} vs ${visita.nombre}`}>
               Partido en vivo
             </Link>
+          )}
+          {finalizado && (
+            <button type="button" className="boton boton--chico boton--flyer" disabled={generando}
+              aria-label={`Descargar flyer de ${local.nombre} vs ${visita.nombre}`} onClick={bajarFlyer}>
+              {generando ? 'Generando…' : 'Descargar Flyer'}
+            </button>
           )}
           {!partido.planilla && (
             <button type="button" className="boton boton--chico"

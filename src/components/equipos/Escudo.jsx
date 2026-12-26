@@ -1,4 +1,4 @@
-import escudoProdas from '../../assets/escudo-prodas.webp'
+import { logoDe } from '../../utils/logos.js'
 
 // Logo del equipo. Sin logo, muestra las iniciales con el color del equipo en el borde.
 const iniciales = (nombre) =>
@@ -6,8 +6,7 @@ const iniciales = (nombre) =>
 
 export default function Escudo({ equipo, tamano = 'normal' }) {
   const clase = `escudo escudo--${tamano}`
-  // El de Prodas llegó después de la carga de equipos: viene con la app. Si la Mesa sube uno, gana el subido.
-  const logo = equipo.logo || (/prodas/i.test(equipo.nombre) ? escudoProdas : null)
+  const logo = logoDe(equipo)
   if (logo) {
     return <img className={clase} src={logo} alt={`Logo de ${equipo.nombre}`} style={{ borderColor: equipo.color }} />
   }
