@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTorneo } from '../../context/TorneoContext.jsx'
 import { textoErrorPartido } from '../../services/partidos.js'
@@ -14,6 +14,7 @@ export default function FilaPartido({ partido }) {
   const [modo, setModo] = useState(null) // null | 'resultado' | 'planilla' | 'editar'
   const [error, setError] = useState('')
   const [generando, setGenerando] = useState(false)
+  const selectorFoto = useRef(null)
 
   const local = estado.equipos.find((e) => e.id === partido.localId)
   const visita = estado.equipos.find((e) => e.id === partido.visitaId)
@@ -31,15 +32,18 @@ export default function FilaPartido({ partido }) {
     setError(resultado.ok ? '' : textoErrorPartido(resultado.error))
   }
 
-  async function bajarFlyer() {
+  async function bajarFlyer(evento) {
+    const foto = evento.target.files?.[0]
+    evento.target.value = '' // para poder elegir la misma foto otra vez
+    if (!foto) return
     setGenerando(true)
     setError('')
     try {
       // Se carga recién al pedirlo: el hincha nunca lo descarga.
       const { descargarFlyer } = await import('../../utils/flyer.js')
-      await descargarFlyer(estado, partido)
+      await descargarFlyer(estado, partido, foto)
     } catch {
-      setError('No se pudo generar el flyer. Probá de nuevo.')
+      setError('No se pudo generar el flyer. Probá de nuevo o con otra foto.')
     }
     setGenerando(false)
   }
@@ -142,15 +146,18 @@ export default function FilaPartido({ partido }) {
             </Link>
           )}
           {finalizado && (
+            <>
+            <input ref={selectorFoto} type="file" accept="image/*" hidden onChange={bajarFlyer} />
             <button type="button" className="boton boton--chico boton--flyer" disabled={generando}
-              aria-label={`Descargar flyer de ${local.nombre} vs ${visita.nombre}`} title="Descargar flyer"
-              aria-busy={generando} onClick={bajarFlyer}>
+              aria-label={`Descargar flyer de ${local.nombre} vs ${visita.nombre}`} title="Elegir foto y descargar flyer"
+              aria-busy={generando} onClick={() => selectorFoto.current.click()}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="16" rx="3" />
                 <circle cx="9" cy="10" r="1.8" />
                 <path d="M4 18l5-5 4 4 3-3 4.5 4.5" />
               </svg>
             </button>
+            </>
           )}
           {!partido.planilla && (
             <button type="button" className="boton boton--chico"
