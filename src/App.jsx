@@ -4,6 +4,7 @@ import Encabezado from './components/layout/Encabezado.jsx'
 import SubirAlCambiar from './components/layout/SubirAlCambiar.jsx'
 import { useSesion, RUTA_HINCHA, RUTA_MESA } from './context/SesionContext.jsx'
 import { useTorneo } from './context/TorneoContext.jsx'
+import { useActualizacion } from './utils/actualizacion.js'
 import IngresoMesa from './pages/IngresoMesa.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Equipos from './pages/Equipos.jsx'
@@ -54,6 +55,7 @@ function AvisoNubeVacia() {
 export default function App() {
   const { rol, esMesa } = useSesion()
   const { pathname } = useLocation()
+  useActualizacion(rol !== 'cargando' && !esMesa)
 
   if (rol === 'cargando') {
     return <div className="cargando-app" role="status"><span className="solo-lectores">Cargando…</span></div>
