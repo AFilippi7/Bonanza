@@ -312,8 +312,9 @@ export function registrarTecnicaBanco(estado, partidoId, { equipoId, periodo }, 
   const periodoFinal = periodoDelEvento(partido, periodo)
   if (periodoFinal === null) return falla('periodo_invalido')
 
+  const capitanId = estado.jugadores.find((j) => j.equipoId === equipoId && j.capitan)?.id ?? null
   const evento = {
-    id: crearId('ev'), tipo: 'tecnica_banco', equipoId, periodo: periodoFinal, reloj: relojDelEvento(partido, ahora),
+    id: crearId('ev'), tipo: 'tecnica_banco', equipoId, capitanId, periodo: periodoFinal, reloj: relojDelEvento(partido, ahora),
   }
   return salida(estado, conEvento(partido, evento), { evento })
 }

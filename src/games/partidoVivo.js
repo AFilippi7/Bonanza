@@ -3,6 +3,7 @@
 //
 // Evento de punto:  { id, tipo: 'punto',  jugadorId, valor: 1|2|3, periodo, reloj }
 // Evento de falta:  { id, tipo: 'falta',  jugadorId, clase, periodo, reloj }
+// Técnica al banco: { id, tipo: 'tecnica_banco', equipoId, capitanId, periodo, reloj }
 // Evento de cambio: { id, tipo: 'cambio', equipoId, saleId, entraId, periodo, reloj }
 import { FALTAS, PARTIDO } from '../config/reglas.js'
 
@@ -24,8 +25,14 @@ export function estadisticasDeEventos(eventos) {
     }
     return stats.get(id)
   }
+  const alBanco = new Map() // equipoId -> técnicas al banco
   eventos.forEach((e) => {
-    if (e.tipo === 'punto') {
+    if (e.tipo === 'tecnica_banco') {
+      const cuantas = (alBanco.get(e.equipoId) ?? 0) + 1
+      alBanco.set(e.equipoId, cuantas)
+      // Se calcula de los eventos: si se borra una de las técnicas, el capitán vuelve a estar habilitado.
+      if (e.capitanId && cuantas >= FALTAS.tecnicasBancoParaExpulsarCapitan) de(e.capitanId).expulsadoPorBanco = true
+    } else if (e.tipo === 'punto') {
       const s = de(e.jugadorId)
       s.puntos += e.valor
       if (e.valor === 3) s.triples += 1
@@ -47,6 +54,7 @@ export function estadisticasDeEventos(eventos) {
     if (s.descalificado) s.motivo = 'descalificado'
     else if (claseExpulsion) { s.motivo = 'expulsado'; s.claseExpulsion = claseExpulsion }
     else if (s.faltasContadas >= FALTAS.maxPorJugador) s.motivo = 'faltas'
+    else if (s.expulsadoPorBanco) s.motivo = 'banco'
     s.eliminado = s.motivo !== null
   })
   return stats

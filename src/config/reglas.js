@@ -42,6 +42,8 @@ export const FALTAS = {
   expulsaAlAcumular: { tecnica: 2, antideportiva: 2 },
   // Expulsión combinada: una técnica y una antideportiva también sacan al jugador.
   expulsaAlCombinar: { tecnica: 1, antideportiva: 1 },
+  // Regla del torneo: con la 2ª técnica al banco queda expulsado el capitán de ese equipo.
+  tecnicasBancoParaExpulsarCapitan: 2,
   faltasDeEquipoParaBonus: 5, // desde la 5ª falta de equipo del cuarto, tiros libres al rival
   reinicioDeEquipoPorCuarto: true, // las faltas de equipo vuelven a 0 en cada cuarto
   tiempoExtraContinuaCuarto4: true, // FIBA: en tiempo extra siguen sumando las faltas de equipo del 4° cuarto

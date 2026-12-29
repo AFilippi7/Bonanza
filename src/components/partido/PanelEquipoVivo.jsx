@@ -7,13 +7,14 @@ import Escudo from '../equipos/Escudo.jsx'
 import FormularioQuinteto from './FormularioQuinteto.jsx'
 
 const ETIQUETA_EXPULSION = { tecnica: '2 técnicas', antideportiva: '2 antideportivas', combinada: 'técnica + antideportiva' }
-const LIMITE_TECNICAS_BANCO = 2
+const LIMITE_TECNICAS_BANCO = FALTAS.tecnicasBancoParaExpulsarCapitan
 
 /** Texto del motivo por el que un jugador no puede seguir jugando. */
 function textoEliminacion(s, enRevision) {
   const cambio = enRevision ? '' : ': hacé el cambio'
   if (s?.motivo === 'descalificado') return `Descalificado${cambio}`
   if (s?.motivo === 'expulsado') return `Expulsado: ${ETIQUETA_EXPULSION[s.claseExpulsion]}${cambio}`
+  if (s?.motivo === 'banco') return `Expulsado: técnicas al banco${cambio}`
   return `Eliminado${cambio}`
 }
 
@@ -44,7 +45,6 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
   const { estado, acciones, puedeEditar } = useTorneo()
   const lectura = !puedeEditar // Hincha: ve el panel sin botones
   const [error, setError] = useState('')
-  const [claseFalta, setClaseFalta] = useState('personal')
   const [cambio, setCambio] = useState(null) // { saleId, entraId }
   const enRevision = partido.estado === 'en_revision'
   const { vivo } = partido
@@ -57,7 +57,7 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
   const equipoDe = useMemo(() => new Map(estado.jugadores.map((j) => [j.id, j.equipoId])), [estado.jugadores])
 
   const enCancha = vivo.enCancha[lado]
-  const visibles = enRevision ? plantel : enCancha.map((id) => plantel.find((j) => j.id === id)).filter(Boolean)
+  const visibles = enRevision ? plantel : plantel.filter((j) => enCancha.includes(j.id))
   const banco = plantel.filter((j) => !enCancha.includes(j.id))
 
   const tiempoMuertoUsado = muertosDe(vivo)[lado].includes(vivo.cuarto)
@@ -75,11 +75,12 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
 
   const punto = (j, valor) =>
     ejecutar(() => acciones.registrarPunto(partido.id, { jugadorId: j.id, valor, periodo: enRevision ? periodoRevision : undefined }))
-  const falta = (j, clase = claseFalta) =>
+  const falta = (j, clase = 'personal') =>
     ejecutar(() => acciones.registrarFalta(partido.id, { jugadorId: j.id, clase, periodo: enRevision ? periodoRevision : undefined }))
   const tecnicaAlBanco = () =>
     ejecutar(() => acciones.registrarTecnicaBanco(partido.id, { equipoId: equipo.id, periodo: enRevision ? periodoRevision : undefined }))
   const tecnicasBanco = tecnicasBancoDe(vivo.eventos, equipo.id)
+  const capitan = plantel.find((j) => j.capitan)
 
   function confirmarCambio() {
     const r = ejecutar(() => acciones.registrarCambio(partido.id, cambio))
@@ -92,13 +93,6 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
       <div className="panel-vivo__cabecera">
         <Escudo equipo={equipo} tamano="chico" />
         <h2 id={`vivo-${equipo.id}`}>{equipo.nombre}</h2>
-        {!lectura && <label className="campo panel-vivo__tipo-falta">
-          <span className="solo-lectores">Tipo de falta</span>
-          <select className="entrada" aria-label={`Tipo de falta de ${equipo.nombre}`} value={claseFalta}
-            onChange={(e) => setClaseFalta(e.target.value)}>
-            {Object.entries(FALTAS.tipos).map(([clave, tipo]) => <option key={clave} value={clave}>{tipo.etiqueta}</option>)}
-          </select>
-        </label>}
       </div>
 
       {/* Medidores del equipo: faltas del cuarto, tiempo muerto y técnicas al banco */}
@@ -150,6 +144,15 @@ export default function PanelEquipoVivo({ partido, equipo, lado, periodoRevision
         </div>
         )}
       </div>
+
+      {/* Se avisa acá porque el capitán puede estar en el banco y no tener fila en la cancha */}
+      {tecnicasBanco >= LIMITE_TECNICAS_BANCO && (
+        <p className="error" role="status">
+          {capitan
+            ? `${LIMITE_TECNICAS_BANCO} técnicas al banco: queda expulsado el capitán, ${capitan.camiseta} ${capitan.nombre}.`
+            : `${LIMITE_TECNICAS_BANCO} técnicas al banco: hay que expulsar al capitán, pero el equipo no tiene uno cargado.`}
+        </p>
+      )}
 
       {enRevision && !lectura && <p className="pendiente">Revisión: podés cargar a cualquier jugador del plantel.</p>}
 

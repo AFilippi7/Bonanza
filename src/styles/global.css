@@ -186,7 +186,6 @@ abbr[title] { text-decoration: none; cursor: help; }
 .panel .panel-vivo__cabecera h2 { margin: 0; flex: 1; font-size: 1.5rem; overflow-wrap: anywhere; }
 .panel-vivo__info { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e2) var(--e4); }
 .panel .panel-vivo__faltas { margin: 0; display: flex; align-items: center; gap: var(--e2); flex-wrap: wrap; font-size: var(--t-chico); }
-.panel-vivo__tipo-falta select.entrada { min-width: 9rem; padding-block: var(--e1); }
 
 /* Una fila por jugador: número | nombre + cifras | botones */
 .jugadores-vivo { list-style: none; margin: var(--e3) 0 0; padding: 0; display: grid; gap: var(--e2); }
@@ -409,8 +408,6 @@ a.boton { display: inline-block; text-decoration: none; text-align: center; }
 .consola-vivo .panel-vivo .panel-vivo__cabecera h2 { font-size: 1.25rem; }
 .consola-vivo .panel-vivo__info { gap: var(--e1) var(--e2); }
 .consola-vivo .panel-vivo .panel-vivo__faltas { font-size: 0.8125rem; }
-.consola-vivo .panel-vivo__tipo-falta { font-size: 0.75rem; }
-.consola-vivo .panel-vivo__tipo-falta select.entrada { min-width: 8rem; padding: 2px var(--e2); }
 .panel-vivo__acciones { display: flex; flex-wrap: wrap; gap: var(--e2); margin: var(--e2) 0 0; }
 .panel-vivo__acciones .boton { margin-top: 0; }
 .consola-vivo .tiempo-muerto-boton, .consola-vivo .tecnica-banco { font-size: 0.8125rem; padding: var(--e1) var(--e2); }
@@ -805,8 +802,6 @@ p { text-wrap: pretty; }
 }
 .consola-vivo .panel-vivo .panel-vivo__cabecera { align-items: center; gap: var(--e2); margin-bottom: 0; }
 .consola-vivo .panel-vivo .panel-vivo__cabecera h2 { font-size: 1.375rem; text-transform: uppercase; letter-spacing: 0.02em; }
-.consola-vivo .panel-vivo__tipo-falta select.entrada { min-width: 7.5rem; font-size: 0.75rem; background: #1a1a1a; border-color: #2e2e2e; }
-@media (pointer: coarse) { .consola-vivo .panel-vivo__tipo-falta select.entrada { font-size: 1rem; } }
 
 /* Medidores: faltas de equipo, tiempo muerto, técnicas al banco */
 .panel-vivo__medidores { display: grid; gap: var(--e2); padding: var(--e2) 0; margin-bottom: var(--e1); border-bottom: 1px solid #222; }

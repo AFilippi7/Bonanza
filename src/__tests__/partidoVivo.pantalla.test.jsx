@@ -126,6 +126,40 @@ describe('partido en vivo (pantalla)', () => {
     expect(screen.getByLabelText('Puntos de Halcones').textContent).toBe('0')
   })
 
+  it('la cancha va ordenada por camiseta, también después de un cambio', async () => {
+    const u = userEvent.setup()
+    abrir()
+    await empezar(u, 3, 7)
+    const enCancha = () => screen.getAllByRole('button', { name: /^Falta A/ }).map((b) => b.getAttribute('aria-label'))
+
+    await u.click(screen.getByRole('button', { name: 'Cambio de A5 Jugador' }))
+    await u.selectOptions(screen.getByLabelText('Entra por A5 Jugador'), 'a1')
+    await u.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+
+    expect(enCancha()).toEqual([1, 3, 4, 6, 7].map((n) => `Falta A${n} Jugador`))
+    expect(screen.queryByLabelText(/Tipo de falta/)).toBeNull()
+  })
+
+  it('con 2 técnicas al banco queda expulsado el capitán, y se revierte al borrar una', async () => {
+    guardar('jugadores', leer('jugadores').map((j) => ({ ...j, capitan: j.id === 'a3' })))
+    const u = userEvent.setup()
+    abrir()
+    await empezar(u)
+    const tecnica = () => u.click(screen.getByRole('button', { name: /^Técnica al banco de Halcones/ }))
+
+    await tecnica()
+    expect(screen.getByLabelText('+2 A3 Jugador').disabled).toBe(false)
+    await tecnica()
+    expect(screen.getByText(/queda expulsado el capitán, 3 A3 Jugador/)).toBeTruthy()
+    expect(screen.getByText('Expulsado: técnicas al banco: hacé el cambio')).toBeTruthy()
+    expect(screen.getByLabelText('+2 A3 Jugador').disabled).toBe(true)
+    expect(screen.getByLabelText('+2 A4 Jugador').disabled).toBe(false)
+
+    await u.click(screen.getAllByRole('button', { name: 'Borrar: Técnica al banco de Halcones' })[0])
+    expect(screen.getByLabelText('+2 A3 Jugador').disabled).toBe(false)
+    expect(screen.queryByText(/queda expulsado/)).toBeNull()
+  })
+
   it('al pedir tiempo muerto se puede cambiar el quinteto antes de seguir', async () => {
     const u = userEvent.setup()
     abrir()
