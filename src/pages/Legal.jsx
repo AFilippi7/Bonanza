@@ -2,7 +2,7 @@
 import { TORNEO } from '../config/reglas.js'
 import CabeceraPagina from '../components/layout/CabeceraPagina.jsx'
 
-const ACTUALIZADO = '24 de diciembre de 2026'
+const ACTUALIZADO = '2 de enero de 2027'
 
 function Pagina({ titulo, children }) {
   return (
@@ -24,7 +24,8 @@ export function Privacidad() {
       <h2>Qué datos se publican</h2>
       <p>
         De cada jugador: nombre, número de camiseta, equipo, si es federado o capitán, y sus estadísticas en el
-        torneo (puntos, triples, faltas y expulsiones). Cualquiera que entre a la página puede verlos.
+        torneo (puntos, triples, faltas y expulsiones). Del jugador elegido MVP de una fecha, también la foto de su
+        premiación. Cualquiera que entre a la página puede verlos.
       </p>
 
       <h2>Qué pasa cuando entrás a mirar</h2>

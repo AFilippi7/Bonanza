@@ -9,7 +9,7 @@
 import { initializeApp } from 'firebase/app'
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  doc, collection, onSnapshot, writeBatch, getDocs, serverTimestamp,
+  doc, collection, onSnapshot, writeBatch, getDocs, serverTimestamp, setDoc, deleteDoc,
 } from 'firebase/firestore'
 import {
   initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut,
@@ -165,6 +165,25 @@ export async function subirTodo(estado) {
   lote.set(doc(db, 'torneo', 'jugadores'), aTexto('jugadores', estado.jugadores ?? []))
   for (const p of estado.partidos ?? []) lote.set(doc(db, 'partidos', p.id), aTexto(`p:${p.id}`, p))
   await lote.commit()
+}
+
+// ---------- MVP de cada fecha (mvp/fecha-N → { datos: JSON de { jugadorId, foto } }) ----------
+
+const refMvp = (fecha) => doc(conectar().db, 'mvp', `fecha-${fecha}`)
+
+/** Avisa el MVP de una fecha (o null) cada vez que cambia. Devuelve la función para dejar de escuchar. */
+export function escucharMvp(fecha, alCambiar) {
+  return onSnapshot(refMvp(fecha), (snap) => {
+    try {
+      alCambiar(snap.exists() ? JSON.parse(snap.data().datos) : null)
+    } catch {
+      alCambiar(null)
+    }
+  }, () => alCambiar(null))
+}
+
+export function guardarMvp(fecha, mvp) {
+  return mvp ? setDoc(refMvp(fecha), { datos: JSON.stringify(mvp), actualizado: serverTimestamp() }) : deleteDoc(refMvp(fecha))
 }
 
 // ---------- Sesión de la Mesa ----------

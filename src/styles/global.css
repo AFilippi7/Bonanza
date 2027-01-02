@@ -539,9 +539,11 @@ a.boton { display: inline-block; text-decoration: none; text-align: center; }
   /* Posiciones en el celular: cada equipo en su propia tarjeta, así entra todo sin deslizar.
      Arriba puesto, equipo y puntos a la misma altura; abajo las seis estadísticas con su sigla. */
   .tabla--posiciones, .tabla--posiciones tbody { display: block; }
-  .tabla--posiciones { border-top: 0; }
+  .tabla--posiciones { border: 1px solid var(--linea); border-radius: var(--radio-panel); overflow: hidden; background: var(--cancha); }
   .tabla--posiciones thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .tabla--posiciones tbody tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; row-gap: var(--e3); margin-bottom: var(--e3); padding: var(--e3) var(--e2); border: 1px solid var(--linea); border-radius: var(--radio-panel); background: var(--cancha); }
+  .tabla--posiciones tbody tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; row-gap: var(--e3); padding: var(--e3) var(--e2); border-bottom: 2px solid #4a4a4a; background: var(--cancha); }
+  .tabla--posiciones tbody tr:nth-child(even) { background: #202020; }
+  .tabla--posiciones tbody tr:last-child { border-bottom: 0; }
   .tabla--posiciones tbody tr > * { padding: 0; border: 0; }
   .tabla--posiciones tbody tr > td:first-child,
   .tabla--posiciones tbody tr > .tabla__puntos { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; line-height: 1; border: 1px solid var(--linea); border-radius: var(--radio-campo); }
@@ -553,7 +555,7 @@ a.boton { display: inline-block; text-decoration: none; text-align: center; }
   .tabla--posiciones tbody tr > td.num:not(.tabla__puntos)::before { content: attr(data-titulo); display: block; font-family: var(--fuente-texto); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; color: var(--gris); }
   .tabla--posiciones tbody tr > .tabla__puntos::after { content: attr(data-titulo); font-family: var(--fuente-texto); font-size: 0.625rem; font-weight: 600; color: var(--gris); }
   .tabla--posiciones tbody tr:first-child > td:first-child { box-shadow: none; border-color: var(--naranja); }
-  .tabla--posiciones tbody tr:first-child { border-color: var(--naranja); }
+  .tabla--posiciones tbody tr:first-child { box-shadow: inset 3px 0 0 var(--naranja); }
 
   /* Goleadores y triplistas: tarjeta por jugador. Puesto, nombre con su equipo debajo y las mismas dos cifras de siempre. */
   .tabla--jugadores, .tabla--jugadores tbody { display: block; }
@@ -1599,3 +1601,14 @@ button.jugador-vivo__nombre--cambio[aria-expanded='true'], button.jugador-vivo__
 .boton--flyer svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .boton--flyer[aria-busy='true'] svg { animation: latir 0.9s ease-in-out infinite alternate; }
 @keyframes latir { to { opacity: 0.25; } }
+
+/* MVP de la fecha */
+.mvp { border-color: var(--naranja); margin-block: var(--e4); }
+.panel .mvp__titulo { text-transform: uppercase; color: var(--naranja); }
+.mvp__ficha { display: grid; gap: var(--e4); }
+.mvp__foto { display: block; width: 100%; max-height: 28rem; object-fit: contain; border-radius: var(--radio-campo); background: var(--negro); }
+.mvp__datos { display: grid; justify-items: center; align-content: center; gap: var(--e2); text-align: center; }
+.panel .mvp__nombre { margin: 0; font-family: var(--fuente-titulo); font-size: 2rem; font-weight: 700; line-height: 1.05; text-transform: uppercase; overflow-wrap: anywhere; }
+.panel .mvp__equipo { margin: 0; color: var(--gris); }
+.mvp__mesa { display: flex; flex-wrap: wrap; align-items: end; gap: var(--e3); margin-top: var(--e4); }
+@media (min-width: 52rem) { .mvp__ficha--con-foto { grid-template-columns: 3fr 2fr; } }

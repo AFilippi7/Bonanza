@@ -3,6 +3,7 @@ import { useTorneo } from '../context/TorneoContext.jsx'
 import { fechasDelTorneo, resultadosPorEquipo } from '../services/partidos.js'
 import { marcadorEnVivo } from '../services/envivo.js'
 import { formatearFecha } from '../utils/formato.js'
+import MvpFecha from '../components/fecha/MvpFecha.jsx'
 import Cruce from '../components/partido/Cruce.jsx'
 import Escudo from '../components/equipos/Escudo.jsx'
 import CabeceraPagina from '../components/layout/CabeceraPagina.jsx'
@@ -95,6 +96,8 @@ export default function Fecha() {
           </section>
         )
       })()}
+
+      {activa && <MvpFecha key={activa.numero} numero={activa.numero} />}
 
       {equipos.length > 0 && (
         <section className="fecha-equipos" aria-labelledby="fecha-por-equipo">

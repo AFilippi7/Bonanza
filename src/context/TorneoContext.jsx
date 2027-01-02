@@ -173,7 +173,7 @@ export function TorneoProvider({ children, nube = null, puedeEditar = true }) {
     [aplicar, nube],
   )
 
-  const valor = useMemo(() => ({ estado, acciones, sincro, puedeEditar }), [estado, acciones, sincro, puedeEditar])
+  const valor = useMemo(() => ({ estado, acciones, sincro, puedeEditar, nube }), [estado, acciones, sincro, puedeEditar, nube])
   return <TorneoContext.Provider value={valor}>{children}</TorneoContext.Provider>
 }
 
@@ -181,4 +181,40 @@ export function useTorneo() {
   const contexto = useContext(TorneoContext)
   if (!contexto) throw new Error('useTorneo debe usarse dentro de <TorneoProvider>')
   return contexto
+}
+
+const claveMvp = (fecha) => `mvp_${fecha}`
+
+/**
+ * MVP de una fecha: { jugadorId, foto } | null (sin elegir) | undefined (todavía no llegó).
+ * Va aparte del estado del torneo: la foto pesa y solo se descarga al mirar esa fecha.
+ */
+export function useMvp(fecha) {
+  const { nube, puedeEditar } = useTorneo()
+  const [mvp, setMvp] = useState(() => (nube ? undefined : leer(claveMvp(fecha), null)))
+
+  useEffect(() => {
+    if (!nube) {
+      setMvp(leer(claveMvp(fecha), null))
+      return undefined
+    }
+    return nube.escucharMvp(fecha, setMvp)
+  }, [nube, fecha])
+
+  const escribir = async (nuevo) => {
+    if (!puedeEditar) return { ok: false, error: 'solo_lectura' }
+    if (!nube) {
+      const resultado = guardar(claveMvp(fecha), nuevo)
+      if (resultado.ok) setMvp(nuevo)
+      return resultado
+    }
+    try {
+      await nube.guardarMvp(fecha, nuevo)
+      return { ok: true }
+    } catch {
+      return { ok: false, error: 'no_se_subio' }
+    }
+  }
+
+  return { mvp, guardarMvp: escribir, quitarMvp: () => escribir(null) }
 }

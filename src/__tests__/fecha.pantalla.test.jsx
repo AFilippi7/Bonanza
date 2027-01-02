@@ -52,3 +52,30 @@ describe('pantalla Fecha', () => {
     expect(within(tarjeta('Halcones')).getByText('F2 · J2')).toBeTruthy()
   })
 })
+
+describe('MVP de la fecha', () => {
+  const JUGADORES = [{ id: 'j1', equipoId: 'eq_t', nombre: 'Ana Ruiz', camiseta: 7 }]
+
+  it('la Mesa elige el jugador y queda en esa fecha, no en las otras', async () => {
+    guardar('jugadores', JUGADORES)
+    abrir()
+    fireEvent.change(screen.getByLabelText('Jugador'), { target: { value: 'j1' } })
+    expect(await screen.findByText('Titanes · N° 7')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /F1/ }))
+    expect(screen.queryByText('Titanes · N° 7')).toBeNull()
+  })
+
+  it('el hincha lo ve con su foto y sin controles', () => {
+    guardar('jugadores', JUGADORES)
+    guardar('equipos', EQUIPOS)
+    guardar('partidos', PARTIDOS)
+    guardar('mvp_2', { jugadorId: 'j1', foto: 'data:image/webp;base64,AAAA' })
+    render(<MemoryRouter><TorneoProvider puedeEditar={false}><Fecha /></TorneoProvider></MemoryRouter>)
+    expect(screen.getByRole('img', { name: 'Premiación de Ana Ruiz, MVP de la fecha 2' })).toBeTruthy()
+    expect(screen.queryByLabelText('Jugador')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: /F1/ }))
+    expect(screen.queryByRole('heading', { name: /MVP/ })).toBeNull()
+  })
+})
