@@ -82,8 +82,7 @@ describe('partido en vivo (pantalla)', () => {
     // Falta y cambio
     await u.click(screen.getByRole('button', { name: 'Falta B3 Jugador' }))
     await u.click(screen.getByRole('button', { name: 'Cambio de B5 Jugador' }))
-    await u.selectOptions(screen.getByLabelText('Entra por B5 Jugador'), 'b6')
-    await u.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+    await u.click(screen.getByRole('button', { name: 'Entra B6 Jugador' }))
     expect(screen.getByRole('button', { name: '+2 B6 Jugador' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: '+2 B5 Jugador' })).toBeNull()
 
@@ -133,8 +132,7 @@ describe('partido en vivo (pantalla)', () => {
     const enCancha = () => screen.getAllByRole('button', { name: /^Falta A/ }).map((b) => b.getAttribute('aria-label'))
 
     await u.click(screen.getByRole('button', { name: 'Cambio de A5 Jugador' }))
-    await u.selectOptions(screen.getByLabelText('Entra por A5 Jugador'), 'a1')
-    await u.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+    await u.click(screen.getByRole('button', { name: 'Entra A1 Jugador' }))
 
     expect(enCancha()).toEqual([1, 3, 4, 6, 7].map((n) => `Falta A${n} Jugador`))
     expect(screen.queryByLabelText(/Tipo de falta/)).toBeNull()

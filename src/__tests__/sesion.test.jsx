@@ -66,13 +66,14 @@ describe('permisos: Hincha solo mira', () => {
     render(<TorneoProvider puedeEditar={false}><Equipos /></TorneoProvider>)
 
     const ficha = screen.getByRole('button', { name: /Juan/ })
-    expect(ficha.textContent).toMatch(/13 pts/) // el partido sin finalizar no suma
+    expect(ficha.textContent).toMatch(/2 Partidos.*2 Triples.*13 Puntos/) // el partido sin finalizar no suma
+    expect(ficha.textContent).not.toMatch(/falta/i) // las faltas van solo en el detalle
     expect(ficha.getAttribute('aria-expanded')).toBe('false')
     await u.click(ficha)
     const filas = [...screen.getByRole('list', { name: 'Partidos de Juan' }).children].map((f) => f.textContent)
     expect(filas).toHaveLength(2)
-    expect(filas[0]).toMatch(/vs\. Titanes.*Fecha 1.*Ganó 41-30.*5 puntos.*1 triple · 2 faltas/)
-    expect(filas[1]).toMatch(/Fecha 2.*8 puntos/)
+    expect(filas[0]).toMatch(/vs\. Titanes.*Jornada 1.*Ganó 41-30.*5 puntos.*1 triple.*2 faltas/)
+    expect(filas[1]).toMatch(/Jornada 2.*8 puntos/)
     expect(screen.queryByRole('button', { name: /Pedro/ })).toBeNull() // sin nada cargado no hay qué desplegar
   })
 })

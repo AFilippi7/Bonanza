@@ -5,8 +5,14 @@ import { resumenPlantel, textoError } from '../services/equipos.js'
 import Escudo from '../components/equipos/Escudo.jsx'
 import FormularioEquipo from '../components/equipos/FormularioEquipo.jsx'
 import PlanillaPlantel from '../components/equipos/PlanillaPlantel.jsx'
+import TinteEquipo from '../components/equipos/TinteEquipo.jsx'
 import CabeceraPagina from '../components/layout/CabeceraPagina.jsx'
 import { puedeAnimar, useRevelarAlScroll } from '../utils/animaciones.js'
+
+// El color de Bonanza es blanco y la pantalla quedaría gris: se pinta con el azul de su escudo, sin oscurecer.
+const rellenoDe = (equipo) => /bonanza/i.test(equipo.nombre)
+  ? '#0E4882'
+  : `color-mix(in srgb, ${equipo.color || 'var(--naranja)'} 55%, var(--negro))`
 
 export default function Equipos() {
   const { estado, acciones, puedeEditar } = useTorneo()
@@ -15,12 +21,17 @@ export default function Equipos() {
   const [seleccionadoId, setSeleccionadoId] = useState(null)
   const [modo, setModo] = useState(null) // null | 'nuevo' | 'editar'
   const [aviso, setAviso] = useState('')
+  const [origen, setOrigen] = useState(null) // dónde se tocó: desde ahí se pinta la pantalla
 
   const { equipos } = estado
-  const seleccionado = equipos.find((e) => e.id === seleccionadoId) ?? equipos[0] ?? null
+  // Al hincha en el celular no se le preelige ninguno: la pantalla espera oscura a que toque un equipo.
+  const esperaToque = !puedeEditar && Boolean(window.matchMedia?.('(max-width: 52rem)').matches)
+  const seleccionado = equipos.find((e) => e.id === seleccionadoId) ?? (esperaToque ? null : equipos[0] ?? null)
   const cupoCompleto = equipos.length >= TORNEO.maxEquipos
 
-  function elegir(id) {
+  function elegir(id, evento) {
+    const caja = evento.currentTarget.getBoundingClientRect()
+    setOrigen({ x: evento.clientX || caja.left + caja.width / 2, y: evento.clientY || caja.top + caja.height / 2 })
     setSeleccionadoId(id)
     setModo(null)
     setAviso('')
@@ -57,6 +68,10 @@ export default function Equipos() {
 
   return (
     <div className="pagina" ref={raiz}>
+      {/* Para el hincha, toda la pantalla toma el color del equipo elegido */}
+      {!puedeEditar && seleccionado && (
+        <TinteEquipo color={rellenoDe(seleccionado)} origen={origen} />
+      )}
       <CabeceraPagina etiqueta="Planteles" titulo="Equipos">
         <div className="cupo">
           <ol className="cupo__lugares" aria-hidden="true">
@@ -88,6 +103,7 @@ export default function Equipos() {
       ) : (
         <div className="grid-equipos">
           <nav aria-label="Lista de equipos">
+            {!seleccionado && <p className="pendiente">Tocá un equipo para ver sus jugadores.</p>}
             <ul className="lista-equipos">
               {equipos.map((e) => {
                 const r = resumenPlantel(estado, e.id)
@@ -95,7 +111,7 @@ export default function Equipos() {
                   <li key={e.id}>
                     <button type="button" className="equipo-item" aria-current={seleccionado?.id === e.id ? 'true' : undefined}
                       style={{ '--color-equipo': e.color || undefined }}
-                      onClick={() => elegir(e.id)}>
+                      onClick={(evento) => elegir(e.id, evento)}>
                       <Escudo equipo={e} />
                       <span className="equipo-item__texto">
                         <span className="equipo-item__nombre">{e.nombre}</span>

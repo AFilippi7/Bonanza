@@ -1295,8 +1295,10 @@ p { text-wrap: pretty; }
 }
 .plantel--lectura { align-items: start; }
 .jugador-hincha { display: block; padding: 0; overflow: hidden; }
+/* Ficha desplegada: filete fino del color del equipo, el mismo del fondo */
+.jugador-hincha:has(> [aria-expanded='true']) { border-color: var(--c); }
 .jugador-hincha__ficha {
-  display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto 1rem; align-items: center; gap: var(--e3);
+  display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 1rem; align-items: center; gap: var(--e3);
   width: 100%; min-height: 3.5rem; padding: var(--e2) var(--e3) var(--e2) var(--e2);
   border: 0; border-radius: 7px; background: none; color: inherit; font: inherit; text-align: left;
 }
@@ -1304,17 +1306,64 @@ button.jugador-hincha__ficha { cursor: pointer; }
 button.jugador-hincha__ficha:active { background: #202020; }
 button.jugador-hincha__ficha:focus-visible { outline-offset: -3px; }
 .jugador-hincha__rol { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--gris); }
-.jugador-hincha__total { font-size: 0.8125rem; color: var(--gris); white-space: nowrap; }
-.jugador-hincha__total strong { font-family: var(--fuente-titulo); font-size: 1.5rem; line-height: 1; color: var(--blanco); }
+.jugador-hincha__stats { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--e4); align-items: stretch; margin-top: var(--e1); padding-bottom: var(--e1); }
+.jugador-hincha__stats > span { display: grid; justify-items: center; align-content: center; gap: 2px; padding: var(--e2) 0; border: 1px solid transparent; border-radius: var(--radio-campo); }
+.jugador-hincha__stats strong { font-family: var(--fuente-titulo); font-size: 1.5rem; line-height: 1; color: var(--blanco); font-variant-numeric: tabular-nums; }
+.jugador-hincha__stats small { font-size: 0.625rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gris); }
+.jugador-hincha__stats > .jugador-hincha__stat--triples { border-color: #3a3a3a; background: #0d0d0d; }
+.jugador-hincha__stats > .jugador-hincha__stat--puntos { border-color: var(--c); background: color-mix(in srgb, var(--c) 28%, #0d0d0d); }
+.jugador-hincha__stats > .jugador-hincha__stat--puntos strong { font-size: 2rem; }
+.jugador-hincha__stats > .jugador-hincha__stat--puntos small { color: var(--blanco); }
+
+/* Hincha en Equipos: la pantalla entera se pinta con el color del equipo elegido */
+.tinte-equipo { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.tinte-equipo__capa { position: absolute; inset: 0; background-color: var(--relleno); }
+.tinte-equipo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.55) 100%); }
+
+/* Mesa: el nombre del jugador en cancha es el botón de cambio */
+.consola-vivo .jugador-vivo__cabeza { grid-template-columns: 2.25rem minmax(0, 1fr) auto; }
+button.jugador-vivo__nombre--cambio { width: fit-content; max-width: 100%; padding: 2px 6px; margin-left: -6px; border: 1px solid transparent; border-radius: var(--radio-campo); background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.jugador-vivo__nombre-texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jugador-vivo__flechas { flex: none; color: var(--gris); }
+button.jugador-vivo__nombre--cambio[aria-expanded='true'], button.jugador-vivo__nombre--cambio:focus-visible { border-color: var(--naranja); }
+@media (hover: hover) and (pointer: fine) { button.jugador-vivo__nombre--cambio:hover { border-color: #444; background: #222; } }
+.cambio--banco { display: grid; gap: var(--e2); }
+.cambio__titulo { font-size: var(--t-chico); color: var(--gris); }
+.cambio__banco { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: var(--e1); }
+.cambio__jugador { display: flex; align-items: center; gap: var(--e2); min-height: 2.75rem; padding: var(--e1) var(--e2); border: 1px solid #333; border-radius: var(--radio-campo); background: #1f1f1f; color: var(--blanco); font: inherit; font-size: 0.875rem; text-align: left; line-height: 1.2; cursor: pointer; }
+.cambio__jugador strong { font-family: var(--fuente-titulo); font-size: 1.25rem; min-width: 1.5rem; }
+.cambio__jugador:disabled { opacity: 0.35; cursor: default; }
+@media (hover: hover) and (pointer: fine) { .cambio__jugador:not(:disabled):hover { border-color: var(--naranja); } }
+
+/* Mesa: consulta de faltas de todo el plantel, encima del panel del equipo */
+.panel-vivo { position: relative; }
+.panel-vivo__consulta { flex: none; }
+.consulta-faltas { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: var(--e2); padding: var(--e3); background: #101010; border: 1px solid var(--color-equipo, var(--naranja)); border-radius: var(--radio-panel); }
+.consulta-faltas__cabecera { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); }
+.panel .consulta-faltas__cabecera h3 { margin: 0; font-size: 1.25rem; text-transform: uppercase; }
+.consulta-faltas ul { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.consulta-faltas li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto 1.5rem; align-items: center; gap: var(--e2); padding: var(--e1) 0; border-bottom: 1px solid #242424; }
+.consulta-faltas__numero { font-family: var(--fuente-titulo); font-size: 1.25rem; text-align: center; color: var(--blanco); }
+.consulta-faltas__nombre { color: var(--blanco); font-weight: 600; font-size: 0.9375rem; line-height: 1.2; }
+.consulta-faltas__nombre small { display: block; font-weight: 400; font-size: 0.75rem; color: var(--gris); }
+.consulta-faltas li > strong { font-family: var(--fuente-titulo); font-size: 1.5rem; text-align: right; color: var(--blanco); }
+.consulta-faltas__fuera .consulta-faltas__nombre small { color: var(--deuda); }
 .jugador-hincha__flecha { width: 1rem; height: 1rem; fill: none; stroke: var(--gris); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 200ms var(--ease-out); }
 [aria-expanded='true'] > .jugador-hincha__flecha { transform: rotate(180deg); }
-.jugador-hincha__partidos { margin: 0; padding: 0 var(--e3); list-style: none; border-top: 1px solid #262626; background: #0f0f0f; }
-.jugador-hincha__partidos:not([hidden]) { animation: aparecer-abajo 0.2s var(--ease-out); }
-.jugador-hincha__partidos li { display: flex; justify-content: space-between; gap: var(--e3); padding: var(--e3) 0; line-height: 1.3; }
+.jugador-hincha__detalle { border-top: 1px solid #262626; background: #0f0f0f; }
+.jugador-hincha__partidos { margin: 0; padding: 0 var(--e3); list-style: none; }
+.jugador-hincha__detalle:not([hidden]) { animation: aparecer-abajo 0.2s var(--ease-out); }
+.jugador-hincha__partidos li { display: grid; gap: var(--e2); padding: var(--e3) 0; line-height: 1.3; }
 .jugador-hincha__partidos li + li { border-top: 1px solid #222; }
 .jugador-hincha__partidos strong { display: block; font-size: 0.9375rem; font-weight: 600; color: var(--blanco); }
 .jugador-hincha__partidos small { font-size: 0.8125rem; color: var(--gris); }
-.jugador-hincha__numeros { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.jugador-hincha__cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e3); font-variant-numeric: tabular-nums; }
+.jugador-hincha__cifras > span { display: flex; align-items: baseline; justify-content: center; gap: 4px; padding: var(--e1) 0; border: 1px solid #2c2c2c; border-radius: var(--radio-campo); }
+.jugador-hincha__cifras strong { font-family: var(--fuente-titulo); font-size: 1.25rem; line-height: 1.2; color: var(--blanco); }
+.jugador-hincha__cifras small { font-size: 0.75rem; color: var(--gris); }
+.jugador-hincha__cifras > .jugador-hincha__cifra--puntos { border-color: color-mix(in srgb, var(--c) 70%, #2c2c2c); background: color-mix(in srgb, var(--c) 22%, #0d0d0d); }
+.jugador-hincha__suma { display: grid; gap: var(--e2); padding: var(--e3); border-top: 1px solid #333; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gris); }
+.jugador-hincha__suma .jugador-hincha__cifras { letter-spacing: normal; text-transform: none; }
 
 /* =========================================================================
    Hincha en el partido: sin botones de carga, así que el espacio va para lo que se mira.
