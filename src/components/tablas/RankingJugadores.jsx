@@ -10,7 +10,7 @@ export default function RankingJugadores({ titulo, filas, columnas, vacio }) {
 
   return (
     <div className="tabla-wrap">
-      <table className="tabla tabla--posiciones tabla--ranking">
+      <table className="tabla tabla--jugadores tabla--ranking">
         <caption className="solo-lectores">{titulo}</caption>
         <thead>
           <tr>
@@ -35,8 +35,8 @@ export default function RankingJugadores({ titulo, filas, columnas, vacio }) {
                     <span>{f.equipoNombre}</span>
                   </span>
                 </td>
-                {columnas.map(([clave], i) => (
-                  <td key={clave} className={`num cifra ${i === 0 ? 'tabla__puntos' : ''} ${i === columnas.length - 1 ? 'col-secundaria' : ''}`}>{f[clave]}</td>
+                {columnas.map(([clave, etiqueta], i) => (
+                  <td key={clave} data-titulo={etiqueta} className={`num cifra ${i === 0 ? 'tabla__puntos' : ''} ${i === columnas.length - 1 ? 'col-secundaria' : ''}`}>{f[clave]}</td>
                 ))}
               </tr>
             )

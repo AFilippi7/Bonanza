@@ -50,9 +50,9 @@ export default function TablaPosiciones() {
                   </span>
                 </th>
                 {COLUMNAS.map(([clave, , , secundaria]) => (
-                  <td key={clave} className={`num cifra ${secundaria ? 'col-secundaria' : ''}`}>{clave === 'dif' ? conSigno(f[clave]) : f[clave]}</td>
+                  <td key={clave} data-titulo={clave === 'dif' ? 'Dif' : clave.toUpperCase()} className={`num cifra ${secundaria ? 'col-secundaria' : ''}`}>{clave === 'dif' ? conSigno(f[clave]) : f[clave]}</td>
                 ))}
-                <td className="num cifra tabla__puntos">{f.pts}</td>
+                <td data-titulo="Pts" className="num cifra tabla__puntos">{f.pts}</td>
               </tr>
             )
           })}

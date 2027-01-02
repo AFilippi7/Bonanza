@@ -535,6 +535,40 @@ a.boton { display: inline-block; text-decoration: none; text-align: center; }
   .col-secundaria { display: none; }
   .tabla--ranking td, .tabla--ranking tbody th { padding: var(--e2); }
   .tabla--ranking td:first-child { width: 2.25rem; font-size: 1.25rem; }
+
+  /* Posiciones en el celular: cada equipo en su propia tarjeta, así entra todo sin deslizar.
+     Arriba puesto, equipo y puntos a la misma altura; abajo las seis estadísticas con su sigla. */
+  .tabla--posiciones, .tabla--posiciones tbody { display: block; }
+  .tabla--posiciones { border-top: 0; }
+  .tabla--posiciones thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabla--posiciones tbody tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; row-gap: var(--e3); margin-bottom: var(--e3); padding: var(--e3) var(--e2); border: 1px solid var(--linea); border-radius: var(--radio-panel); background: var(--cancha); }
+  .tabla--posiciones tbody tr > * { padding: 0; border: 0; }
+  .tabla--posiciones tbody tr > td:first-child,
+  .tabla--posiciones tbody tr > .tabla__puntos { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; line-height: 1; border: 1px solid var(--linea); border-radius: var(--radio-campo); }
+  .tabla--posiciones tbody tr > td:first-child { grid-area: 1 / 1; justify-self: start; }
+  .tabla--posiciones tbody tr > .tabla__puntos { grid-area: 1 / 6; justify-self: end; border-color: var(--naranja); }
+  .tabla--posiciones tbody tr > .tabla__equipo { grid-area: 1 / 2 / 2 / 6; min-width: 0; padding: 0 0 0 var(--e2); border: 0; overflow-wrap: anywhere; line-height: 1.2; }
+  .tabla--posiciones tbody tr > .tabla__equipo .tabla__equipo-chico { display: flex; }
+  .tabla--posiciones tbody tr > td.num:not(.tabla__puntos) { display: block; grid-row: 2; text-align: center; }
+  .tabla--posiciones tbody tr > td.num:not(.tabla__puntos)::before { content: attr(data-titulo); display: block; font-family: var(--fuente-texto); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; color: var(--gris); }
+  .tabla--posiciones tbody tr > .tabla__puntos::after { content: attr(data-titulo); font-family: var(--fuente-texto); font-size: 0.625rem; font-weight: 600; color: var(--gris); }
+  .tabla--posiciones tbody tr:first-child > td:first-child { box-shadow: none; border-color: var(--naranja); }
+  .tabla--posiciones tbody tr:first-child { border-color: var(--naranja); }
+
+  /* Goleadores y triplistas: tarjeta por jugador. Puesto, nombre con su equipo debajo y las mismas dos cifras de siempre. */
+  .tabla--jugadores, .tabla--jugadores tbody { display: block; }
+  .tabla--jugadores { border-top: 0; }
+  .tabla--jugadores thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabla--jugadores tbody tr { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto 3.5rem; align-items: center; column-gap: var(--e2); margin-bottom: var(--e3); padding: var(--e3) var(--e2); border: 1px solid var(--linea); border-radius: var(--radio-panel); background: var(--cancha); }
+  .tabla--jugadores tbody tr > * { padding: 0; border: 0; min-width: 0; }
+  .tabla--jugadores tbody tr > td:first-child { grid-area: 1 / 1 / 3 / 2; display: flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; line-height: 1; border: 1px solid var(--linea); border-radius: var(--radio-campo); }
+  .tabla--jugadores tbody tr > .tabla__jugador { grid-area: 1 / 2; align-self: end; line-height: 1.2; overflow-wrap: anywhere; }
+  .tabla--jugadores tbody tr > td:nth-child(3) { grid-area: 2 / 2; align-self: start; font-size: var(--t-chico); color: var(--gris); }
+  .tabla--jugadores tbody tr > td.num:not(.col-secundaria) { display: flex; flex-direction: column; align-items: center; justify-content: center; grid-row: 1 / 3; grid-column: 3; height: 3.25rem; line-height: 1; }
+  .tabla--jugadores tbody tr > td.num.tabla__puntos { grid-column: 4; border: 1px solid var(--naranja); border-radius: var(--radio-campo); }
+  .tabla--jugadores tbody tr > td.num::after { content: attr(data-titulo); margin-top: 2px; font-family: var(--fuente-texto); font-size: 0.625rem; font-weight: 600; text-transform: uppercase; color: var(--gris); }
+  .tabla--jugadores tbody tr:first-child > td:first-child { box-shadow: none; border-color: var(--naranja); }
+  .tabla--jugadores tbody tr:first-child { border-color: var(--naranja); }
 }
 
 /* Ajustes del rediseño editorial */
